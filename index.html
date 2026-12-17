@@ -1780,19 +1780,19 @@
     const QUESTION_BANK = [
       {
         "id": 1,
-        "title": "What Does Searching Mean?",
+        "title": "Linear Search: First Match Index & Comparisons",
         "level": "1. Linear Search",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>In Data Structures, what does the <strong>searching</strong> operation fundamentally perform on an array or list?</p>",
+        "prompt": "<p>What does the following Java Linear Search code print?</p>\n<pre>int[] arr = {12, 45, 7, 23, 7, 19};\nint target = 7, comps = 0, idx = -1;\nfor (int i = 0; i &lt; arr.length; i++) {\n    comps++;\n    if (arr[i] == target) { idx = i; break; }\n}\nSystem.out.println(idx + \" \" + comps);</pre>",
         "options": [
-          "Reorders all elements in ascending or descending sequence",
-          "Finds the position (or presence) of a record/element that matches a given target key",
-          "Moves elements from secondary storage into main memory",
-          "Deletes duplicate elements from the array"
+          "<code>2 3</code>",
+          "<code>4 5</code>",
+          "<code>2 2</code>",
+          "<code>-1 6</code>"
         ],
-        "answer": 1,
-        "explanation": "Searching locates an element or record matching a given key value (returning its index or presence), whereas reordering elements is sorting."
+        "answer": 0,
+        "explanation": "It checks index 0 (12), index 1 (45), and index 2 (7), incrementing <code>comps</code> 3 times before breaking at <code>idx = 2</code>. Output: <code>2 3</code>."
       },
       {
         "id": 2,
@@ -1892,19 +1892,19 @@
       },
       {
         "id": 8,
-        "title": "Missing Loop Bounds Check Bug",
+        "title": "Find Second Largest Distinct Element (Trace)",
         "level": "1. Linear Search",
-        "kind": "Java Bug",
+        "kind": "Java Output",
         "difficulty": 2,
-        "prompt": "<p>What happens when <code>search(new int[]{10, 20, 30}, 99)</code> is called on this Java Linear Search?</p>\n<pre>static int search(int[] arr, int target) {\n    int i = 0;\n    while (arr[i] != target) {\n        i++;\n    }\n    return i &lt; arr.length ? i : -1;\n}</pre>",
+        "prompt": "<p>What does this single-pass Java linear scan print?</p>\n<pre>int[] a = {10, 25, 25, 18, 9};\nint first = Integer.MIN_VALUE, second = Integer.MIN_VALUE;\nfor (int x : a) {\n    if (x &gt; first) { second = first; first = x; }\n    else if (x &gt; second &amp;&amp; x != first) second = x;\n}\nSystem.out.println(second);</pre>",
         "options": [
-          "Returns <code>-1</code>",
-          "Returns <code>3</code>",
-          "Throws <code>ArrayIndexOutOfBoundsException</code>",
-          "Enters an infinite loop"
+          "<code>25</code>",
+          "<code>18</code>",
+          "<code>10</code>",
+          "<code>9</code>"
         ],
-        "answer": 2,
-        "explanation": "Because <code>i &lt; arr.length</code> is not checked before <code>arr[i] != target</code>, when <code>99</code> is absent <code>i</code> reaches <code>3</code> and throws <code>ArrayIndexOutOfBoundsException</code>."
+        "answer": 1,
+        "explanation": "<code>x != first</code> skips the duplicate <code>25</code>, then updates <code>second = 18</code> when scanning <code>18</code>. Output: <code>18</code>."
       },
       {
         "id": 9,
@@ -1924,19 +1924,19 @@
       },
       {
         "id": 10,
-        "title": "Input Property Exploited by Binary Search",
+        "title": "Binary Search on Descending Sorted Array",
         "level": "2. Binary Search & Variations",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>Which property of the input array does <strong>Binary Search</strong> exploit that standard Linear Search ignores?</p>",
+        "prompt": "<p>What does this Java Binary Search on a <strong>descending</strong> sorted array print?</p>\n<pre>int[] a = {90, 70, 50, 30, 10};\nint l = 0, h = a.length - 1, key = 30, pos = -1;\nwhile (l &lt;= h) {\n    int m = l + (h - l) / 2;\n    if (a[m] == key) { pos = m; break; }\n    else if (a[m] &lt; key) h = m - 1;\n    else l = m + 1;\n}\nSystem.out.println(pos);</pre>",
         "options": [
-          "Total length of the array",
-          "<strong>Sorted order</strong> of elements",
-          "Maximum value in the array",
-          "Average of all elements"
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>-1</code>"
         ],
-        "answer": 1,
-        "explanation": "Binary Search relies on the sorted order of elements so each comparison with <code>arr[mid]</code> can safely discard half of the remaining range."
+        "answer": 2,
+        "explanation": "1) m=2 (<code>50 &gt; 30</code>) → moves right (<code>l = 3</code>). 2) l=3, h=4 → m=3 (<code>a[3] == 30</code>) → <code>pos = 3</code>."
       },
       {
         "id": 11,
@@ -2148,19 +2148,19 @@
       },
       {
         "id": 24,
-        "title": "Rotated Sorted Array: Which Half Is Sorted?",
+        "title": "Find Minimum (Rotation Pivot) in Rotated Array",
         "level": "2. Binary Search & Variations",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 2,
-        "prompt": "<p>In a <strong>rotated sorted array</strong> with distinct elements, if at some step <code>arr[low] &lt;= arr[mid]</code>, what is guaranteed?</p>",
+        "prompt": "<p>What does this Binary Search print on a rotated sorted array?</p>\n<pre>int[] a = {15, 18, 2, 3, 6, 12};\nint l = 0, h = a.length - 1;\nwhile (l &lt; h) {\n    int m = l + (h - l) / 2;\n    if (a[m] &gt; a[h]) l = m + 1;\n    else h = m;\n}\nSystem.out.println(l + \" \" + a[l]);</pre>",
         "options": [
-          "The right half <code>[mid..high]</code> is sorted.",
-          "The left half <code>[low..mid]</code> is sorted in increasing order.",
-          "The minimum element lies inside <code>[low..mid]</code>.",
-          "The target must be in <code>[low..mid]</code>."
+          "<code>0 15</code>",
+          "<code>2 2</code>",
+          "<code>3 3</code>",
+          "<code>5 12</code>"
         ],
         "answer": 1,
-        "explanation": "At least one half around <code>mid</code> is always sorted. If <code>arr[low] &lt;= arr[mid]</code>, the rotation drop is not in <code>[low..mid]</code>, so <code>[low..mid]</code> is sorted."
+        "explanation": "1) l=0, h=5 → m=2 (<code>2 &lt;= 12</code>) → h=2. 2) l=0, h=2 → m=1 (<code>18 &gt; 2</code>) → l=2. Loop exits at <code>l == 2</code>, printing <code>2 2</code>."
       },
       {
         "id": 25,
@@ -2196,19 +2196,19 @@
       },
       {
         "id": 27,
-        "title": "Bubble Sort Invariant After k Passes",
+        "title": "Count Passes in Optimized Bubble Sort",
         "level": "3. Bubble Sort",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>In ascending <strong>Bubble Sort</strong> on an array of length <code>n</code>, what is guaranteed after <code>k</code> outer passes (<code>1 ≤ k ≤ n</code>)?</p>",
+        "prompt": "<p>How many outer passes does this optimized Bubble Sort execute before breaking?</p>\n<pre>int[] a = {2, 1, 3, 4, 5};\nint passes = 0;\nfor (int i = 0; i &lt; a.length - 1; i++) {\n    boolean swapped = false;\n    passes++;\n    for (int j = 0; j &lt; a.length - 1 - i; j++) {\n        if (a[j] &gt; a[j + 1]) {\n            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n            swapped = true;\n        }\n    }\n    if (!swapped) break;\n}\nSystem.out.println(passes);</pre>",
         "options": [
-          "The first <code>k</code> elements are in their final sorted positions.",
-          "The last <code>k</code> elements are the <code>k</code> largest elements in their final sorted positions.",
-          "The entire array is sorted.",
-          "Every element moved at most once."
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>4</code>",
+          "<code>5</code>"
         ],
         "answer": 1,
-        "explanation": "Each pass bubbles the largest remaining unsorted element to the right end of the unsorted part, finalizing the last <code>k</code> elements after <code>k</code> passes."
+        "explanation": "Pass 1 swaps <code>2</code> and <code>1</code>, leaving <code>{1, 2, 3, 4, 5}</code>. Pass 2 makes 0 swaps and hits <code>if (!swapped) break;</code>. Total = <code>2</code>."
       },
       {
         "id": 28,
@@ -2276,19 +2276,19 @@
       },
       {
         "id": 32,
-        "title": "Sorting Nearly Sorted Array with Adjacent Inversions",
+        "title": "Bubble Sort State After First 2 Passes",
         "level": "3. Bubble Sort",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 2,
-        "prompt": "<p>An array is already sorted except for a couple of swapped adjacent pairs. Why does <strong>optimized Bubble Sort</strong> (with a <code>swapped</code> flag) handle this efficiently?</p>",
+        "prompt": "<p>What does the following Java code print after running only the first <strong>2 outer passes</strong> of Bubble Sort?</p>\n<pre>int[] a = {8, 3, 5, 1, 4};\nfor (int i = 0; i &lt; 2; i++) {\n    for (int j = 0; j &lt; a.length - 1 - i; j++) {\n        if (a[j] &gt; a[j + 1]) {\n            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n        }\n    }\n}\nSystem.out.println(Arrays.toString(a));</pre>",
         "options": [
-          "It finishes in at most 2 passes (<code>O(n)</code> time) and exits early when a pass makes 0 swaps.",
-          "It uses binary search to find swaps.",
-          "It performs fewer comparisons than <code>n - 1</code>.",
-          "It switches to Merge Sort automatically."
+          "<code>[3, 1, 4, 5, 8]</code>",
+          "<code>[3, 5, 1, 4, 8]</code>",
+          "<code>[1, 3, 4, 5, 8]</code>",
+          "<code>[3, 1, 5, 4, 8]</code>"
         ],
         "answer": 0,
-        "explanation": "When only adjacent pairs are out of order, pass 1 fixes them and pass 2 sees 0 swaps and exits early in <code>O(n)</code> time."
+        "explanation": "Pass 1 bubbles <code>8</code> to the end: <code>[3, 5, 1, 4, 8]</code>. Pass 2 bubbles <code>5</code> to index 3: <code>[3, 1, 4, 5, 8]</code>."
       },
       {
         "id": 33,
@@ -2340,19 +2340,19 @@
       },
       {
         "id": 36,
-        "title": "Initial Step of Ascending Selection Sort",
+        "title": "Count Actual Swaps in Selection Sort",
         "level": "4. Selection Sort",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>In standard ascending <strong>Selection Sort</strong>, what is the very first step in each outer pass <code>i</code>?</p>",
+        "prompt": "<p>How many swaps does this Java Selection Sort perform (skipping self-swaps when <code>min == i</code>)?</p>\n<pre>int[] a = {1, 4, 2, 3};\nint swaps = 0;\nfor (int i = 0; i &lt; a.length - 1; i++) {\n    int min = i;\n    for (int j = i + 1; j &lt; a.length; j++)\n        if (a[j] &lt; a[min]) min = j;\n    if (min != i) {\n        int t = a[i]; a[i] = a[min]; a[min] = t;\n        swaps++;\n    }\n}\nSystem.out.println(swaps);</pre>",
         "options": [
-          "Swap adjacent elements <code>arr[j]</code> and <code>arr[j + 1]</code>.",
-          "Find the <strong>minimum</strong> element in the unsorted subarray <code>[i..n-1]</code>.",
-          "Find the maximum element and shift everything left.",
-          "Divide the array into two equal halves."
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>"
         ],
         "answer": 1,
-        "explanation": "Ascending Selection Sort locates the minimum value in the remaining unsorted suffix <code>[i..n-1]</code> and swaps it into position <code>i</code>."
+        "explanation": "i=0: min=0 (skip). i=1: min=2 (swap 4 and 2 → {1,2,4,3}, swaps=1). i=2: min=3 (swap 4 and 3 → {1,2,3,4}, swaps=2). Output: <code>2</code>."
       },
       {
         "id": 37,
@@ -2372,19 +2372,19 @@
       },
       {
         "id": 38,
-        "title": "Minimizing Swap Operations (O(n) Writes)",
+        "title": "Descending Selection Sort Trace (2 Passes)",
         "level": "4. Selection Sort",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>Which quadratic sorting algorithm minimizes the total number of swaps (at most <code>n - 1</code> swaps) when memory writes are expensive?</p>",
+        "prompt": "<p>What does this <strong>descending</strong> Selection Sort snippet print after 2 passes?</p>\n<pre>int[] a = {5, 1, 9, 3};\nfor (int i = 0; i &lt; 2; i++) {\n    int max = i;\n    for (int j = i + 1; j &lt; a.length; j++)\n        if (a[j] &gt; a[max]) max = j;\n    int t = a[i]; a[i] = a[max]; a[max] = t;\n}\nSystem.out.println(Arrays.toString(a));</pre>",
         "options": [
-          "Bubble Sort",
-          "<strong>Selection Sort</strong>",
-          "Insertion Sort",
-          "Merge Sort"
+          "<code>[9, 5, 1, 3]</code>",
+          "<code>[9, 5, 3, 1]</code>",
+          "<code>[9, 1, 5, 3]</code>",
+          "<code>[5, 9, 1, 3]</code>"
         ],
-        "answer": 1,
-        "explanation": "Selection Sort performs at most one swap per outer iteration (<code>n - 1</code> max swaps), whereas Bubble Sort and Insertion Sort can perform <code>O(n^2)</code> writes."
+        "answer": 0,
+        "explanation": "i=0: max is 9 (idx 2), swap(0,2) → <code>[9, 1, 5, 3]</code>. i=1: max in [1,5,3] is 5 (idx 2), swap(1,2) → <code>[9, 5, 1, 3]</code>."
       },
       {
         "id": 39,
@@ -2484,35 +2484,35 @@
       },
       {
         "id": 45,
-        "title": "Best Algorithm for Nearly Sorted Arrays",
+        "title": "Insertion Sort Shifts on Nearly Sorted Array",
         "level": "5. Insertion Sort",
-        "kind": "Concept",
+        "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>An array is already sorted except for 1 or 2 misplaced elements. Which standard quadratic algorithm runs fastest on this input?</p>",
+        "prompt": "<p>How many shifts does Insertion Sort perform on the nearly-sorted array below?</p>\n<pre>int[] a = {1, 2, 4, 3, 5};\nint shifts = 0;\nfor (int i = 1; i &lt; a.length; i++) {\n    int key = a[i], j = i - 1;\n    while (j &gt;= 0 &amp;&amp; a[j] &gt; key) {\n        a[j + 1] = a[j]; j--; shifts++;\n    }\n    a[j + 1] = key;\n}\nSystem.out.println(shifts);</pre>",
         "options": [
-          "Selection Sort",
-          "<strong>Insertion Sort</strong>",
-          "Unoptimized Bubble Sort",
-          "All three run in the exact same time"
+          "<code>0</code>",
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>4</code>"
         ],
         "answer": 1,
-        "explanation": "Insertion Sort only shifts elements until <code>arr[j] &lt;= key</code>, so 1–2 misplaced items take only <code>O(n)</code> total work."
+        "explanation": "Only element <code>3</code> (at index 3) is out of place, shifting <code>4</code> right by 1 position. Total shifts = <code>1</code>."
       },
       {
         "id": 46,
-        "title": "Insertion Sort on All-Equal Elements",
+        "title": "Insertion Sort on All-Equal Elements (Trace)",
         "level": "5. Insertion Sort",
-        "kind": "Complexity",
+        "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>What is the running time of standard Insertion Sort when every element in the array is <strong>identical</strong> (e.g., <code>{5, 5, 5, 5, 5}</code>)?</p>",
+        "prompt": "<p>What does Insertion Sort print for <code>comps + \" \" + shifts</code> when all elements are equal?</p>\n<pre>int[] a = {5, 5, 5, 5};\nint shifts = 0, comps = 0;\nfor (int i = 1; i &lt; a.length; i++) {\n    int key = a[i], j = i - 1;\n    while (j &gt;= 0) {\n        comps++;\n        if (a[j] &gt; key) { a[j + 1] = a[j]; j--; shifts++; }\n        else break;\n    }\n    a[j + 1] = key;\n}\nSystem.out.println(comps + \" \" + shifts);</pre>",
         "options": [
-          "<code>O(1)</code>",
-          "<code>O(n)</code>",
-          "<code>O(n log n)</code>",
-          "<code>O(n^2)</code>"
+          "<code>3 0</code>",
+          "<code>3 3</code>",
+          "<code>6 0</code>",
+          "<code>4 0</code>"
         ],
-        "answer": 1,
-        "explanation": "Since <code>arr[j] &gt; key</code> is false for every equal element, the <code>while</code> loop performs <code>0</code> shifts and stops after 1 check per element: <code>O(n)</code>."
+        "answer": 0,
+        "explanation": "For <code>i = 1, 2, 3</code>, <code>a[j] &gt; key</code> (<code>5 &gt; 5</code>) is immediately false, breaking after 1 comparison and 0 shifts per iteration: <code>3 0</code>."
       },
       {
         "id": 47,
@@ -2708,19 +2708,19 @@
       },
       {
         "id": 59,
-        "title": "Quick Sort Average vs Worst Case & Stability",
+        "title": "Counting Recursive Calls in Merge Sort",
         "level": "6. Merge & Quick Sort",
-        "kind": "Complexity",
+        "kind": "Java Output",
         "difficulty": 2,
-        "prompt": "<p>Which profile accurately describes standard in-place <strong>Quick Sort</strong>?</p>",
+        "prompt": "<p>How many total calls to <code>ms(...)</code> occur for a 4-element array?</p>\n<pre>static int calls = 0;\nstatic void ms(int[] a, int l, int r) {\n    calls++;\n    if (l &gt;= r) return;\n    int m = l + (r - l) / 2;\n    ms(a, l, m);\n    ms(a, m + 1, r);\n}\n// Call: ms(new int[]{4, 2, 7, 1}, 0, 3); System.out.println(calls);</pre>",
         "options": [
-          "Average: <code>O(n log n)</code>, Worst: <code>O(n^2)</code>, Unstable, Average Stack: <code>O(log n)</code>",
-          "Average: <code>O(n log n)</code>, Worst: <code>O(n log n)</code>, Stable, Space: <code>O(1)</code>",
-          "Average: <code>O(n^2)</code>, Worst: <code>O(n^2)</code>, Stable, Space: <code>O(n)</code>",
-          "Average: <code>O(n)</code>, Worst: <code>O(n log n)</code>, Unstable"
+          "<code>4</code>",
+          "<code>6</code>",
+          "<code>7</code>",
+          "<code>8</code>"
         ],
-        "answer": 0,
-        "explanation": "Quick Sort averages <code>O(n log n)</code> with <code>O(log n)</code> stack frames, degrades to <code>O(n^2)</code> on unbalanced pivots, and is unstable due to long-distance partition swaps."
+        "answer": 2,
+        "explanation": "Recursion tree nodes: <code>(0,3)</code> splits into <code>(0,1)</code> [→ <code>(0,0)</code>, <code>(1,1)</code>] and <code>(2,3)</code> [→ <code>(2,2)</code>, <code>(3,3)</code>]. Total = <code>1 + 2 + 4 = 7</code> calls."
       },
       {
         "id": 60,
