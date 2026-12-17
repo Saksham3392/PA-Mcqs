@@ -253,23 +253,23 @@
     }
 
     .btn-icon {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       padding: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       line-height: 1;
-      font-size: 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
+      font-size: 18px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
       color: var(--text-secondary);
     }
 
     .btn-icon:hover {
-      background: var(--bg-muted);
-      color: var(--text-primary);
+      background: transparent;
+      color: var(--accent);
     }
 
     /* ================= TOPIC LIST VIEW ================= */
@@ -706,21 +706,19 @@
     }
 
     .q-num-badge {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--accent);
-      background: var(--accent-soft);
-      padding: 3px 9px;
-      border-radius: 6px;
+      background: transparent;
+      padding: 0;
     }
 
     .q-topic-badge {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-muted);
-      padding: 3px 9px;
-      border-radius: 6px;
+      color: var(--text-muted);
+      background: transparent;
+      padding: 0;
     }
 
     .q-type-badge {
@@ -875,34 +873,30 @@
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      padding: 12px 15px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-subtle);
-      background: var(--bg-surface);
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: background 0.14s ease;
       text-align: left;
       width: 100%;
     }
 
     .option-card:hover {
-      border-color: var(--accent-border);
-      background: #fffcfb;
+      background: rgba(222, 104, 52, 0.06);
     }
 
     .option-card.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      background: transparent;
     }
 
     .option-card.is-correct {
-      border-color: var(--green);
-      background: var(--green-soft);
+      background: rgba(21, 128, 61, 0.08);
     }
 
     .option-card.is-wrong {
-      border-color: var(--red);
-      background: var(--red-soft);
+      background: rgba(220, 38, 38, 0.08);
     }
 
     .radio-ring {
@@ -2959,6 +2953,100 @@
       });
     }
 
+    // ================= JS MICRO-ANIMATIONS =================
+    const prefersReducedMotion = () =>
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let lastAnimatedIdx = -1;
+
+    function animateQuestionEnter() {
+      if (prefersReducedMotion()) return;
+      const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+      [document.getElementById("qHeading"), document.getElementById("qPrompt")].forEach((el) => {
+        if (el && el.animate) {
+          el.animate(
+            [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }],
+            { duration: 190, easing: ease }
+          );
+        }
+      });
+      document.querySelectorAll("#optionsList .option-card").forEach((card, i) => {
+        if (card.animate) {
+          card.animate(
+            [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }],
+            { duration: 180, delay: i * 25, easing: ease, fill: "backwards" }
+          );
+        }
+      });
+    }
+
+    function animateOptionChoice(optIdx, isRight) {
+      if (prefersReducedMotion()) return;
+      const cards = document.querySelectorAll("#optionsList .option-card");
+      const target = cards[optIdx];
+      if (target && target.animate) {
+        if (isRight) {
+          target.animate(
+            [{ transform: "scale(1)" }, { transform: "scale(1.018)" }, { transform: "scale(1)" }],
+            { duration: 200, easing: "ease-out" }
+          );
+        } else {
+          target.animate(
+            [
+              { transform: "translateX(0)" },
+              { transform: "translateX(-5px)" },
+              { transform: "translateX(5px)" },
+              { transform: "translateX(-3px)" },
+              { transform: "translateX(0)" }
+            ],
+            { duration: 240, easing: "ease-out" }
+          );
+        }
+      }
+      const activeTile = document.querySelector("#paletteGroupsContainer .q-tile.current");
+      if (activeTile && activeTile.animate) {
+        activeTile.animate(
+          [{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }],
+          { duration: 210, easing: "ease-out" }
+        );
+      }
+    }
+
+    function animateSummaryStats(pct, correct, incorrect, unattempted, markedCount) {
+      const ring = document.getElementById("scoreRing");
+      const pctEl = document.getElementById("scorePctText");
+      const kC = document.getElementById("kpiCorrect");
+      const kI = document.getElementById("kpiIncorrect");
+      const kU = document.getElementById("kpiUnattempted");
+      const kM = document.getElementById("kpiMarked");
+
+      if (prefersReducedMotion()) {
+        ring.style.setProperty("--pct", `${pct}%`);
+        pctEl.textContent = `${pct}%`;
+        kC.textContent = correct;
+        kI.textContent = incorrect;
+        kU.textContent = unattempted;
+        kM.textContent = markedCount;
+        return;
+      }
+
+      const duration = 520;
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const curPct = Math.round(pct * eased);
+        ring.style.setProperty("--pct", `${curPct}%`);
+        pctEl.textContent = `${curPct}%`;
+        kC.textContent = Math.round(correct * eased);
+        kI.textContent = Math.round(incorrect * eased);
+        kU.textContent = Math.round(unattempted * eased);
+        kM.textContent = Math.round(markedCount * eased);
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
     // ================= RENDER QUESTION =================
     function renderQuestion() {
       const q = questions[currentIdx];
@@ -3042,12 +3130,18 @@
 
       renderPalette();
       saveProgress();
+
+      if (lastAnimatedIdx !== currentIdx) {
+        lastAnimatedIdx = currentIdx;
+        animateQuestionEnter();
+      }
     }
 
     function selectOption(optIdx) {
       const q = questions[currentIdx];
       answers[q.id] = optIdx;
       renderQuestion();
+      animateOptionChoice(optIdx, optIdx === q.answer);
     }
 
     // ================= PALETTE =================
@@ -3297,8 +3391,6 @@
 
       const attempted = correct + incorrect;
       const pct = Math.round((correct / questions.length) * 100);
-      document.getElementById("scoreRing").style.setProperty("--pct", `${pct}%`);
-      document.getElementById("scorePctText").textContent = `${pct}%`;
       document.getElementById("scoreHeadline").textContent = `${correct} / ${questions.length} Correct`;
       document.getElementById("accuracySubtext").textContent =
         `Attempted: ${attempted} of ${questions.length} · Untimed Java Practice`;
@@ -3309,10 +3401,7 @@
       else if (pct >= 50) tier = "Building Momentum";
       document.getElementById("performanceTier").textContent = tier;
 
-      document.getElementById("kpiCorrect").textContent = correct;
-      document.getElementById("kpiIncorrect").textContent = incorrect;
-      document.getElementById("kpiUnattempted").textContent = unattempted;
-      document.getElementById("kpiMarked").textContent = marked.size;
+      animateSummaryStats(pct, correct, incorrect, unattempted, marked.size);
 
       const topicBars = document.getElementById("topicBars");
       topicBars.innerHTML = "";
@@ -3326,10 +3415,14 @@
             <span>${st.correct} / ${st.total} (${tPct}%)</span>
           </div>
           <div class="progress-track">
-            <div class="progress-fill" style="width:${tPct}%;background:${tPct >= 70 ? "var(--green)" : tPct >= 40 ? "var(--accent)" : "var(--red)"};"></div>
+            <div class="progress-fill" style="width:0%;background:${tPct >= 70 ? "var(--green)" : tPct >= 40 ? "var(--accent)" : "var(--red)"};"></div>
           </div>
         `;
         topicBars.appendChild(item);
+        const fill = item.querySelector(".progress-fill");
+        requestAnimationFrame(() => {
+          fill.style.width = `${tPct}%`;
+        });
       });
 
       document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
