@@ -2793,12 +2793,12 @@
 
     // ================= RENDER TOPIC LIST =================
     const TOPIC_SECTIONS = [
-      { lvl: "Section 1 · Q1–Q9",   name: "Linear Search",              range: "Definition, Iterative & Recursive Code", startIdx: 0 },
-      { lvl: "Section 2 · Q10–Q26", name: "Binary Search & Variations", range: "Traces, Pair Sum K, Duplicates, Rotated, Missing", startIdx: 9 },
-      { lvl: "Section 3 · Q27–Q35", name: "Bubble Sort",                range: "Passes, Code, Early Exit & Swap Count", startIdx: 26 },
-      { lvl: "Section 4 · Q36–Q43", name: "Selection Sort",             range: "Passes, Min/Max, Writes & Stability", startIdx: 35 },
-      { lvl: "Section 5 · Q44–Q51", name: "Insertion Sort",             range: "Adaptivity, Comps/Shifts & Traces", startIdx: 43 },
-      { lvl: "Section 6 · Q52–Q60", name: "Merge & Quick Sort",         range: "Divide & Conquer, Partition & Traces", startIdx: 51 }
+      { lvl: "Section 1 · Q1–Q9",   name: "Linear Search",              range: "O(n) sequential scan; works on unsorted arrays, O(1) space", startIdx: 0 },
+      { lvl: "Section 2 · Q10–Q26", name: "Binary Search & Variations", range: "O(log n) halving on sorted arrays; bounds, rotated & pair sum", startIdx: 9 },
+      { lvl: "Section 3 · Q27–Q35", name: "Bubble Sort",                range: "O(n²) stable adjacent swaps; O(n) best case with early-exit flag", startIdx: 26 },
+      { lvl: "Section 4 · Q36–Q43", name: "Selection Sort",             range: "Always O(n²) comparisons, at most n−1 swaps; unstable in-place", startIdx: 35 },
+      { lvl: "Section 5 · Q44–Q51", name: "Insertion Sort",             range: "Adaptive O(n) on nearly sorted data; stable, shifts elements in-place", startIdx: 43 },
+      { lvl: "Section 6 · Q52–Q60", name: "Merge & Quick Sort",         range: "O(n log n) divide & conquer; Merge is stable O(n) space, Quick is in-place", startIdx: 51 }
     ];
 
     function renderTopicsList() {
