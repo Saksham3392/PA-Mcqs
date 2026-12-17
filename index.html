@@ -418,6 +418,12 @@
       border-radius: 8px;
       background: var(--bg-app);
       border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .level-step:hover {
+      border-color: var(--accent-border);
+      background: #fffcfb;
     }
 
     .level-step .lvl {
@@ -1530,42 +1536,6 @@
     </div>
 
     <div id="topicList" class="topic-list"></div>
-
-    <div class="progression-box">
-      <h3>Inside Topic 04 — Module 4 Coverage &amp; Increasing Depth (60 Easy–Intermediate Questions)</h3>
-      <div class="level-strip">
-        <div class="level-step">
-          <div class="lvl">Section 1 · Q1–Q9</div>
-          <div class="name">Linear Search</div>
-          <div class="range">Definition, Iterative &amp; Recursive Code</div>
-        </div>
-        <div class="level-step">
-          <div class="lvl">Section 2 · Q10–Q26</div>
-          <div class="name">Binary Search &amp; Variations</div>
-          <div class="range">Traces, Pair Sum K, Duplicates, Rotated, Missing</div>
-        </div>
-        <div class="level-step">
-          <div class="lvl">Section 3 · Q27–Q35</div>
-          <div class="name">Bubble Sort</div>
-          <div class="range">Passes, Code, Early Exit &amp; Swap Count</div>
-        </div>
-        <div class="level-step">
-          <div class="lvl">Section 4 · Q36–Q43</div>
-          <div class="name">Selection Sort</div>
-          <div class="range">Passes, Min/Max, Writes &amp; Stability</div>
-        </div>
-        <div class="level-step">
-          <div class="lvl">Section 5 · Q44–Q51</div>
-          <div class="name">Insertion Sort</div>
-          <div class="range">Adaptivity, Comps/Shifts &amp; Traces</div>
-        </div>
-        <div class="level-step">
-          <div class="lvl">Section 6 · Q52–Q60</div>
-          <div class="name">Merge &amp; Quick Sort</div>
-          <div class="range">Divide &amp; Conquer, Partition &amp; Traces</div>
-        </div>
-      </div>
-    </div>
   </main>
 
   <!-- PRACTICE WORKSPACE -->
@@ -2828,6 +2798,15 @@
     }
 
     // ================= RENDER TOPIC LIST =================
+    const TOPIC_SECTIONS = [
+      { lvl: "Section 1 · Q1–Q9",   name: "Linear Search",              range: "Definition, Iterative & Recursive Code", startIdx: 0 },
+      { lvl: "Section 2 · Q10–Q26", name: "Binary Search & Variations", range: "Traces, Pair Sum K, Duplicates, Rotated, Missing", startIdx: 9 },
+      { lvl: "Section 3 · Q27–Q35", name: "Bubble Sort",                range: "Passes, Code, Early Exit & Swap Count", startIdx: 26 },
+      { lvl: "Section 4 · Q36–Q43", name: "Selection Sort",             range: "Passes, Min/Max, Writes & Stability", startIdx: 35 },
+      { lvl: "Section 5 · Q44–Q51", name: "Insertion Sort",             range: "Adaptivity, Comps/Shifts & Traces", startIdx: 43 },
+      { lvl: "Section 6 · Q52–Q60", name: "Merge & Quick Sort",         range: "Divide & Conquer, Partition & Traces", startIdx: 51 }
+    ];
+
     function renderTopicsList() {
       const container = document.getElementById("topicList");
       container.innerHTML = "";
@@ -2836,28 +2815,36 @@
         const answeredCount = saved && saved.answers ? Object.keys(saved.answers).length : 0;
         const hasProgress = saved && (answeredCount > 0 || (saved.visited && saved.visited.length > 1));
 
+        const sectionsHtml = TOPIC_SECTIONS.map((s) => `
+          <button type="button" class="level-step" style="text-align:left;" onclick="openTopic('${t.id}', false, ${s.startIdx})" title="Jump to ${s.name}">
+            <div class="lvl">${s.lvl}</div>
+            <div class="name">${s.name}</div>
+            <div class="range">${s.range}</div>
+          </button>
+        `).join("");
+
         const card = document.createElement("article");
         card.className = "topic-row-card";
+        card.style.flexDirection = "column";
+        card.style.alignItems = "stretch";
+        card.style.gap = "16px";
         card.innerHTML = `
-          <div class="topic-row-left">
-            <div class="topic-index">${t.number}</div>
-            <div class="topic-info">
-              <h2>${t.title}</h2>
-              <p>${t.description}</p>
-              <div class="topic-meta-pills">
-                <span class="meta-pill java">${t.language}</span>
-                <span class="meta-pill">${t.questionCount} Progressive MCQs</span>
-                <span class="meta-pill">Instant Solution on Click</span>
-                ${hasProgress ? `<span class="meta-pill" style="background:var(--green-soft);color:var(--green);border-color:var(--green-border);">Saved: ${answeredCount} / ${t.questionCount} answered</span>` : ""}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div class="topic-row-left" style="align-items:center;">
+              <div class="topic-index">${t.number}</div>
+              <div class="topic-info">
+                <h2 style="margin-bottom:0;">${t.title}</h2>
+                ${hasProgress ? `<div class="topic-meta-pills" style="margin-top:6px;"><span class="meta-pill" style="background:var(--green-soft);color:var(--green);border-color:var(--green-border);">Saved: ${answeredCount} / ${t.questionCount} answered</span></div>` : ""}
               </div>
             </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              ${hasProgress ? `<button class="btn btn-secondary" onclick="resetTopic('${t.id}')">Reset</button>` : ""}
+              <button class="btn btn-primary" style="padding:11px 22px;font-size:14px;" onclick="openTopic('${t.id}')">
+                ${hasProgress ? "Resume Practice →" : "Start Practice →"}
+              </button>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            ${hasProgress ? `<button class="btn btn-secondary" onclick="resetTopic('${t.id}')">Reset</button>` : ""}
-            <button class="btn btn-primary" style="padding:11px 22px;font-size:14px;" onclick="openTopic('${t.id}')">
-              ${hasProgress ? "Resume Practice →" : "Start Practice →"}
-            </button>
-          </div>
+          <div class="level-strip">${sectionsHtml}</div>
         `;
         container.appendChild(card);
       });
@@ -2868,7 +2855,7 @@
       renderTopicsList();
     }
 
-    function openTopic(topicId, reset = false) {
+    function openTopic(topicId, reset = false, jumpIdx = null) {
       currentTopic = TOPICS.find((t) => t.id === topicId);
       questions = QUESTION_BANK;
 
@@ -2878,15 +2865,15 @@
 
       const saved = reset ? null : loadProgress(topicId);
       if (saved) {
-        currentIdx = Math.min(Math.max(0, saved.currentIdx || 0), questions.length - 1);
+        currentIdx = jumpIdx !== null ? jumpIdx : Math.min(Math.max(0, saved.currentIdx || 0), questions.length - 1);
         answers = saved.answers || {};
         visited = new Set(saved.visited || [questions[0].id]);
         marked = new Set(saved.marked || []);
         bookmarked = new Set(saved.bookmarked || []);
       } else {
-        currentIdx = 0;
+        currentIdx = jumpIdx !== null ? jumpIdx : 0;
         answers = {};
-        visited = new Set([questions[0].id]);
+        visited = new Set([questions[currentIdx].id]);
         marked = new Set();
         bookmarked = new Set();
       }
