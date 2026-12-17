@@ -1,0 +1,3438 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  Java DSA MCQ Practice Platform (Single-File Application)
+  =============================================================================
+  ARCHITECTURE & MAINTENANCE GUIDE (keep this updated on future changes):
+  1. Single-file HTML + CSS + Vanilla JS; zero build tools or external JS libs.
+  2. Three main views inside <body>:
+     - #topicsView  : Topic catalog rendered from `TOPICS` (currently Topic 04).
+     - #examShell   : Split-pane workspace (#paletteDrawer + .pane-left + .pane-right).
+     - #resultsView : Summary analytics, level-wise bars, and filterable review cards.
+  3. UX Rules:
+     - Untimed practice: clicking any option immediately grades & reveals solution.
+     - Whole-page scale defaults to 110% (`body { zoom: 1.1 }`), so viewport heights
+       use `calc(100vh / 1.1 - var(--topbar-h))` to prevent outer page scrollbars.
+     - Desktop split panes rely on `min-height: 0; overflow: hidden` on `.split-workspace`,
+       `.pane-left`, and `.pane-right` so `.pane-scroll` scrolls independently.
+     - Mobile (<= 960px / <= 600px): auto-collapses `#paletteDrawer`, shows
+       `#paletteBackdrop`, and pins `.pane-footer` (`Previous`, `⚑`, `Next`) to bottom.
+  4. Data & Persistence:
+     - `TOPICS` holds topic metadata; `QUESTION_BANK` holds 60 Java MCQs ordered
+       by increasing depth across 6 Module 4 sections (`difficulty`: 1=Foundational, 2=Intermediate, 3=Hard).
+     - Progress (`currentIdx`, `answers`, `visited`, `marked`, `bookmarked`) is
+       persisted per topic in `localStorage` (`STORAGE_PREFIX + topic.id`).
+  =============================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java DSA Practice — Searching &amp; Sorting in Arrays</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f7f8fa;
+      --bg-surface: #ffffff;
+      --bg-muted: #f3f4f6;
+      --bg-code: #f4f5f7;
+      --border-subtle: #e5e7eb;
+      --border-strong: #d1d5db;
+
+      --text-primary: #1f2937;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+
+      /* Original warm burnt-orange primary accent */
+      --accent: #de6834;
+      --accent-hover: #c95724;
+      --accent-soft: #fceee7;
+      --accent-border: #f5c6b0;
+
+      /* Status colors */
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --purple-border: #c4b5fd;
+
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --red-border: #fca5a5;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --topbar-h: 58px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.55;
+      /* Compensate for 110% zoom so min-height matches full viewport */
+      min-height: calc(100vh / 1.1);
+      zoom: 1.1;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    code, pre {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* ================= TOPBAR ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13.5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .score-pill {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-muted);
+    }
+
+    .btn-ghost {
+      color: var(--accent);
+      padding: 6px 10px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-flag {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      line-height: 1;
+      padding: 4px 8px;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-flag:hover {
+      color: var(--purple);
+      transform: scale(1.08);
+    }
+
+    .btn-flag.active {
+      color: var(--purple);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    /* ================= TOPIC LIST VIEW ================= */
+    .topics-wrap {
+      max-width: 920px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+
+    .topics-header {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topics-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .topics-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .topics-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .topic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topic-row-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .topic-row-card:hover {
+      border-color: var(--accent-border);
+    }
+
+    .topic-row-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topic-index {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .topic-info h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .topic-info p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.55;
+    }
+
+    .topic-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .meta-pill.java {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+
+    .progression-box {
+      margin-top: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .progression-box h3 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .level-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .level-step {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .level-step .lvl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .level-step .name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .level-step .range {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ================= PRACTICE WORKSPACE ================= */
+    .exam-shell {
+      display: none;
+      height: calc(100vh / 1.1 - var(--topbar-h));
+      overflow: hidden;
+    }
+
+    .exam-shell.active {
+      display: flex;
+    }
+
+    .palette-drawer {
+      width: 245px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.2s ease;
+      overflow: hidden;
+    }
+
+    .palette-drawer.collapsed {
+      width: 0;
+      border-right: none;
+    }
+
+    .palette-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .palette-header h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .palette-progress {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #fafafa;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .palette-grid-wrap {
+      padding: 12px 14px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .palette-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 12px 0 7px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .palette-group-title:first-child {
+      margin-top: 0;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .q-tile {
+      position: relative;
+      height: 32px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .q-tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .q-tile.not-visited {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+    }
+
+    .q-tile.visited {
+      background: #fff;
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .q-tile.correct {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .q-tile.incorrect {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .q-tile.marked-dot::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--purple);
+    }
+
+    .q-tile.current {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 1px;
+      font-weight: 700;
+    }
+
+    .palette-legend {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: #fafafa;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    /* Split Workspace: min-height: 0 & overflow: hidden prevent CSS Grid from
+       expanding past .exam-shell so .pane-scroll handles scrolling internally */
+    .split-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .pane-left {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .pane-right {
+      background: #fcfcfd;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .pane-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .tab-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pane-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px;
+    }
+
+    .q-header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-num-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .q-topic-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .q-type-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #c2410c;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .copy-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .copy-icon-btn:hover {
+      color: var(--accent);
+      transform: scale(1.08);
+    }
+
+    .copy-icon-btn.copied {
+      color: var(--green);
+    }
+
+    .q-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .q-heading {
+      font-size: 14.8px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0;
+      line-height: 1.4;
+    }
+
+    .difficulty-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .diff-seg {
+      width: 20px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-subtle);
+    }
+
+    .diff-seg.active {
+      background: var(--accent);
+    }
+
+    .diff-text {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .q-prompt {
+      font-size: 14.8px;
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+
+    .q-prompt p {
+      margin-bottom: 12px;
+    }
+
+    .q-prompt pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    .tok-comment { color: #94a3b8; font-style: italic; }
+    .tok-string  { color: #86efac; }
+    .tok-kw      { color: #c084fc; font-weight: 600; }
+    .tok-type    { color: #38bdf8; }
+    .tok-num     { color: #fbbf24; }
+    .tok-fn      { color: #60a5fa; }
+    .tok-op      { color: #fb923c; }
+
+    .q-prompt code:not(pre code) {
+      background: var(--bg-code);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13.8px;
+      color: #b45309;
+    }
+
+    .pane-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 12px 22px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Right Pane: Options & Instant Solution */
+    .options-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .options-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .shortcut-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .option-card:hover {
+      border-color: var(--accent-border);
+      background: #fffcfb;
+    }
+
+    .option-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-card.is-correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .option-card.is-wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .radio-ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .option-card.is-correct .radio-ring {
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    .option-card.is-wrong .radio-ring {
+      border-color: var(--red);
+      background: #fff;
+    }
+
+    .radio-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: scale(0);
+      transition: transform 0.14s ease;
+    }
+
+    .option-card.selected .radio-dot {
+      transform: scale(1);
+    }
+
+    .option-card.is-correct .radio-dot {
+      background: var(--green);
+      transform: scale(1);
+    }
+
+    .option-card.is-wrong .radio-dot {
+      background: var(--red);
+      transform: scale(1);
+    }
+
+    .option-key {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-width: 20px;
+      margin-top: 1px;
+    }
+
+    .option-card.is-correct .option-key {
+      color: var(--green);
+    }
+
+    .option-card.is-wrong .option-key {
+      color: var(--red);
+    }
+
+    .option-text {
+      font-size: 13.8px;
+      color: var(--text-primary);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .option-text pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 2px 0;
+      overflow-x: auto;
+    }
+
+    .option-text code:not(pre code) {
+      background: var(--bg-code);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: #b45309;
+    }
+
+    .instant-feedback {
+      margin-top: 18px;
+      padding: 15px 17px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .instant-feedback.show {
+      display: block;
+    }
+
+    .instant-feedback.is-correct {
+      border-color: var(--green-border);
+      background: #f0fdf4;
+    }
+
+    .instant-feedback.is-wrong {
+      border-color: var(--red-border);
+      background: #fef2f2;
+    }
+
+    .feedback-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .instant-feedback.is-correct .feedback-title {
+      color: var(--green);
+    }
+
+    .instant-feedback.is-wrong .feedback-title {
+      color: var(--red);
+    }
+
+    .feedback-body {
+      font-size: 13.3px;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    .feedback-body code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12.3px;
+      color: var(--text-primary);
+    }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-card h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .summary-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+    }
+
+    .summary-box .k {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-box .v {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ================= RESULTS VIEW ================= */
+    .results-wrap {
+      display: none;
+      max-width: 1060px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+    }
+
+    .results-wrap.active {
+      display: block;
+    }
+
+    .result-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .score-circle-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .score-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) var(--pct, 0%), var(--bg-muted) 0%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .score-ring-inner {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-ring-inner strong {
+      font-size: 20px;
+      color: var(--text-primary);
+    }
+
+    .score-ring-inner span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .kpi-card .k {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-card .v {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .topic-breakdown-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topic-breakdown-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .topic-bars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 24px;
+    }
+
+    .topic-bar-item .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .review-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .review-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .review-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill.correct {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .status-pill.incorrect {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .status-pill.unattempted {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+    }
+
+    .review-answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .ans-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+    }
+
+    .ans-box.good {
+      background: #f0fdf4;
+      border-color: var(--green-border);
+    }
+
+    .ans-box.bad {
+      background: #fef2f2;
+      border-color: var(--red-border);
+    }
+
+    .explanation-box {
+      background: #fffaf7;
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .palette-backdrop {
+      display: none;
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 960px) {
+      .topic-row-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .level-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+      .split-workspace {
+        grid-template-columns: 1fr;
+        overflow-y: visible;
+      }
+      .exam-shell {
+        height: auto;
+        min-height: calc(100vh / 1.1 - var(--topbar-h));
+        overflow: visible;
+      }
+      .pane-left, .pane-right {
+        height: auto;
+        min-height: auto;
+        overflow: visible;
+        border-right: none;
+      }
+      .pane-left {
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .pane-right {
+        padding-bottom: 74px;
+      }
+      .pane-scroll {
+        padding: 16px;
+        overflow-y: visible;
+      }
+      .pane-tabs {
+        padding: 8px 16px;
+      }
+      .pane-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 35;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      }
+      .palette-drawer {
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        box-shadow: var(--shadow-lg);
+      }
+      .palette-backdrop.open {
+        display: block;
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 45;
+      }
+      .result-hero {
+        grid-template-columns: 1fr;
+      }
+      .result-kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .topic-bars, .review-answers {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        height: auto;
+        min-height: 52px;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .brand-group {
+        flex: 1 1 100%;
+      }
+      .brand-badge {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+      }
+      .brand-title {
+        font-size: 13.5px;
+      }
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .topbar-controls .btn {
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }
+      .live-pill {
+        font-size: 11.5px;
+        padding: 4px 9px;
+      }
+      .topics-wrap {
+        margin: 20px auto;
+        padding: 0 14px;
+      }
+      .topics-header h1 {
+        font-size: 20px;
+      }
+      .topic-row-card {
+        padding: 16px;
+        gap: 14px;
+      }
+      .topic-row-left {
+        gap: 12px;
+      }
+      .level-strip {
+        grid-template-columns: 1fr;
+      }
+      .q-prompt {
+        font-size: 14px;
+      }
+      .q-prompt pre {
+        font-size: 13.5px;
+        padding: 14px 16px;
+      }
+      .option-card {
+        padding: 12px;
+        min-height: 46px;
+      }
+      .option-text {
+        font-size: 13.3px;
+      }
+      .q-tile {
+        height: 40px;
+      }
+      .shortcut-hint {
+        display: none;
+      }
+      .score-circle-box {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand-group">
+      <button id="togglePaletteBtn" class="btn-icon" title="Toggle Question Palette (P)" style="display:none;" aria-label="Toggle Question Palette">
+        ☰
+      </button>
+      <div class="brand-badge">JV</div>
+      <div class="brand-meta">
+        <div class="brand-title" id="topbarTitle">Java DSA MCQ Practice</div>
+        <div class="brand-subtitle" id="topbarSubtitle">Untimed · Instant Solutions · Progressive Difficulty</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button id="backTopicsTopBtn" class="btn btn-ghost" style="display:none;color:var(--text-secondary);">← Topics</button>
+      <button id="finishTopBtn" class="btn btn-primary" style="display:none;">Submit</button>
+    </div>
+  </header>
+
+  <!-- TOPIC SELECTION VIEW -->
+  <main id="topicsView" class="topics-wrap">
+    <div class="topics-header">
+      <div>
+        <h1>Select a Practice Topic</h1>
+        <p>Untimed Java MCQs with immediate answer verification, code output tracing, and progressive difficulty.</p>
+      </div>
+      <span class="topics-badge">1 Topic Available · Java Edition</span>
+    </div>
+
+    <div id="topicList" class="topic-list"></div>
+
+    <div class="progression-box">
+      <h3>Inside Topic 04 — Module 4 Coverage &amp; Increasing Depth (60 Questions)</h3>
+      <div class="level-strip">
+        <div class="level-step">
+          <div class="lvl">Section 1 · Q1–Q8</div>
+          <div class="name">Linear Search</div>
+          <div class="range">Complexity, Traces &amp; Bounds</div>
+        </div>
+        <div class="level-step">
+          <div class="lvl">Section 2 · Q9–Q24</div>
+          <div class="name">Binary Search &amp; Variations</div>
+          <div class="range">Pair Sum K, Occurrences, Rotated, Missing</div>
+        </div>
+        <div class="level-step">
+          <div class="lvl">Section 3 · Q25–Q33</div>
+          <div class="name">Bubble Sort</div>
+          <div class="range">Passes, Early Exit &amp; Swap Count</div>
+        </div>
+        <div class="level-step">
+          <div class="lvl">Section 4 · Q34–Q41</div>
+          <div class="name">Selection Sort</div>
+          <div class="range">Min/Max Selection, Writes &amp; Stability</div>
+        </div>
+        <div class="level-step">
+          <div class="lvl">Section 5 · Q42–Q50</div>
+          <div class="name">Insertion Sort</div>
+          <div class="range">Adaptivity, Traces &amp; Shift Count</div>
+        </div>
+        <div class="level-step">
+          <div class="lvl">Section 6 · Q51–Q60</div>
+          <div class="name">Merge &amp; Quick Sort</div>
+          <div class="range">Divide &amp; Conquer, Partition &amp; Traces</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PRACTICE WORKSPACE -->
+  <section id="examShell" class="exam-shell">
+    <div id="paletteBackdrop" class="palette-backdrop"></div>
+    <!-- Collapsible Question Palette -->
+    <aside id="paletteDrawer" class="palette-drawer">
+      <div class="palette-header">
+        <h2>Question Palette</h2>
+        <span id="paletteCountSummary" style="font-size:12px;font-weight:700;color:var(--accent);">0 / 60</span>
+      </div>
+
+      <div class="palette-progress">
+        <div class="progress-row">
+          <span>Attempted</span>
+          <span id="completionPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="completionFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="paletteGroupsContainer" class="palette-grid-wrap"></div>
+
+      <div class="palette-legend">
+        <div class="legend-item">
+          <span class="legend-dot" style="background:var(--green-soft);border-color:var(--green-border);"></span>
+          <span>Correct (<b id="cntCorrect">0</b>)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:var(--red-soft);border-color:var(--red-border);"></span>
+          <span>Wrong (<b id="cntWrong">0</b>)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#fff;border-color:var(--amber-border);"></span>
+          <span>Skipped (<b id="cntSkipped">0</b>)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:var(--bg-muted);"></span>
+          <span>Unvisited (<b id="cntUnvisited">60</b>)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Split Screen -->
+    <div class="split-workspace">
+      <!-- Left Pane: Question -->
+      <div class="pane-left">
+        <div class="pane-tabs" style="height:auto;min-height:44px;padding:6px 22px;flex-wrap:wrap;gap:8px;">
+          <div class="q-title-row">
+            <span id="qNumberBadge" class="q-num-badge">Question 1 of 45</span>
+            <span id="qTopicBadge" class="q-topic-badge">Level 1 · Linear Search</span>
+            <button id="copyMcqBtn" class="copy-icon-btn" type="button" title="Copy question &amp; MCQ options" aria-label="Copy question and MCQ options">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
+          <button id="bookmarkBtn" class="btn btn-ghost" title="Bookmark question">☆ Bookmark</button>
+        </div>
+
+        <div class="pane-scroll">
+          <div class="q-heading-row">
+            <h2 id="qHeading" class="q-heading"></h2>
+            <div id="difficultyBar" class="difficulty-bars"></div>
+          </div>
+
+          <div id="qPrompt" class="q-prompt"></div>
+        </div>
+
+        <div class="pane-footer">
+          <button id="prevBtn" class="btn btn-secondary">◀ Previous</button>
+          <button id="markReviewBtn" class="btn-flag" title="Mark for Review (M)" aria-label="Mark for Review">⚑</button>
+          <button id="nextBtn" class="btn btn-primary">Next ▶</button>
+        </div>
+      </div>
+
+      <!-- Right Pane: Options + Immediate Solution -->
+      <div class="pane-right">
+        <div class="pane-tabs">
+          <div class="tab-label">Choose any one</div>
+          <span class="shortcut-hint">select · ←/→ navigate</span>
+        </div>
+
+        <div class="pane-scroll">
+          <div class="options-header" style="justify-content:flex-end;">
+            <button id="clearBtn" class="btn btn-ghost" style="font-size:12.5px;">Clear selection</button>
+          </div>
+
+          <div id="optionsList" class="options-list"></div>
+
+          <div id="instantFeedback" class="instant-feedback">
+            <div id="instantFeedbackTitle" class="feedback-title"></div>
+            <div id="instantFeedbackBody" class="feedback-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINISH CONFIRMATION MODAL -->
+  <div id="finishModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>View Practice Summary?</h2>
+      <p>Here is your progress across the 60 Java questions. You can finish now to inspect level-wise analytics and filter all solutions.</p>
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="k">Correct</div>
+          <div class="v" id="modalCorrect" style="color:var(--green);">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="k">Incorrect</div>
+          <div class="v" id="modalIncorrect" style="color:var(--red);">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="k">Unattempted</div>
+          <div class="v" id="modalUnattempted" style="color:var(--amber);">60</div>
+        </div>
+        <div class="summary-box">
+          <div class="k">Marked for Review</div>
+          <div class="v" id="modalMarked" style="color:var(--purple);">0</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelFinishBtn" class="btn btn-secondary">Continue Practicing</button>
+        <button id="confirmFinishBtn" class="btn btn-primary">View Summary →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS / SUMMARY VIEW -->
+  <main id="resultsView" class="results-wrap">
+    <section class="result-hero">
+      <div class="score-circle-box">
+        <div id="scoreRing" class="score-ring">
+          <div class="score-ring-inner">
+            <strong id="scorePctText">0%</strong>
+            <span>Score</span>
+          </div>
+        </div>
+        <div>
+          <span class="topics-badge" id="performanceTier" style="display:inline-block;margin-bottom:8px;">Practice Summary</span>
+          <h2 id="scoreHeadline" style="font-size:22px;margin-bottom:4px;">0 / 60 Correct</h2>
+          <p id="accuracySubtext" style="font-size:13.5px;color:var(--text-secondary);">Attempted: 0 · Untimed Java Practice</p>
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="resumeBtn" class="btn btn-secondary">← Back to Questions</button>
+            <button id="restartBtn" class="btn btn-primary">Reset &amp; Practice Again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-kpis">
+        <div class="kpi-card">
+          <div class="k">Correct</div>
+          <div class="v" id="kpiCorrect" style="color:var(--green);">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="k">Incorrect</div>
+          <div class="v" id="kpiIncorrect" style="color:var(--red);">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="k">Unattempted</div>
+          <div class="v" id="kpiUnattempted" style="color:var(--text-muted);">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="k">Marked</div>
+          <div class="v" id="kpiMarked" style="color:var(--purple);">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="topic-breakdown-card">
+      <h2>Level-Wise Performance</h2>
+      <div id="topicBars" class="topic-bars"></div>
+    </section>
+
+    <section>
+      <div class="review-controls">
+        <h2 style="font-size:17px;">Full Solution Review</h2>
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">All (60)</button>
+          <button class="filter-pill" data-filter="correct">Correct</button>
+          <button class="filter-pill" data-filter="incorrect">Incorrect</button>
+          <button class="filter-pill" data-filter="unattempted">Unattempted</button>
+          <button class="filter-pill" data-filter="marked">Marked</button>
+        </div>
+      </div>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </main>
+
+  <script>
+    // ================= TOPICS CATALOG (Currently 1 Topic) =================
+    const TOPICS = [
+      {
+        id: "searching-sorting-java",
+        number: "04",
+        title: "Searching & Sorting in Arrays",
+        description:
+          "Aligned directly with Module 4 (Searching & Sorting in Arrays): Linear Search, Binary Search & coding variations (Pair Sum K, First/Last Occurrence, Frequency Count, Rotated Array, Missing Element), Bubble Sort (+ swaps), Selection Sort, Insertion Sort (+ shifts), Merge Sort, and Quick Sort in Java.",
+        language: "Java",
+        questionCount: 60
+      }
+    ];
+
+    /*
+     * =========================================================================
+     * QUESTION BANK SPECIFICATION (60 Java MCQs — Module 4 Aligned)
+     * =========================================================================
+     * Breakdown: 15 Foundational (1) · 36 Intermediate (2) · 9 Hard (3)
+     *
+     * Question Schema:
+     *   - id          : Unique integer (used as key in localStorage `answers` map;
+     *                   never reuse/renumber existing IDs without clearing storage).
+     *   - title       : Short question heading shown above difficulty bar (#qHeading).
+     *   - level       : Contiguous group label used for palette section headers &
+     *                   summary level bars (keep identical strings contiguous).
+     *   - kind        : Internal category tag (Concept, Java Output, Java Bug, etc.).
+     *   - difficulty  : 1 = Foundational, 2 = Intermediate, 3 = Hard (3-bar meter).
+     *   - prompt      : HTML string. Escape `<` / `>` / `&` inside `<pre>` & `<code>`.
+     *                   `<pre>` blocks are auto-colorized by `highlightCodeBlocks()`.
+     *   - options     : Array of 4 HTML strings (use `<pre>` for multi-line Java).
+     *   - answer      : 0-based index (0=A, 1=B, 2=C, 3=D) of the correct option.
+     *   - explanation : Instructor solution shown immediately on option click.
+     *
+     * Curriculum Map (aligned 1-to-1 with Testpad Module 4):
+     *   - 1. Linear Search (Q1–Q8)              : Complexity, traces, min/max, sorted check, bounds & String bugs.
+     *   - 2. Binary Search & Variations (Q9–Q24): Standard BS, Pair Sum K (distinct & dups), First/Last Occurrence,
+     *                                             Frequency Count, Rotated Sorted Array, Missing Element.
+     *   - 3. Bubble Sort (Q25–Q33)              : Invariant, pass traces, early-exit flag, swap count coding problem.
+     *   - 4. Selection Sort (Q34–Q41)           : Min/max passes, write cost, non-adaptive comparisons, instability.
+     *   - 5. Insertion Sort (Q42–Q50)           : Adaptivity, online, pass traces, shift count coding problem, comparisons.
+     *   - 6. Merge & Quick Sort (Q51–Q60)       : Merge Sort (split, merge, recurrence, stability, inversions),
+     *                                             Quick Sort (partition invariant, Lomuto trace, worst case, stack space).
+     *
+     * Maintenance Note: If you add/remove questions, also update `TOPICS[0].questionCount`
+     * and the hardcoded `60` labels in `#cntUnvisited`, `#modalUnattempted`, and
+     * `.filter-pill[data-filter="all"]` (or keep this comment in sync).
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      {
+        "id": 1,
+        "title": "Time & Space Complexity of Linear Search",
+        "level": "1. Linear Search",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What are the best-case time, worst-case time, and auxiliary space complexities of standard iterative <strong>Linear Search</strong> on a Java <code>int[]</code> array of length <code>n</code>?</p>",
+        "options": [
+          "Best: <code>O(1)</code>, Worst: <code>O(n)</code>, Space: <code>O(1)</code>",
+          "Best: <code>O(1)</code>, Worst: <code>O(log n)</code>, Space: <code>O(1)</code>",
+          "Best: <code>O(n)</code>, Worst: <code>O(n)</code>, Space: <code>O(n)</code>",
+          "Best: <code>O(log n)</code>, Worst: <code>O(n)</code>, Space: <code>O(log n)</code>"
+        ],
+        "answer": 0,
+        "explanation": "If the key is at index <code>0</code>, Linear Search terminates in <code>O(1)</code>. If it is at the last index or absent, it inspects all <code>n</code> elements in <code>O(n)</code> time using <code>O(1)</code> extra space."
+      },
+      {
+        "id": 2,
+        "title": "First vs Last Occurrence Index Trace",
+        "level": "1. Linear Search",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>What will the following Java code print?</p>\n<pre>int[] arr = {4, 7, 2, 7, 9, 7};\nint ans = -1;\nfor (int i = 0; i &lt; arr.length; i++) {\n    if (arr[i] == 7) {\n        ans = i;\n    }\n}\nSystem.out.println(ans);</pre>",
+        "options": [
+          "<code>1</code>",
+          "<code>3</code>",
+          "<code>5</code>",
+          "<code>-1</code>"
+        ],
+        "answer": 2,
+        "explanation": "There is no <code>break</code> or <code>return</code> inside the <code>if</code> block, so <code>ans</code> keeps getting overwritten. The last occurrence of <code>7</code> is at index <code>5</code>."
+      },
+      {
+        "id": 3,
+        "title": "Counting Occurrences in Linear Scan",
+        "level": "1. Linear Search",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>What does this Java snippet print?</p>\n<pre>int[] nums = {5, 2, 8, 2, 9, 2, 1};\nint target = 2, count = 0;\nfor (int x : nums) {\n    if (x == target) count++;\n}\nSystem.out.println(count == 0 ? -1 : count);</pre>",
+        "options": [
+          "<code>1</code>",
+          "<code>3</code>",
+          "<code>5</code>",
+          "<code>-1</code>"
+        ],
+        "answer": 1,
+        "explanation": "The loop visits every element and increments <code>count</code> each time <code>x == 2</code>. Value <code>2</code> appears 3 times, so it prints <code>3</code>."
+      },
+      {
+        "id": 4,
+        "title": "Finding Max in Negative Arrays",
+        "level": "1. Linear Search",
+        "kind": "Java Bug",
+        "difficulty": 1,
+        "prompt": "<p>What happens when the following Java method runs on <code>int[] arr = {-15, -3, -42, -7};</code>?</p>\n<pre>static int findMax(int[] arr) {\n    int max = 0;\n    for (int x : arr) {\n        if (x &gt; max) max = x;\n    }\n    return max;\n}</pre>",
+        "options": [
+          "Returns <code>-3</code>",
+          "Returns <code>0</code> (bug: <code>max</code> was initialized to <code>0</code> instead of <code>arr[0]</code>)",
+          "Returns <code>-42</code>",
+          "Throws <code>ArrayIndexOutOfBoundsException</code>"
+        ],
+        "answer": 1,
+        "explanation": "None of the negative elements are greater than <code>0</code>, so <code>max</code> remains <code>0</code>. Always initialize <code>max = arr[0]</code> or <code>Integer.MIN_VALUE</code>."
+      },
+      {
+        "id": 5,
+        "title": "Expected Comparisons in Unsorted Search",
+        "level": "1. Linear Search",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>You search for a target <code>x</code> in an unsorted Java <code>int[]</code> array of length <code>n</code> with distinct values. Assuming <code>x</code> is present and equally likely to be at any index, what is the expected number of comparisons?</p>",
+        "options": [
+          "<code>n</code>",
+          "<code>(n + 1) / 2</code>",
+          "<code>n / 2 - 1</code>",
+          "<code>log2(n)</code>"
+        ],
+        "answer": 1,
+        "explanation": "Matching at 1-based position <code>k</code> takes <code>k</code> comparisons. Averaging over <code>k = 1..n</code> gives <code>(1 + 2 + ... + n) / n = (n + 1) / 2</code>."
+      },
+      {
+        "id": 6,
+        "title": "Missing Loop Bounds Check Bug",
+        "level": "1. Linear Search",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>What happens when <code>search(new int[]{10, 20, 30}, 99)</code> is called on this Java Linear Search?</p>\n<pre>static int search(int[] arr, int target) {\n    int i = 0;\n    while (arr[i] != target) {\n        i++;\n    }\n    return i &lt; arr.length ? i : -1;\n}</pre>",
+        "options": [
+          "Returns <code>-1</code>",
+          "Returns <code>3</code>",
+          "Throws <code>ArrayIndexOutOfBoundsException</code>",
+          "Enters an infinite loop"
+        ],
+        "answer": 2,
+        "explanation": "Because <code>i &lt; arr.length</code> is not checked before <code>arr[i] != target</code>, when <code>99</code> is absent <code>i</code> reaches <code>3</code> and crashes with <code>ArrayIndexOutOfBoundsException</code>."
+      },
+      {
+        "id": 7,
+        "title": "Linear Search on String[] (== vs .equals)",
+        "level": "1. Linear Search",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>What is the bug in this Java Linear Search over a <code>String[]</code> array?</p>\n<pre>static int findName(String[] names, String target) {\n    for (int i = 0; i &lt; names.length; i++) {\n        if (names[i] == target) return i;\n    }\n    return -1;\n}</pre>",
+        "options": [
+          "<code>names.length</code> should be <code>names.length()</code>.",
+          "<code>==</code> compares object references instead of string text; it can miss matches created via <code>new String(...)</code> or user input.",
+          "String arrays cannot be searched with a <code>for</code> loop.",
+          "The loop should start at <code>i = 1</code>."
+        ],
+        "answer": 1,
+        "explanation": "In Java, <code>==</code> compares memory references on objects. Always use <code>names[i].equals(target)</code> for string content equality."
+      },
+      {
+        "id": 8,
+        "title": "Sentinel Linear Search Optimization",
+        "level": "1. Linear Search",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>In <strong>Sentinel Linear Search</strong>, the target key is temporarily placed at the end of the array before scanning. What is the main benefit?</p>",
+        "options": [
+          "It lowers worst-case complexity from <code>O(n)</code> to <code>O(log n)</code>.",
+          "It removes the <code>i &lt; arr.length</code> bounds check from every iteration of the loop.",
+          "It works only on sorted arrays.",
+          "It eliminates the need to compare array values."
+        ],
+        "answer": 1,
+        "explanation": "Placing the sentinel guarantees the loop finds the key, eliminating one comparison (<code>i &lt; n</code>) per iteration while keeping asymptotic complexity <code>O(n)</code>."
+      },
+      {
+        "id": 9,
+        "title": "Preconditions & Complexity of Binary Search",
+        "level": "2. Binary Search & Variations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement accurately describes standard iterative <strong>Binary Search</strong> in Java?</p>",
+        "options": [
+          "It works on unsorted arrays in <code>O(log n)</code> time.",
+          "It requires a sorted, random-access array and runs in <code>O(log n)</code> worst-case time with <code>O(1)</code> auxiliary space.",
+          "It runs in <code>O(log n)</code> time on a singly linked list with <code>O(1)</code> space.",
+          "Its best-case time complexity is <code>O(log n)</code>."
+        ],
+        "answer": 1,
+        "explanation": "Binary Search requires sorted order and <code>O(1)</code> index access. Worst-case time is <code>O(log n)</code>, best-case is <code>O(1)</code> (target at first <code>mid</code>), and iterative space is <code>O(1)</code>."
+      },
+      {
+        "id": 10,
+        "title": "Loop Condition: low <= high vs low < high",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Bug",
+        "difficulty": 1,
+        "prompt": "<p>In exact-match Binary Search returning <code>mid</code> when <code>arr[mid] == target</code>, what fails if you write <code>while (low &lt; high)</code> instead of <code>while (low &lt;= high)</code>?</p>",
+        "options": [
+          "It causes an infinite loop on every input.",
+          "When the search window shrinks to 1 element (<code>low == high</code>), the loop exits without checking <code>arr[low]</code>.",
+          "It throws <code>ArrayIndexOutOfBoundsException</code>.",
+          "Both conditions behave identically."
+        ],
+        "answer": 1,
+        "explanation": "If <code>arr = {10}</code> and <code>target = 10</code>, <code>low = 0, high = 0</code>. With <code>low &lt; high</code>, the loop skips checking index <code>0</code> and falsely returns <code>-1</code>."
+      },
+      {
+        "id": 11,
+        "title": "Overflow-Safe Midpoint Formula in Java",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Safety",
+        "difficulty": 1,
+        "prompt": "<p>In Java Binary Search, which midpoint formula prevents 32-bit signed integer overflow when <code>low</code> and <code>high</code> are large positive indices?</p>",
+        "options": [
+          "<code>int mid = (low + high) / 2;</code>",
+          "<code>int mid = low + (high - low) / 2;</code> or <code>(low + high) &gt;&gt;&gt; 1;</code>",
+          "<code>int mid = (low * high) / 2;</code>",
+          "<code>int mid = (low + high) &gt;&gt; 1;</code>"
+        ],
+        "answer": 1,
+        "explanation": "If <code>low + high</code> exceeds <code>Integer.MAX_VALUE</code>, signed addition overflows negative. Both <code>low + (high - low) / 2</code> and unsigned right-shift <code>(low + high) &gt;&gt;&gt; 1</code> stay non-negative and exact."
+      },
+      {
+        "id": 12,
+        "title": "Binary Search Dry-Run: Mid Elements Inspected",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What sequence of <code>arr[mid]</code> values does this Java Binary Search print?</p>\n<pre>int[] arr = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};\nint low = 0, high = arr.length - 1, target = 23;\nwhile (low &lt;= high) {\n    int mid = low + (high - low) / 2;\n    System.out.print(arr[mid] + \" \");\n    if (arr[mid] == target) break;\n    else if (arr[mid] &lt; target) low = mid + 1;\n    else high = mid - 1;\n}</pre>",
+        "options": [
+          "<code>16 56 23 </code>",
+          "<code>16 38 23 </code>",
+          "<code>23 </code>",
+          "<code>12 38 23 </code>"
+        ],
+        "answer": 0,
+        "explanation": "1) low=0, high=9 → mid=4 (<code>16</code> &lt; 23) → low=5. 2) low=5, high=9 → mid=7 (<code>56</code> &gt; 23) → high=6. 3) low=5, high=6 → mid=5 (<code>23</code>). Output: <code>16 56 23</code>."
+      },
+      {
+        "id": 13,
+        "title": "Binary Search Trace When Target Is Absent",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Trace Binary Search on <code>arr = {5, 10, 15, 20, 25, 30, 35}</code> when searching for <code>18</code>. Which <code>arr[mid]</code> values are checked before returning <code>-1</code>?</p>",
+        "options": [
+          "<code>20 10 15</code>",
+          "<code>20 15 10</code>",
+          "<code>15 25 20</code>",
+          "<code>20 10</code>"
+        ],
+        "answer": 0,
+        "explanation": "1) low=0, high=6 → mid=3 (<code>20</code> &gt; 18) → high=2. 2) low=0, high=2 → mid=1 (<code>10</code> &lt; 18) → low=2. 3) low=2, high=2 → mid=2 (<code>15</code> &lt; 18) → low=3 &gt; high, stops."
+      },
+      {
+        "id": 14,
+        "title": "Arrays.binarySearch Insertion Point Return",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java API",
+        "difficulty": 2,
+        "prompt": "<p>What does <code>System.out.println(Arrays.binarySearch(new int[]{10, 20, 30, 40}, 25));</code> print in Java?</p>",
+        "options": [
+          "<code>-1</code>",
+          "<code>-2</code>",
+          "<code>-3</code>",
+          "<code>2</code>"
+        ],
+        "answer": 2,
+        "explanation": "When absent, <code>Arrays.binarySearch</code> returns <code>-(insertionPoint) - 1</code>. Because <code>25</code> belongs at index <code>2</code> (between 20 and 30), it returns <code>-(2) - 1 = -3</code>."
+      },
+      {
+        "id": 15,
+        "title": "Recursive Binary Search Index Trace",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does this recursive Java Binary Search print?</p>\n<pre>static int f(int[] a, int l, int h, int x) {\n    if (l &gt; h) return -1;\n    int m = l + (h - l) / 2;\n    if (a[m] == x) return m;\n    System.out.print(m + \" \");\n    if (a[m] &gt; x) return f(a, l, m - 1, x);\n    return f(a, m + 1, h, x);\n}\n// Call: System.out.print(f(new int[]{10,20,30,40,50,60,70}, 0, 6, 15));</pre>",
+        "options": [
+          "<code>3 1 0 -1</code>",
+          "<code>3 1 -1</code>",
+          "<code>3 1 2 -1</code>",
+          "<code>3 0 -1</code>"
+        ],
+        "answer": 0,
+        "explanation": "m=3 (40 &gt; 15) prints <code>3</code>; m=1 (20 &gt; 15) prints <code>1</code>; m=0 (10 &lt; 15) prints <code>0</code>; next call (1, 0) returns <code>-1</code>. Output: <code>3 1 0 -1</code>."
+      },
+      {
+        "id": 16,
+        "title": "First Occurrence in Sorted Array with Duplicates",
+        "level": "2. Binary Search & Variations",
+        "kind": "Code Correctness",
+        "difficulty": 2,
+        "prompt": "<p>Which Java Binary Search snippet correctly finds the <strong>first occurrence</strong> (smallest index) of <code>k</code> in a sorted array with duplicates (or <code>-1</code> if absent)?</p>",
+        "options": [
+          "<pre>int ans = -1;\nwhile (l &lt;= h) {\n    int m = l + (h - l) / 2;\n    if (arr[m] == k) return m;\n    else if (arr[m] &lt; k) l = m + 1;\n    else h = m - 1;\n}\nreturn ans;</pre>",
+          "<pre>int ans = -1;\nwhile (l &lt;= h) {\n    int m = l + (h - l) / 2;\n    if (arr[m] == k) { ans = m; h = m - 1; }\n    else if (arr[m] &lt; k) l = m + 1;\n    else h = m - 1;\n}\nreturn ans;</pre>",
+          "<pre>int ans = -1;\nwhile (l &lt;= h) {\n    int m = l + (h - l) / 2;\n    if (arr[m] == k) { ans = m; l = m + 1; }\n    else if (arr[m] &lt; k) l = m + 1;\n    else h = m - 1;\n}\nreturn ans;</pre>",
+          "<pre>while (l &lt;= h) {\n    int m = l + (h - l) / 2;\n    if (arr[m] == k) {\n        while (m &gt; 0 &amp;&amp; arr[m - 1] == k) m--;\n        return m;\n    }\n    ...\n}</pre>"
+        ],
+        "answer": 1,
+        "explanation": "When <code>arr[m] == k</code>, save <code>ans = m</code> and keep searching left (<code>h = m - 1</code>) for an earlier index in guaranteed <code>O(log n)</code> time. Scanning linearly backwards degrades to <code>O(n)</code>."
+      },
+      {
+        "id": 17,
+        "title": "Last Occurrence in Sorted Array Trace",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What index does this <strong>last occurrence</strong> Binary Search return on <code>arr = {2, 4, 4, 4, 6, 8}</code> for <code>k = 4</code>?</p>\n<pre>int l = 0, h = arr.length - 1, ans = -1;\nwhile (l &lt;= h) {\n    int m = l + (h - l) / 2;\n    if (arr[m] == 4) { ans = m; l = m + 1; }\n    else if (arr[m] &lt; 4) l = m + 1;\n    else h = m - 1;\n}\nSystem.out.println(ans);</pre>",
+        "options": [
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>-1</code>"
+        ],
+        "answer": 2,
+        "explanation": "1) m=2 (<code>4</code>) → ans=2, l=3. 2) l=3, h=5 → m=4 (<code>6</code> &gt; 4) → h=3. 3) l=3, h=3 → m=3 (<code>4</code>) → ans=3, l=4. Loop ends and prints <code>3</code>."
+      },
+      {
+        "id": 18,
+        "title": "Count of a Number in Sorted Array with Duplicates",
+        "level": "2. Binary Search & Variations",
+        "kind": "Algorithm Design",
+        "difficulty": 2,
+        "prompt": "<p>How do you compute the exact frequency of <code>K</code> in a sorted array of size <code>n</code> with duplicates in <code>O(log n)</code> worst-case time?</p>",
+        "options": [
+          "Find one occurrence with Binary Search, then expand left and right with <code>while</code> loops.",
+          "Find <code>first = firstOccurrence(arr, K)</code>; if <code>first == -1</code> return <code>0</code>; else return <code>lastOccurrence(arr, K) - first + 1</code>.",
+          "Sort the array again and scan linearly.",
+          "Use <code>Arrays.binarySearch(arr, K)</code> once."
+        ],
+        "answer": 1,
+        "explanation": "Linear expansion around <code>mid</code> takes <code>O(n)</code> if all elements equal <code>K</code>. Computing both <code>first</code> and <code>last</code> via Binary Search guarantees <code>O(log n)</code> time, and checking <code>first == -1</code> avoids returning a bogus count when absent."
+      },
+      {
+        "id": 19,
+        "title": "Find All Pairs with Sum K (Distinct Sorted)",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does this sorted two-pointer solution for <strong>Find all pairs with sum K</strong> print?</p>\n<pre>int[] arr = {1, 2, 3, 4, 5, 6, 7};\nint k = 8, l = 0, r = arr.length - 1, pairs = 0;\nwhile (l &lt; r) {\n    int sum = arr[l] + arr[r];\n    if (sum == k) { pairs++; l++; r--; }\n    else if (sum &lt; k) l++;\n    else r--;\n}\nSystem.out.println(pairs);</pre>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>6</code>"
+        ],
+        "answer": 1,
+        "explanation": "Valid pairs (l &lt; r) summing to 8 are: <code>(1, 7)</code>, <code>(2, 6)</code>, and <code>(3, 5)</code>. When <code>l == r == 3</code> (value 4), loop ends. Output: <code>3</code>."
+      },
+      {
+        "id": 20,
+        "title": "Find All Pairs with Sum K (Handling Duplicates)",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>When a sorted array has <strong>duplicate</strong> values, doing <code>pairs++; l++; r--;</code> misses pairs. What does this duplicate-aware two-pointer code print for <code>arr = {1, 2, 2, 3, 3, 4}, k = 5</code>?</p>\n<pre>int l = 0, r = arr.length - 1, pairs = 0;\nwhile (l &lt; r) {\n    int s = arr[l] + arr[r];\n    if (s == k) {\n        if (arr[l] == arr[r]) {\n            int cnt = r - l + 1;\n            pairs += cnt * (cnt - 1) / 2;\n            break;\n        }\n        int c1 = 1, c2 = 1;\n        while (l + 1 &lt; r &amp;&amp; arr[l] == arr[l + 1]) { l++; c1++; }\n        while (r - 1 &gt; l &amp;&amp; arr[r] == arr[r - 1]) { r--; c2++; }\n        pairs += c1 * c2;\n        l++; r--;\n    } else if (s &lt; k) l++;\n    else r--;\n}\nSystem.out.println(pairs);</pre>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>5</code>",
+          "<code>6</code>"
+        ],
+        "answer": 2,
+        "explanation": "Pair <code>(1, 4)</code> contributes <code>1 * 1 = 1</code>. Then two <code>2</code>s and two <code>3</code>s contribute <code>2 * 2 = 4</code> pairs. Total = <code>1 + 4 = 5</code>."
+      },
+      {
+        "id": 21,
+        "title": "Rotated Sorted Array: Which Half Is Sorted?",
+        "level": "2. Binary Search & Variations",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>In a <strong>rotated sorted array</strong> with distinct elements, suppose at some step <code>arr[low] &lt;= arr[mid]</code>. Which conclusion is always guaranteed?</p>",
+        "options": [
+          "The right half <code>[mid..high]</code> is strictly sorted.",
+          "The left half <code>[low..mid]</code> is sorted in increasing order.",
+          "The minimum element lies in <code>[low..mid]</code>.",
+          "The target must lie in <code>[low..mid]</code>."
+        ],
+        "answer": 1,
+        "explanation": "In a rotated sorted array with distinct elements, at least one half around <code>mid</code> is always sorted. If <code>arr[low] &lt;= arr[mid]</code>, the rotation drop cannot be inside <code>[low..mid]</code>, so <code>[low..mid]</code> is sorted."
+      },
+      {
+        "id": 22,
+        "title": "Search in Rotated Sorted Array Trace",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Trace rotated sorted array Binary Search on <code>arr = {15, 18, 2, 3, 6, 12}</code> searching for <code>target = 3</code>. Which sequence of <code>arr[mid]</code> values is inspected?</p>\n<pre>int l = 0, h = arr.length - 1;\nwhile (l &lt;= h) {\n    int m = l + (h - l) / 2;\n    System.out.print(arr[m] + \" \");\n    if (arr[m] == target) break;\n    if (arr[l] &lt;= arr[m]) {\n        if (target &gt;= arr[l] &amp;&amp; target &lt; arr[m]) h = m - 1;\n        else l = m + 1;\n    } else {\n        if (target &gt; arr[m] &amp;&amp; target &lt;= arr[h]) l = m + 1;\n        else h = m - 1;\n    }\n}</pre>",
+        "options": [
+          "<code>2 6 3 </code>",
+          "<code>18 2 3 </code>",
+          "<code>2 3 </code>",
+          "<code>6 2 3 </code>"
+        ],
+        "answer": 0,
+        "explanation": "1) l=0, h=5 → m=2 → <code>2</code>. Right half [2..5] is sorted and 3 ∈ (2, 12], so l=3. 2) l=3, h=5 → m=4 → <code>6</code>. Right half [4..5] sorted, 3 not in (6, 12], so h=3. 3) l=3, h=3 → m=3 → <code>3</code>."
+      },
+      {
+        "id": 23,
+        "title": "Find Missing Element (XOR on Shuffled Array)",
+        "level": "2. Binary Search & Variations",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Given original array <code>orig</code> and a shuffled copy <code>rem</code> with one element removed, what does this <code>O(n)</code> time, <code>O(1)</code> space Java code print?</p>\n<pre>int[] orig = {4, 1, 9, 2, 7};\nint[] rem  = {9, 4, 7, 1};\nint ans = 0;\nfor (int v : orig) ans ^= v;\nfor (int v : rem)  ans ^= v;\nSystem.out.println(ans);</pre>",
+        "options": [
+          "<code>0</code>",
+          "<code>2</code>",
+          "<code>7</code>",
+          "<code>9</code>"
+        ],
+        "answer": 1,
+        "explanation": "Since <code>a ^ a = 0</code> and <code>a ^ 0 = a</code>, every element present in both arrays cancels out, leaving only the missing element <code>2</code> (without any risk of integer sum overflow!)."
+      },
+      {
+        "id": 24,
+        "title": "Find Missing Number in Sorted 0..n Array",
+        "level": "2. Binary Search & Variations",
+        "kind": "Code Correctness",
+        "difficulty": 3,
+        "prompt": "<p>A sorted array <code>arr</code> of size <code>n</code> holds distinct integers from <code>0..n</code> with one missing value (e.g., <code>{0, 1, 2, 4, 5}</code>). Which Binary Search step finds the missing value in <code>O(log n)</code>?</p>",
+        "options": [
+          "<code>if (arr[mid] == mid) low = mid + 1; else high = mid - 1;</code> (return <code>low</code>)",
+          "<code>if (arr[mid] == mid) high = mid - 1; else low = mid + 1;</code> (return <code>high</code>)",
+          "<code>if (arr[mid] &gt; mid) low = mid + 1; else high = mid - 1;</code>",
+          "Binary Search cannot find a missing number."
+        ],
+        "answer": 0,
+        "explanation": "If <code>arr[mid] == mid</code>, indices <code>0..mid</code> have no gap, so search right (<code>low = mid + 1</code>). Otherwise the gap occurred at or before <code>mid</code> (<code>high = mid - 1</code>). At loop exit, <code>low</code> is the missing number."
+      },
+      {
+        "id": 25,
+        "title": "Bubble Sort Invariant After k Passes",
+        "level": "3. Bubble Sort",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In standard ascending <strong>Bubble Sort</strong> on an array of size <code>n</code>, what holds true after <code>k</code> full outer passes (<code>1 ≤ k ≤ n</code>)?</p>",
+        "options": [
+          "The first <code>k</code> elements are in their final sorted positions.",
+          "The last <code>k</code> elements are the <code>k</code> largest elements in their final sorted positions.",
+          "The array has zero inversions.",
+          "Only adjacent pairs within <code>k</code> indices are sorted."
+        ],
+        "answer": 1,
+        "explanation": "Each pass bubbles the largest remaining unsorted element all the way to the rightmost unsorted slot, so the last <code>k</code> elements are finalized after <code>k</code> passes."
+      },
+      {
+        "id": 26,
+        "title": "Bubble Sort Ascending vs Descending",
+        "level": "3. Bubble Sort",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>What does the following Java Bubble Sort variant print?</p>\n<pre>int[] arr = {4, 1, 5, 2};\nfor (int i = 0; i &lt; arr.length - 1; i++) {\n    for (int j = 0; j &lt; arr.length - 1 - i; j++) {\n        if (arr[j] &lt; arr[j + 1]) {\n            int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;\n        }\n    }\n}\nSystem.out.println(Arrays.toString(arr));</pre>",
+        "options": [
+          "<code>[1, 2, 4, 5]</code>",
+          "<code>[5, 4, 2, 1]</code>",
+          "<code>[4, 5, 2, 1]</code>",
+          "<code>[5, 1, 4, 2]</code>"
+        ],
+        "answer": 1,
+        "explanation": "Swapping when <code>arr[j] &lt; arr[j + 1]</code> pushes smaller values right and larger values left, sorting in <strong>descending</strong> order: <code>[5, 4, 2, 1]</code>."
+      },
+      {
+        "id": 27,
+        "title": "Inner Loop Bound: Why n - 1 - i?",
+        "level": "3. Bubble Sort",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In Java Bubble Sort, why does the inner loop run up to <code>j &lt; n - 1 - i</code> rather than <code>j &lt; n - 1</code>?</p>",
+        "options": [
+          "Because otherwise <code>arr[j + 1]</code> throws <code>ArrayIndexOutOfBoundsException</code>.",
+          "Because the last <code>i</code> elements are already in their final sorted positions, avoiding redundant comparisons.",
+          "Because it changes worst-case complexity from <code>O(n^2)</code> to <code>O(n log n)</code>.",
+          "Because <code>i</code> starts at <code>1</code>."
+        ],
+        "answer": 1,
+        "explanation": "Both <code>n - 1</code> and <code>n - 1 - i</code> stay in bounds, but subtracting <code>i</code> skips comparing against the <code>i</code> largest elements already bubbled to the end (halving comparisons in total)."
+      },
+      {
+        "id": 28,
+        "title": "Array State After First Pass of Bubble Sort",
+        "level": "3. Bubble Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the state of <code>arr</code> immediately after <strong>1 outer pass</strong> (<code>i = 0</code>) of ascending Bubble Sort on <code>{3, 1, 4, 2, 5}</code>?</p>",
+        "options": [
+          "<code>[1, 3, 2, 4, 5]</code>",
+          "<code>[1, 2, 3, 4, 5]</code>",
+          "<code>[3, 1, 2, 4, 5]</code>",
+          "<code>[1, 3, 4, 2, 5]</code>"
+        ],
+        "answer": 0,
+        "explanation": "j=0: (3,1) swaps → [1,3,4,2,5]. j=1: (3,4) ok. j=2: (4,2) swaps → [1,3,2,4,5]. j=3: (4,5) ok. Result: <code>[1, 3, 2, 4, 5]</code>."
+      },
+      {
+        "id": 29,
+        "title": "Optimized Bubble Sort Comparisons on Sorted Array",
+        "level": "3. Bubble Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>How many times does <code>comps++</code> execute on the already-sorted array below?</p>\n<pre>int[] arr = {1, 2, 3, 4, 5};\nint comps = 0;\nfor (int i = 0; i &lt; arr.length - 1; i++) {\n    boolean swapped = false;\n    for (int j = 0; j &lt; arr.length - 1 - i; j++) {\n        comps++;\n        if (arr[j] &gt; arr[j + 1]) {\n            int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;\n            swapped = true;\n        }\n    }\n    if (!swapped) break;\n}\nSystem.out.println(comps);</pre>",
+        "options": [
+          "<code>0</code>",
+          "<code>4</code>",
+          "<code>5</code>",
+          "<code>10</code>"
+        ],
+        "answer": 1,
+        "explanation": "On pass <code>i = 0</code>, the inner loop runs <code>4</code> times (<code>j = 0..3</code>), performs zero swaps, and exits early via <code>if (!swapped) break;</code>. Best-case time is <code>O(n)</code>."
+      },
+      {
+        "id": 30,
+        "title": "Stability & In-Place Properties of Bubble Sort",
+        "level": "3. Bubble Sort",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which statement about standard Bubble Sort is true?</p>",
+        "options": [
+          "It is unstable and uses <code>O(n)</code> extra space.",
+          "It is <strong>in-place</strong> (<code>O(1)</code> space) and <strong>stable</strong> when using strict <code>arr[j] &gt; arr[j + 1]</code> (using <code>&gt;=</code> breaks stability).",
+          "It is stable even if you use <code>arr[j] &gt;= arr[j + 1]</code>.",
+          "It performs fewer swaps than Selection Sort in the worst case."
+        ],
+        "answer": 1,
+        "explanation": "Strict <code>&gt;</code> never swaps equal keys, preserving relative order (stable) with <code>O(1)</code> space. Using <code>&gt;=</code> swaps equal elements needlessly and destroys stability."
+      },
+      {
+        "id": 31,
+        "title": "Find Number of Swaps in Bubble Sort (Trace)",
+        "level": "3. Bubble Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>How many swaps does ascending Bubble Sort perform on <code>int[] arr = {5, 3, 4, 1, 2};</code>?</p>",
+        "options": [
+          "<code>6</code>",
+          "<code>7</code>",
+          "<code>8</code>",
+          "<code>10</code>"
+        ],
+        "answer": 2,
+        "explanation": "Every Bubble Sort swap fixes exactly one adjacent inversion, so total swaps equal the total inversion count: (5,3),(5,4),(5,1),(5,2)=4; (3,1),(3,2)=2; (4,1),(4,2)=2. Total = <code>8</code>."
+      },
+      {
+        "id": 32,
+        "title": "Worst-Case Swaps & Comparisons in Bubble Sort",
+        "level": "3. Bubble Sort",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>On a reverse-sorted array <code>{5, 4, 3, 2, 1}</code> of size <code>n = 5</code>, how many comparisons and swaps does Bubble Sort perform?</p>",
+        "options": [
+          "<code>5</code> comparisons, <code>5</code> swaps",
+          "<code>10</code> comparisons, <code>10</code> swaps",
+          "<code>20</code> comparisons, <code>10</code> swaps",
+          "<code>10</code> comparisons, <code>4</code> swaps"
+        ],
+        "answer": 1,
+        "explanation": "In the worst case, every pair is inverted: <code>n(n - 1) / 2 = 5 * 4 / 2 = 10</code> comparisons and <code>10</code> swaps."
+      },
+      {
+        "id": 33,
+        "title": "Why Bubble Sort Swaps Equal Inversion Count",
+        "level": "3. Bubble Sort",
+        "kind": "Theory",
+        "difficulty": 3,
+        "prompt": "<p>Why is the exact number of swaps in Bubble Sort always equal to the number of <strong>inversions</strong> in the initial array?</p>",
+        "options": [
+          "Because Bubble Sort picks the minimum element each pass.",
+          "Because each swap exchanges two adjacent elements that were out of order, reducing the total inversion count by exactly <code>1</code>.",
+          "Because Bubble Sort jumps elements across the array.",
+          "It only holds when <code>n</code> is a power of 2."
+        ],
+        "answer": 1,
+        "explanation": "An inversion is a pair <code>(i &lt; j)</code> with <code>arr[i] &gt; arr[j]</code>. Swapping adjacent out-of-order elements removes that single inversion without affecting any other pair's relative order."
+      },
+      {
+        "id": 34,
+        "title": "Selection Sort Mechanism & Invariant",
+        "level": "4. Selection Sort",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In standard ascending <strong>Selection Sort</strong> on an array of length <code>n</code>, what happens during outer pass <code>i</code>?</p>",
+        "options": [
+          "Adjacent elements are swapped repeatedly.",
+          "The minimum element in <code>[i..n-1]</code> is located and swapped into index <code>i</code>, leaving <code>[0..i]</code> finalized.",
+          "Element <code>arr[i]</code> is shifted left into a sorted prefix.",
+          "The array is split into two halves recursively."
+        ],
+        "answer": 1,
+        "explanation": "Selection Sort scans the unsorted suffix <code>[i..n-1]</code> for the minimum index and performs one swap to place it at <code>i</code>."
+      },
+      {
+        "id": 35,
+        "title": "Selection Sort Write Cost (Max Swaps)",
+        "level": "4. Selection Sort",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Why is <strong>Selection Sort</strong> preferred over Bubble Sort and Insertion Sort when memory writes (EEPROM / Flash) are costly?</p>",
+        "options": [
+          "It runs in <code>O(n log n)</code> worst-case time.",
+          "It performs at most <code>n - 1</code> swaps (<code>O(n)</code> writes) regardless of input order.",
+          "It skips sorted subarrays automatically.",
+          "It uses <code>O(n)</code> auxiliary memory."
+        ],
+        "answer": 1,
+        "explanation": "Selection Sort executes at most one swap per outer iteration (<code>n - 1</code> max swaps), whereas Bubble Sort and Insertion Sort can perform up to <code>O(n^2)</code> writes."
+      },
+      {
+        "id": 36,
+        "title": "Selection Sort State After Two Passes",
+        "level": "4. Selection Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Trace ascending Selection Sort on <code>int[] arr = {29, 10, 14, 37, 13};</code>. What is <code>Arrays.toString(arr)</code> after the first <strong>2 outer iterations</strong> (<code>i = 0</code> and <code>i = 1</code>)?</p>",
+        "options": [
+          "<code>[10, 13, 14, 37, 29]</code>",
+          "<code>[10, 14, 29, 37, 13]</code>",
+          "<code>[10, 13, 29, 37, 14]</code>",
+          "<code>[10, 13, 14, 29, 37]</code>"
+        ],
+        "answer": 0,
+        "explanation": "i=0: min is 10 (idx 1), swap(0, 1) → [10, 29, 14, 37, 13]. i=1: min in [29, 14, 37, 13] is 13 (idx 4), swap(1, 4) → <code>[10, 13, 14, 37, 29]</code>."
+      },
+      {
+        "id": 37,
+        "title": "Max-Selection Sort Variant Trace",
+        "level": "4. Selection Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Consider a Selection Sort variant that finds the <strong>maximum</strong> element and swaps it into the end <code>arr[n - 1 - i]</code>. What is <code>arr</code> after pass <code>i = 0</code> on <code>{20, 5, 15, 10}</code>?</p>",
+        "options": [
+          "<code>[5, 20, 15, 10]</code>",
+          "<code>[10, 5, 15, 20]</code>",
+          "<code>[15, 5, 10, 20]</code>",
+          "<code>[5, 10, 15, 20]</code>"
+        ],
+        "answer": 1,
+        "explanation": "The maximum is <code>20</code> at index <code>0</code>. Swapping index <code>0</code> with the last index <code>3</code> (<code>10</code>) yields <code>[10, 5, 15, 20]</code>."
+      },
+      {
+        "id": 38,
+        "title": "Selection Sort Comparisons on Sorted Array",
+        "level": "4. Selection Sort",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>How many element comparisons does standard Selection Sort perform on an <strong>already-sorted</strong> array of size <code>n</code>?</p>",
+        "options": [
+          "<code>n - 1</code>",
+          "<code>n(n - 1) / 2</code>",
+          "<code>n log n</code>",
+          "<code>0</code>"
+        ],
+        "answer": 1,
+        "explanation": "Selection Sort is non-adaptive: it always scans the entire remaining unsorted suffix, making <code>n(n - 1) / 2</code> comparisons in best, average, and worst cases (<code>Θ(n^2)</code>)."
+      },
+      {
+        "id": 39,
+        "title": "Why Standard Selection Sort Is Unstable",
+        "level": "4. Selection Sort",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Standard array-based Selection Sort is <strong>unstable</strong>. Which input demonstrates stability breaking on the very first pass?</p>",
+        "options": [
+          "<code>[1, 2, 3, 4]</code>",
+          "<code>[4a, 4b, 2]</code>",
+          "<code>[2, 4a, 4b]</code>",
+          "<code>[1, 1, 1]</code>"
+        ],
+        "answer": 1,
+        "explanation": "On <code>[4a, 4b, 2]</code>, the minimum is <code>2</code> at index 2. Swapping index 0 (<code>4a</code>) with index 2 (<code>2</code>) yields <code>[2, 4b, 4a]</code>, reversing the order of <code>4a</code> and <code>4b</code>."
+      },
+      {
+        "id": 40,
+        "title": "Spot the Selection Sort Bug in Java",
+        "level": "4. Selection Sort",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>What bug exists in this Java Selection Sort implementation?</p>\n<pre>for (int i = 0; i &lt; n - 1; i++) {\n    int minIdx = 0;\n    for (int j = i + 1; j &lt; n; j++) {\n        if (arr[j] &lt; arr[minIdx]) minIdx = j;\n    }\n    int t = arr[i]; arr[i] = arr[minIdx]; arr[minIdx] = t;\n}</pre>",
+        "options": [
+          "<code>minIdx</code> is reset to <code>0</code> instead of <code>i</code>, so it keeps comparing against already-sorted <code>arr[0]</code> and swaps <code>arr[0]</code> out of place!",
+          "Outer loop must run up to <code>i &lt; n</code>.",
+          "<code>j</code> should start at <code>0</code>.",
+          "There is no bug."
+        ],
+        "answer": 0,
+        "explanation": "Initializing <code>int minIdx = 0</code> instead of <code>int minIdx = i</code> causes every pass to compare against <code>arr[0]</code> (the global minimum), repeatedly swapping index <code>0</code> back into <code>i</code> and corrupting the sorted prefix."
+      },
+      {
+        "id": 41,
+        "title": "Making Selection Sort Stable",
+        "level": "4. Selection Sort",
+        "kind": "Code Modification",
+        "difficulty": 3,
+        "prompt": "<p>How can you modify Selection Sort to make it <strong>stable</strong> while keeping <code>O(n^2)</code> comparisons and <code>O(1)</code> space?</p>",
+        "options": [
+          "Change <code>arr[j] &lt; arr[minIdx]</code> to <code>&lt;=</code>.",
+          "Instead of swapping <code>arr[i]</code> and <code>arr[minIdx]</code>, shift <code>arr[i..minIdx-1]</code> right by 1 and insert <code>arr[minIdx]</code> at index <code>i</code>.",
+          "Start the outer loop from the end.",
+          "Add a <code>swapped</code> boolean flag."
+        ],
+        "answer": 1,
+        "explanation": "Shifting elements right preserves relative order of equal keys (like Insertion Sort), making Selection Sort stable—at the cost of increasing memory writes from <code>O(n)</code> to <code>O(n^2)</code>."
+      },
+      {
+        "id": 42,
+        "title": "Insertion Sort Invariant & Key Properties",
+        "level": "5. Insertion Sort",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which set of properties accurately describes standard <strong>Insertion Sort</strong>?</p>",
+        "options": [
+          "<code>O(n)</code> best case, <code>O(n^2)</code> worst case, Stable, In-place, Online",
+          "<code>O(n log n)</code> best case, <code>O(n^2)</code> worst case, Unstable, In-place",
+          "<code>O(n^2)</code> best case, <code>O(n^2)</code> worst case, Stable, Not in-place",
+          "<code>O(n)</code> best case, <code>O(n log n)</code> worst case, Unstable"
+        ],
+        "answer": 0,
+        "explanation": "Insertion Sort maintains a sorted prefix <code>0..i-1</code>, runs in <code>O(n)</code> on sorted arrays (adaptive), works on streaming elements (online), uses <code>O(1)</code> space, and is stable."
+      },
+      {
+        "id": 43,
+        "title": "Why Insertion Sort Excels on Small Arrays",
+        "level": "5. Insertion Sort",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Why is <strong>Insertion Sort</strong> often faster in practice than Bubble Sort and Selection Sort on small or nearly-sorted arrays?</p>",
+        "options": [
+          "It uses <code>O(n)</code> extra memory.",
+          "It uses element shifts instead of 3-step swaps, skips work on sorted prefixes, and has very low loop overhead.",
+          "It runs in <code>O(log n)</code> worst-case time.",
+          "It never compares elements."
+        ],
+        "answer": 1,
+        "explanation": "Shifting requires 1 assignment per move instead of 3 (swap), and the inner loop stops as soon as <code>arr[j] &lt;= key</code>, making it adaptive with minimal constant overhead."
+      },
+      {
+        "id": 44,
+        "title": "Insertion Sort Best-Case Shifts & Comparisons",
+        "level": "5. Insertion Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>When Insertion Sort runs on an already-sorted array <code>{10, 20, 30, 40, 50}</code>, how many <code>while</code>-loop shifts occur, and how many times is <code>a[j] &gt; key</code> checked?</p>",
+        "options": [
+          "<code>0</code> shifts, <code>4</code> comparisons",
+          "<code>4</code> shifts, <code>4</code> comparisons",
+          "<code>0</code> shifts, <code>10</code> comparisons",
+          "<code>0</code> shifts, <code>5</code> comparisons"
+        ],
+        "answer": 0,
+        "explanation": "For each of <code>i = 1, 2, 3, 4</code>, the condition <code>a[j] &gt; key</code> is immediately <code>false</code> (4 comparisons total), and the <code>while</code> body runs <code>0</code> times."
+      },
+      {
+        "id": 45,
+        "title": "Insertion Sort State After 3rd Iteration",
+        "level": "5. Insertion Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Trace ascending Insertion Sort on <code>int[] a = {12, 11, 13, 5, 6};</code>. What is the array right after placing index <code>3</code> (value <code>5</code>)?</p>",
+        "options": [
+          "<code>[11, 12, 13, 5, 6]</code>",
+          "<code>[5, 11, 12, 13, 6]</code>",
+          "<code>[5, 6, 11, 12, 13]</code>",
+          "<code>[5, 12, 11, 13, 6]</code>"
+        ],
+        "answer": 1,
+        "explanation": "i=1 (11): [11, 12, 13, 5, 6]. i=2 (13): [11, 12, 13, 5, 6]. i=3 (5): shifts 13, 12, 11 right and inserts 5 at index 0 → <code>[5, 11, 12, 13, 6]</code>."
+      },
+      {
+        "id": 46,
+        "title": "Find Number of Shifts in Insertion Sort (Trace)",
+        "level": "5. Insertion Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>How many inner-loop shifts (<code>shifts++</code>) does Insertion Sort perform on <code>{12, 11, 13, 5, 6}</code>?</p>\n<pre>int[] a = {12, 11, 13, 5, 6};\nint shifts = 0;\nfor (int i = 1; i &lt; a.length; i++) {\n    int key = a[i], j = i - 1;\n    while (j &gt;= 0 &amp;&amp; a[j] &gt; key) {\n        a[j + 1] = a[j];\n        j--;\n        shifts++;\n    }\n    a[j + 1] = key;\n}\nSystem.out.println(shifts);</pre>",
+        "options": [
+          "<code>5</code>",
+          "<code>6</code>",
+          "<code>7</code>",
+          "<code>10</code>"
+        ],
+        "answer": 2,
+        "explanation": "i=1 (11): 1 shift (12). i=2 (13): 0 shifts. i=3 (5): 3 shifts (13,12,11). i=4 (6): 3 shifts (13,12,11). Total = 1 + 0 + 3 + 3 = <code>7</code>."
+      },
+      {
+        "id": 47,
+        "title": "Stability Bug in Insertion Sort Condition",
+        "level": "5. Insertion Sort",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>In Insertion Sort, what happens if you change <code>while (j &gt;= 0 &amp;&amp; a[j] &gt; key)</code> to <code>a[j] &gt;= key</code>?</p>",
+        "options": [
+          "It fails to sort distinct integers.",
+          "It makes Insertion Sort <strong>unstable</strong> by shifting equal elements past <code>key</code>.",
+          "It throws <code>ArrayIndexOutOfBoundsException</code>.",
+          "It reduces time complexity to <code>O(n log n)</code>."
+        ],
+        "answer": 1,
+        "explanation": "Using <code>&gt;=</code> shifts earlier equal elements to the right of <code>key</code>, reversing the relative order of equal keys and breaking stability."
+      },
+      {
+        "id": 48,
+        "title": "Insertion Sort Worst-Case Shifts",
+        "level": "5. Insertion Sort",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>On a strictly decreasing array of length <code>n</code>, how many inner-loop shifts does Insertion Sort perform?</p>",
+        "options": [
+          "<code>n - 1</code>",
+          "<code>n(n - 1) / 2</code>",
+          "<code>n^2</code>",
+          "<code>n log n</code>"
+        ],
+        "answer": 1,
+        "explanation": "Element at index <code>i</code> must shift past all <code>i</code> preceding elements: <code>1 + 2 + ... + (n - 1) = n(n - 1) / 2</code> shifts (<code>O(n^2)</code>)."
+      },
+      {
+        "id": 49,
+        "title": "Insertion Sort on k-Nearly Sorted Arrays",
+        "level": "5. Insertion Sort",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>If every element in an array of size <code>n</code> is at most <code>k</code> positions away from its sorted index, what is the worst-case time complexity of Insertion Sort?</p>",
+        "options": [
+          "<code>O(n + k)</code>",
+          "<code>O(n · k)</code>",
+          "<code>O(n log k)</code>",
+          "<code>O(n^2)</code>"
+        ],
+        "answer": 1,
+        "explanation": "Each element shifts left at most <code>k</code> slots before stopping, so total work across <code>n</code> elements is <code>O(n · k)</code>."
+      },
+      {
+        "id": 50,
+        "title": "Comparing Bubble, Selection & Insertion Sort",
+        "level": "5. Insertion Sort",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>For an <strong>already-sorted</strong> array of size <code>n</code>, what are the best-case time complexities of Optimized Bubble Sort, Selection Sort, and Insertion Sort?</p>",
+        "options": [
+          "Bubble: <code>O(n)</code>, Selection: <code>O(n)</code>, Insertion: <code>O(n)</code>",
+          "Bubble: <code>O(n)</code>, Selection: <code>O(n^2)</code>, Insertion: <code>O(n)</code>",
+          "Bubble: <code>O(n^2)</code>, Selection: <code>O(n)</code>, Insertion: <code>O(n)</code>",
+          "Bubble: <code>O(n^2)</code>, Selection: <code>O(n^2)</code>, Insertion: <code>O(n^2)</code>"
+        ],
+        "answer": 1,
+        "explanation": "Optimized Bubble Sort (with <code>swapped</code> flag) and Insertion Sort both finish in <code>O(n)</code> on sorted arrays, whereas Selection Sort still performs <code>n(n-1)/2</code> comparisons (<code>O(n^2)</code>)."
+      },
+      {
+        "id": 51,
+        "title": "Merge Sort Divide & Conquer Base Case",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Java Logic",
+        "difficulty": 1,
+        "prompt": "<p>In recursive Java <code>mergeSort(int[] arr, int l, int r)</code>, what is the base case condition that stops recursion?</p>",
+        "options": [
+          "<code>if (l == 0) return;</code>",
+          "<code>if (l &gt;= r) return;</code> (0 or 1 element subarray is already sorted)",
+          "<code>if (l &lt; r) return;</code>",
+          "<code>if (r == arr.length) return;</code>"
+        ],
+        "answer": 1,
+        "explanation": "When <code>l &gt;= r</code>, the subarray has at most 1 element and is trivially sorted, stopping further splitting."
+      },
+      {
+        "id": 52,
+        "title": "Merging Two Sorted Halves in Java",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does this Java <code>merge</code> helper print after copying both halves and remaining tail elements?</p>\n<pre>int[] a = {1, 4, 7}, b = {2, 3, 8};\nint[] res = new int[a.length + b.length];\nint i = 0, j = 0, k = 0;\nwhile (i &lt; a.length &amp;&amp; j &lt; b.length) {\n    res[k++] = (a[i] &lt;= b[j]) ? a[i++] : b[j++];\n}\nwhile (i &lt; a.length) res[k++] = a[i++];\nwhile (j &lt; b.length) res[k++] = b[j++];\nSystem.out.println(Arrays.toString(res));</pre>",
+        "options": [
+          "<code>[1, 2, 3, 4, 7, 0]</code>",
+          "<code>[1, 2, 3, 4, 7, 8]</code>",
+          "<code>[1, 4, 7, 2, 3, 8]</code>",
+          "Throws <code>ArrayIndexOutOfBoundsException</code>"
+        ],
+        "answer": 1,
+        "explanation": "The first loop merges <code>1, 2, 3, 4, 7</code> until <code>a</code> finishes. The second cleanup loop copies <code>8</code> from <code>b</code>, yielding <code>[1, 2, 3, 4, 7, 8]</code> in <code>O(n + m)</code> time."
+      },
+      {
+        "id": 53,
+        "title": "Merge Sort Recurrence, Time & Space",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>Which recurrence relation, worst-case time, and auxiliary space accurately describe standard array-based <strong>Merge Sort</strong>?</p>",
+        "options": [
+          "<code>T(n) = 2T(n/2) + O(n)</code>, Time: <code>O(n log n)</code>, Space: <code>O(n)</code>",
+          "<code>T(n) = 2T(n/2) + O(1)</code>, Time: <code>O(n log n)</code>, Space: <code>O(log n)</code>",
+          "<code>T(n) = T(n-1) + O(n)</code>, Time: <code>O(n^2)</code>, Space: <code>O(n)</code>",
+          "<code>T(n) = 2T(n/2) + O(n)</code>, Time: <code>O(n^2)</code>, Space: <code>O(1)</code>"
+        ],
+        "answer": 0,
+        "explanation": "Merge Sort splits into two halves (<code>2T(n/2)</code>) and merges in <code>O(n)</code> using an <code>O(n)</code> temporary buffer, giving <code>Θ(n log n)</code> time in best, average, and worst cases."
+      },
+      {
+        "id": 54,
+        "title": "Stability Bug in Merge Comparison",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>In Java's <code>merge(arr, l, m, r)</code> using temp arrays <code>L</code> and <code>R</code>, writing <code>if (L[i] &lt; R[j])</code> instead of <code>if (L[i] &lt;= R[j])</code> causes what issue?</p>",
+        "options": [
+          "Throws <code>ArrayIndexOutOfBoundsException</code>",
+          "Changes time complexity to <code>O(n^2)</code>",
+          "Makes Merge Sort <strong>unstable</strong> when equal keys appear in both halves",
+          "Fails to sort distinct integers"
+        ],
+        "answer": 2,
+        "explanation": "Using strict <code>&lt;</code> copies <code>R[j]</code> before <code>L[i]</code> when <code>L[i] == R[j]</code>, reversing the original order of equal keys and breaking Merge Sort's stability."
+      },
+      {
+        "id": 55,
+        "title": "Counting Inversions Using Merge Sort",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Java Logic",
+        "difficulty": 3,
+        "prompt": "<p>During <code>merge</code> of sorted halves <code>L</code> (size <code>n1</code>) and <code>R</code> (size <code>n2</code>), when <code>L[i] &gt; R[j]</code>, how many inversions are formed with <code>R[j]</code>, and what is the total for <code>{8, 4, 2, 1}</code>?</p>",
+        "options": [
+          "Add <code>1</code>; total = <code>4</code>",
+          "Add <code>n1 - i</code>; total = <code>6</code>",
+          "Add <code>n2 - j</code>; total = <code>6</code>",
+          "Add <code>i + 1</code>; total = <code>5</code>"
+        ],
+        "answer": 1,
+        "explanation": "Because <code>L</code> is sorted, <code>L[i..n1-1]</code> are all strictly greater than <code>R[j]</code>, adding <code>n1 - i</code> inversions. A decreasing array of 4 elements has <code>4 * 3 / 2 = 6</code> inversions."
+      },
+      {
+        "id": 56,
+        "title": "Quick Sort Partition Invariant",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>In Quick Sort, after <code>int p = partition(arr, low, high);</code> places the pivot at index <code>p</code>, what is guaranteed and which recursive calls follow?</p>",
+        "options": [
+          "<code>arr[p]</code> is in its final sorted position (left elements ≤ <code>arr[p]</code>, right elements ≥ <code>arr[p]</code>); recurse on <code>(low, p - 1)</code> and <code>(p + 1, high)</code>.",
+          "The entire array is sorted; no recursion is needed.",
+          "Recurse on <code>(low, p)</code> and <code>(p, high)</code>.",
+          "<code>arr[p]</code> is always the minimum element."
+        ],
+        "answer": 0,
+        "explanation": "Lomuto-style partitioning places the pivot in its exact final sorted slot <code>p</code>, so Quick Sort excludes <code>p</code> and recursively sorts <code>[low..p - 1]</code> and <code>[p + 1..high]</code>."
+      },
+      {
+        "id": 57,
+        "title": "Lomuto Partition Index & Array Trace",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Trace <strong>Lomuto Partition</strong> on <code>{10, 80, 30, 90, 40, 50, 70}</code> (pivot = <code>a[high] = 70</code>). What does it print?</p>\n<pre>static int partition(int[] a, int low, int high) {\n    int pivot = a[high], i = low - 1;\n    for (int j = low; j &lt; high; j++) {\n        if (a[j] &lt;= pivot) {\n            i++;\n            int t = a[i]; a[i] = a[j]; a[j] = t;\n        }\n    }\n    int t = a[i + 1]; a[i + 1] = a[high]; a[high] = t;\n    return i + 1;\n}\n// Output: returnedIndex + \" \" + Arrays.toString(a)</pre>",
+        "options": [
+          "<code>4 [10, 30, 40, 50, 70, 90, 80]</code>",
+          "<code>4 [10, 30, 40, 50, 70, 80, 90]</code>",
+          "<code>3 [10, 30, 40, 70, 90, 50, 80]</code>",
+          "<code>5 [10, 30, 40, 50, 80, 70, 90]</code>"
+        ],
+        "answer": 0,
+        "explanation": "Elements ≤ 70 are 10, 30, 40, 50 (swapped into indices 0..3). Finally <code>a[4]</code> (90) swaps with <code>a[6]</code> (70), returning index <code>4</code> and leaving <code>[10, 30, 40, 50, 70, 90, 80]</code>."
+      },
+      {
+        "id": 58,
+        "title": "Quick Sort Worst-Case Trigger",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>When deterministic <strong>Quick Sort</strong> always picks the <em>last element</em> (or <em>first element</em>) as pivot, which input triggers <code>O(n^2)</code> worst-case time?</p>",
+        "options": [
+          "A random permutation of distinct integers",
+          "An already-sorted or reverse-sorted array",
+          "An array whose median sits in the middle",
+          "An array of power-of-two integers"
+        ],
+        "answer": 1,
+        "explanation": "On sorted or reverse-sorted arrays, picking the first/last pivot produces maximally unbalanced partitions of size <code>n - 1</code> and <code>0</code>, giving <code>T(n) = T(n - 1) + O(n) = O(n^2)</code>."
+      },
+      {
+        "id": 59,
+        "title": "Quick Sort Stack Space & Stability",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>What are the <strong>auxiliary recursion stack space</strong> complexity (average vs. naive worst case) and stability of standard in-place Quick Sort?</p>",
+        "options": [
+          "Average space: <code>O(log n)</code>, Worst space: <code>O(n)</code>, Unstable",
+          "Average space: <code>O(1)</code>, Worst space: <code>O(log n)</code>, Stable",
+          "Average space: <code>O(n)</code>, Worst space: <code>O(n)</code>, Unstable",
+          "Average space: <code>O(log n)</code>, Worst space: <code>O(log n)</code>, Stable"
+        ],
+        "answer": 0,
+        "explanation": "Balanced partitions create a recursion tree of depth <code>O(log n)</code>, while skewed partitions can reach depth <code>O(n)</code>. Long-distance partition swaps also make standard Quick Sort unstable."
+      },
+      {
+        "id": 60,
+        "title": "Comparing Merge Sort vs Quick Sort",
+        "level": "6. Merge & Quick Sort",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which comparison between standard array-based <strong>Merge Sort</strong> and in-place <strong>Quick Sort</strong> is accurate?</p>",
+        "options": [
+          "Quick Sort is stable by default, whereas Merge Sort is unstable.",
+          "Merge Sort guarantees <code>O(n log n)</code> worst-case time and stability, while Quick Sort has better cache locality, <code>O(1)</code> heap allocation, and <code>O(n^2)</code> worst-case time.",
+          "Both require <code>O(n)</code> extra array allocation during merge/partition.",
+          "Quick Sort is faster than Merge Sort on linked lists."
+        ],
+        "answer": 1,
+        "explanation": "Merge Sort guarantees <code>O(n log n)</code> worst-case time and stability using <code>O(n)</code> temp space; Quick Sort is in-place (excluding stack frames), cache-friendly, unstable, and <code>O(n^2)</code> worst-case."
+      }
+    ];
+
+    // ================= STATE =================
+    let currentTopic = null;
+    let questions = QUESTION_BANK;
+    let currentIdx = 0;
+    let answers = {};     // qId -> selected option index
+    let visited = new Set();
+    let marked = new Set();
+    let bookmarked = new Set();
+
+    const KEYS = ["A", "B", "C", "D"];
+
+    // ================= ELEMENTS =================
+    const topicsView = document.getElementById("topicsView");
+    const examShell = document.getElementById("examShell");
+    const resultsView = document.getElementById("resultsView");
+    const togglePaletteBtn = document.getElementById("togglePaletteBtn");
+    const paletteDrawer = document.getElementById("paletteDrawer");
+    const backTopicsTopBtn = document.getElementById("backTopicsTopBtn");
+    const finishTopBtn = document.getElementById("finishTopBtn");
+
+    // ================= PERSISTENCE (localStorage) =================
+    // Stored per topic ID so adding future topics keeps each topic's progress isolated.
+    const STORAGE_PREFIX = "dsa_java_mcq_progress_v2_";
+    const ACTIVE_TOPIC_KEY = "dsa_java_active_topic_v2";
+
+    function saveProgress() {
+      if (!currentTopic) return;
+      try {
+        const payload = {
+          currentIdx,
+          answers,
+          visited: Array.from(visited),
+          marked: Array.from(marked),
+          bookmarked: Array.from(bookmarked)
+        };
+        localStorage.setItem(STORAGE_PREFIX + currentTopic.id, JSON.stringify(payload));
+        localStorage.setItem(ACTIVE_TOPIC_KEY, currentTopic.id);
+      } catch (e) {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
+    function loadProgress(topicId) {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + topicId);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearProgress(topicId) {
+      try {
+        localStorage.removeItem(STORAGE_PREFIX + topicId);
+      } catch (e) {}
+    }
+
+    // ================= RENDER TOPIC LIST =================
+    function renderTopicsList() {
+      const container = document.getElementById("topicList");
+      container.innerHTML = "";
+      TOPICS.forEach((t) => {
+        const saved = loadProgress(t.id);
+        const answeredCount = saved && saved.answers ? Object.keys(saved.answers).length : 0;
+        const hasProgress = saved && (answeredCount > 0 || (saved.visited && saved.visited.length > 1));
+
+        const card = document.createElement("article");
+        card.className = "topic-row-card";
+        card.innerHTML = `
+          <div class="topic-row-left">
+            <div class="topic-index">${t.number}</div>
+            <div class="topic-info">
+              <h2>${t.title}</h2>
+              <p>${t.description}</p>
+              <div class="topic-meta-pills">
+                <span class="meta-pill java">${t.language}</span>
+                <span class="meta-pill">${t.questionCount} Progressive MCQs</span>
+                <span class="meta-pill">Instant Solution on Click</span>
+                ${hasProgress ? `<span class="meta-pill" style="background:var(--green-soft);color:var(--green);border-color:var(--green-border);">Saved: ${answeredCount} / ${t.questionCount} answered</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${hasProgress ? `<button class="btn btn-secondary" onclick="resetTopic('${t.id}')">Reset</button>` : ""}
+            <button class="btn btn-primary" style="padding:11px 22px;font-size:14px;" onclick="openTopic('${t.id}')">
+              ${hasProgress ? "Resume Practice →" : "Start Practice →"}
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function resetTopic(topicId) {
+      clearProgress(topicId);
+      renderTopicsList();
+    }
+
+    function openTopic(topicId, reset = false) {
+      currentTopic = TOPICS.find((t) => t.id === topicId);
+      questions = QUESTION_BANK;
+
+      if (reset) {
+        clearProgress(topicId);
+      }
+
+      const saved = reset ? null : loadProgress(topicId);
+      if (saved) {
+        currentIdx = Math.min(Math.max(0, saved.currentIdx || 0), questions.length - 1);
+        answers = saved.answers || {};
+        visited = new Set(saved.visited || [questions[0].id]);
+        marked = new Set(saved.marked || []);
+        bookmarked = new Set(saved.bookmarked || []);
+      } else {
+        currentIdx = 0;
+        answers = {};
+        visited = new Set([questions[0].id]);
+        marked = new Set();
+        bookmarked = new Set();
+      }
+
+      document.getElementById("topbarTitle").textContent = `${currentTopic.number}. ${currentTopic.title}`;
+      document.getElementById("topbarSubtitle").textContent = "";
+
+      topicsView.style.display = "none";
+      resultsView.classList.remove("active");
+      examShell.classList.add("active");
+
+      togglePaletteBtn.style.display = "inline-flex";
+      backTopicsTopBtn.style.display = "inline-flex";
+      finishTopBtn.style.display = "inline-flex";
+
+      if (window.innerWidth <= 960) {
+        paletteDrawer.classList.add("collapsed");
+        document.getElementById("paletteBackdrop").classList.remove("open");
+      }
+
+      renderPalette();
+      renderQuestion();
+    }
+
+    function returnToTopics() {
+      saveProgress();
+      try {
+        localStorage.removeItem(ACTIVE_TOPIC_KEY);
+      } catch (e) {}
+
+      examShell.classList.remove("active");
+      resultsView.classList.remove("active");
+      topicsView.style.display = "block";
+
+      togglePaletteBtn.style.display = "none";
+      backTopicsTopBtn.style.display = "none";
+      finishTopBtn.style.display = "none";
+
+      document.getElementById("topbarTitle").textContent = "Java DSA MCQ Practice";
+      document.getElementById("topbarSubtitle").textContent = "Instant Solutions · Progressive Difficulty";
+      renderTopicsList();
+    }
+
+    // ================= JAVA SYNTAX HIGHLIGHTER =================
+    // Single-pass regex tokenizer over pre.textContent so HTML tags (<, >) and
+    // generated <span> tokens never collide or get double-highlighted.
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightJava(code) {
+      const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|\b(int|long|boolean|char|double|void|static|public|private|for|while|if|else|return|break|continue|new|null|true|false)\b|\b(System|Arrays|Math|Integer|String|Comparator)\b|\b(\d+)\b|\b([a-zA-Z_]\w*)(?=\s*\()|([+\-*/%=<>!&|^~?:]+)/g;
+      let out = "";
+      let lastIdx = 0;
+      let m;
+      while ((m = tokenRe.exec(code)) !== null) {
+        if (m.index > lastIdx) {
+          out += escapeHtml(code.slice(lastIdx, m.index));
+        }
+        let cls = "";
+        if (m[1]) cls = "tok-comment";
+        else if (m[2]) cls = "tok-string";
+        else if (m[3]) cls = "tok-kw";
+        else if (m[4]) cls = "tok-type";
+        else if (m[5]) cls = "tok-num";
+        else if (m[6]) cls = "tok-fn";
+        else if (m[7]) cls = "tok-op";
+        out += `<span class="${cls}">${escapeHtml(m[0])}</span>`;
+        lastIdx = tokenRe.lastIndex;
+      }
+      if (lastIdx < code.length) {
+        out += escapeHtml(code.slice(lastIdx));
+      }
+      return out;
+    }
+
+    function highlightCodeBlocks(container) {
+      container.querySelectorAll("pre").forEach((pre) => {
+        pre.innerHTML = highlightJava(pre.textContent);
+      });
+    }
+
+    // ================= RENDER QUESTION =================
+    function renderQuestion() {
+      const q = questions[currentIdx];
+      visited.add(q.id);
+
+      document.getElementById("qNumberBadge").textContent = `Question ${currentIdx + 1} of ${questions.length}`;
+      document.getElementById("qTopicBadge").textContent = q.level;
+      document.getElementById("qHeading").textContent = q.title;
+      const promptEl = document.getElementById("qPrompt");
+      promptEl.innerHTML = q.prompt;
+      highlightCodeBlocks(promptEl);
+
+      // 3-level difficulty bar
+      const diffLabels = ["", "Foundational", "Intermediate", "Hard"];
+      let diffHtml = "";
+      for (let i = 1; i <= 3; i++) {
+        diffHtml += `<span class="diff-seg ${i <= q.difficulty ? "active" : ""}"></span>`;
+      }
+      diffHtml += `<span class="diff-text">${diffLabels[q.difficulty]}</span>`;
+      document.getElementById("difficultyBar").innerHTML = diffHtml;
+
+      // Bookmark & Mark for Review
+      document.getElementById("bookmarkBtn").textContent = bookmarked.has(q.id) ? "★ Bookmarked" : "☆ Bookmark";
+      const mrBtn = document.getElementById("markReviewBtn");
+      mrBtn.classList.toggle("active", marked.has(q.id));
+      mrBtn.textContent = "⚑";
+
+      // Prev / Next
+      const prevBtn = document.getElementById("prevBtn");
+      prevBtn.disabled = currentIdx === 0;
+      prevBtn.style.opacity = currentIdx === 0 ? "0.5" : "1";
+      document.getElementById("nextBtn").textContent =
+        currentIdx === questions.length - 1 ? "Submit →" : "Next ▶";
+
+      // Options with immediate grading
+      const optionsList = document.getElementById("optionsList");
+      optionsList.innerHTML = "";
+      const selectedOpt = answers[q.id];
+      const hasAnswered = selectedOpt !== undefined;
+
+      q.options.forEach((optHtml, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+
+        if (hasAnswered) {
+          if (idx === q.answer) {
+            btn.classList.add("is-correct");
+          } else if (selectedOpt === idx && idx !== q.answer) {
+            btn.classList.add("is-wrong");
+          }
+        }
+
+        btn.innerHTML = `
+          <span class="radio-ring"><span class="radio-dot"></span></span>
+          <span class="option-key">${KEYS[idx]}.</span>
+          <span class="option-text">${optHtml}</span>
+        `;
+        btn.addEventListener("click", () => selectOption(idx));
+        optionsList.appendChild(btn);
+      });
+      highlightCodeBlocks(optionsList);
+
+      // Instant solution panel
+      const fbBox = document.getElementById("instantFeedback");
+      const fbTitle = document.getElementById("instantFeedbackTitle");
+      const fbBody = document.getElementById("instantFeedbackBody");
+
+      if (hasAnswered) {
+        const isRight = selectedOpt === q.answer;
+        fbBox.classList.add("show");
+        fbBox.classList.remove("is-correct", "is-wrong");
+        fbBox.classList.add(isRight ? "is-correct" : "is-wrong");
+        fbTitle.textContent = isRight
+          ? `✓ Correct! (${KEYS[q.answer]})`
+          : `✕ Incorrect — Correct answer is ${KEYS[q.answer]}`;
+        fbBody.innerHTML = `<strong>Solution:</strong> ${q.explanation}`;
+      } else {
+        fbBox.classList.remove("show", "is-correct", "is-wrong");
+      }
+
+      renderPalette();
+      saveProgress();
+    }
+
+    function selectOption(optIdx) {
+      const q = questions[currentIdx];
+      answers[q.id] = optIdx;
+      renderQuestion();
+    }
+
+    // ================= PALETTE =================
+    function renderPalette() {
+      const container = document.getElementById("paletteGroupsContainer");
+      container.innerHTML = "";
+
+      let cCorrect = 0, cWrong = 0, cSkipped = 0, cUnvisited = 0;
+
+      // Group questions by level cleanly
+      const groups = [];
+      let lastLevel = null;
+      questions.forEach((q, idx) => {
+        if (q.level !== lastLevel) {
+          lastLevel = q.level;
+          groups.push({ title: q.level, items: [] });
+        }
+        groups[groups.length - 1].items.push({ q, idx });
+      });
+
+      groups.forEach((grp) => {
+        const titleEl = document.createElement("div");
+        titleEl.className = "palette-group-title";
+        titleEl.textContent = grp.title;
+        container.appendChild(titleEl);
+
+        const grid = document.createElement("div");
+        grid.className = "palette-grid";
+
+        grp.items.forEach(({ q, idx }) => {
+          const ans = answers[q.id];
+          let cls = "not-visited";
+
+          if (ans !== undefined) {
+            if (ans === q.answer) {
+              cls = "correct";
+              cCorrect++;
+            } else {
+              cls = "incorrect";
+              cWrong++;
+            }
+          } else if (visited.has(q.id)) {
+            cls = "visited";
+            cSkipped++;
+          } else {
+            cUnvisited++;
+          }
+
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = `q-tile ${cls} ${marked.has(q.id) ? "marked-dot" : ""} ${idx === currentIdx ? "current" : ""}`;
+          tile.textContent = idx + 1;
+          tile.title = `Q${idx + 1}: ${q.level} (${q.kind})`;
+          tile.addEventListener("click", () => {
+            currentIdx = idx;
+            if (window.innerWidth <= 960) {
+              paletteDrawer.classList.add("collapsed");
+              document.getElementById("paletteBackdrop").classList.remove("open");
+            }
+            renderQuestion();
+          });
+          grid.appendChild(tile);
+        });
+
+        container.appendChild(grid);
+      });
+
+      const attempted = cCorrect + cWrong;
+      const pct = Math.round((attempted / questions.length) * 100);
+      document.getElementById("paletteCountSummary").textContent = `${attempted} / ${questions.length}`;
+      document.getElementById("completionPct").textContent = `${pct}%`;
+      document.getElementById("completionFill").style.width = `${pct}%`;
+
+      document.getElementById("cntCorrect").textContent = cCorrect;
+      document.getElementById("cntWrong").textContent = cWrong;
+      document.getElementById("cntSkipped").textContent = cSkipped;
+      document.getElementById("cntUnvisited").textContent = cUnvisited;
+    }
+
+    // ================= CONTROLS =================
+    const paletteBackdrop = document.getElementById("paletteBackdrop");
+    togglePaletteBtn.addEventListener("click", () => {
+      const isCollapsed = paletteDrawer.classList.toggle("collapsed");
+      if (window.innerWidth <= 960) {
+        paletteBackdrop.classList.toggle("open", !isCollapsed);
+      }
+    });
+    paletteBackdrop.addEventListener("click", () => {
+      paletteDrawer.classList.add("collapsed");
+      paletteBackdrop.classList.remove("open");
+    });
+
+    backTopicsTopBtn.addEventListener("click", returnToTopics);
+
+    const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+    const CHECK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+    function htmlToPlainText(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      tmp.querySelectorAll("pre").forEach((pre) => {
+        pre.textContent = "\n" + pre.textContent.trim() + "\n";
+      });
+      return tmp.textContent.replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    let copyResetTimer = null;
+    document.getElementById("copyMcqBtn").addEventListener("click", async () => {
+      const q = questions[currentIdx];
+      const promptText = htmlToPlainText(q.prompt);
+      const optionsText = q.options
+        .map((opt, idx) => `${KEYS[idx]}. ${htmlToPlainText(opt)}`)
+        .join("\n");
+      const fullText = `Q${currentIdx + 1}. ${promptText}\n\n${optionsText}`;
+
+      try {
+        await navigator.clipboard.writeText(fullText);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = fullText;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+
+      const btn = document.getElementById("copyMcqBtn");
+      btn.innerHTML = CHECK_ICON_SVG;
+      btn.classList.add("copied");
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        btn.innerHTML = COPY_ICON_SVG;
+        btn.classList.remove("copied");
+      }, 1500);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      const q = questions[currentIdx];
+      delete answers[q.id];
+      renderQuestion();
+    });
+
+    document.getElementById("markReviewBtn").addEventListener("click", () => {
+      const q = questions[currentIdx];
+      if (marked.has(q.id)) marked.delete(q.id);
+      else marked.add(q.id);
+      renderQuestion();
+    });
+
+    document.getElementById("bookmarkBtn").addEventListener("click", () => {
+      const q = questions[currentIdx];
+      if (bookmarked.has(q.id)) bookmarked.delete(q.id);
+      else bookmarked.add(q.id);
+      renderQuestion();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentIdx < questions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        openFinishModal();
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (!examShell.classList.contains("active")) return;
+      if (document.getElementById("finishModal").classList.contains("open")) return;
+
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        selectOption(Number(e.key) - 1);
+      } else if (e.key === "ArrowRight") {
+        if (currentIdx < questions.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (currentIdx > 0) {
+          currentIdx--;
+          renderQuestion();
+        }
+      } else if (e.key.toLowerCase() === "m") {
+        document.getElementById("markReviewBtn").click();
+      } else if (e.key.toLowerCase() === "p") {
+        paletteDrawer.classList.toggle("collapsed");
+      }
+    });
+
+    // ================= FINISH MODAL & SUMMARY =================
+    const finishModal = document.getElementById("finishModal");
+    finishTopBtn.addEventListener("click", openFinishModal);
+    document.getElementById("cancelFinishBtn").addEventListener("click", () => {
+      finishModal.classList.remove("open");
+    });
+    document.getElementById("confirmFinishBtn").addEventListener("click", () => {
+      finishModal.classList.remove("open");
+      showSummary();
+    });
+
+    function openFinishModal() {
+      let c = 0, w = 0;
+      questions.forEach((q) => {
+        if (answers[q.id] !== undefined) {
+          if (answers[q.id] === q.answer) c++;
+          else w++;
+        }
+      });
+      document.getElementById("modalCorrect").textContent = c;
+      document.getElementById("modalIncorrect").textContent = w;
+      document.getElementById("modalUnattempted").textContent = questions.length - (c + w);
+      document.getElementById("modalMarked").textContent = marked.size;
+      finishModal.classList.add("open");
+    }
+
+    function showSummary() {
+      examShell.classList.remove("active");
+      togglePaletteBtn.style.display = "none";
+      finishTopBtn.style.display = "none";
+      resultsView.classList.add("active");
+
+      let correct = 0, incorrect = 0, unattempted = 0;
+      const levelStats = {};
+
+      questions.forEach((q) => {
+        if (!levelStats[q.level]) levelStats[q.level] = { total: 0, correct: 0 };
+        levelStats[q.level].total++;
+
+        const ans = answers[q.id];
+        if (ans === undefined) unattempted++;
+        else if (ans === q.answer) {
+          correct++;
+          levelStats[q.level].correct++;
+        } else {
+          incorrect++;
+        }
+      });
+
+      const attempted = correct + incorrect;
+      const pct = Math.round((correct / questions.length) * 100);
+      document.getElementById("scoreRing").style.setProperty("--pct", `${pct}%`);
+      document.getElementById("scorePctText").textContent = `${pct}%`;
+      document.getElementById("scoreHeadline").textContent = `${correct} / ${questions.length} Correct`;
+      document.getElementById("accuracySubtext").textContent =
+        `Attempted: ${attempted} of ${questions.length} · Untimed Java Practice`;
+
+      let tier = "Keep Practicing";
+      if (pct >= 85) tier = "Exam Ready (Mastery)";
+      else if (pct >= 70) tier = "Strong Performance";
+      else if (pct >= 50) tier = "Building Momentum";
+      document.getElementById("performanceTier").textContent = tier;
+
+      document.getElementById("kpiCorrect").textContent = correct;
+      document.getElementById("kpiIncorrect").textContent = incorrect;
+      document.getElementById("kpiUnattempted").textContent = unattempted;
+      document.getElementById("kpiMarked").textContent = marked.size;
+
+      const topicBars = document.getElementById("topicBars");
+      topicBars.innerHTML = "";
+      Object.entries(levelStats).forEach(([lvl, st]) => {
+        const tPct = Math.round((st.correct / st.total) * 100);
+        const item = document.createElement("div");
+        item.className = "topic-bar-item";
+        item.innerHTML = `
+          <div class="row">
+            <span>${lvl}</span>
+            <span>${st.correct} / ${st.total} (${tPct}%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${tPct}%;background:${tPct >= 70 ? "var(--green)" : tPct >= 40 ? "var(--accent)" : "var(--red)"};"></div>
+          </div>
+        `;
+        topicBars.appendChild(item);
+      });
+
+      document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+      document.querySelector('.filter-pill[data-filter="all"]').classList.add("active");
+      renderReviewList("all");
+    }
+
+    function renderReviewList(filter) {
+      const list = document.getElementById("reviewList");
+      list.innerHTML = "";
+
+      questions.forEach((q, idx) => {
+        const userAns = answers[q.id];
+        const status = userAns === undefined ? "unattempted" : userAns === q.answer ? "correct" : "incorrect";
+        const isMarked = marked.has(q.id);
+
+        if (filter === "correct" && status !== "correct") return;
+        if (filter === "incorrect" && status !== "incorrect") return;
+        if (filter === "unattempted" && status !== "unattempted") return;
+        if (filter === "marked" && !isMarked) return;
+
+        const card = document.createElement("div");
+        card.className = "review-card";
+        card.innerHTML = `
+          <div class="review-card-top">
+            <div class="q-title-row">
+              <span class="q-num-badge">Q${idx + 1}</span>
+              <span class="q-topic-badge">${q.level}</span>
+              ${isMarked ? `<span class="status-pill" style="background:var(--purple-soft);color:var(--purple);">Marked</span>` : ""}
+            </div>
+            <span class="status-pill ${status}">
+              ${status === "correct" ? "✓ Correct" : status === "incorrect" ? "✕ Incorrect" : "— Unattempted"}
+            </span>
+          </div>
+
+          <div class="q-prompt" style="font-size:14px;">${q.prompt}</div>
+
+          <div class="review-answers">
+            <div class="ans-box ${status === "correct" ? "good" : status === "incorrect" ? "bad" : ""}">
+              <strong>Your Answer:</strong>
+              ${userAns !== undefined ? `${KEYS[userAns]}. ${q.options[userAns]}` : "<em>Not attempted</em>"}
+            </div>
+            <div class="ans-box good">
+              <strong>Correct Answer:</strong>
+              ${KEYS[q.answer]}. ${q.options[q.answer]}
+            </div>
+          </div>
+
+          <div class="explanation-box">
+            <strong>Solution:</strong> ${q.explanation}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      if (!list.children.length) {
+        list.innerHTML = `<div class="review-card" style="text-align:center;color:var(--text-muted);">No questions match this filter.</div>`;
+      } else {
+        highlightCodeBlocks(list);
+      }
+    }
+
+    document.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderReviewList(btn.dataset.filter);
+      });
+    });
+
+    document.getElementById("resumeBtn").addEventListener("click", () => {
+      resultsView.classList.remove("active");
+      examShell.classList.add("active");
+      togglePaletteBtn.style.display = "inline-flex";
+      finishTopBtn.style.display = "inline-flex";
+      renderQuestion();
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      if (currentTopic) openTopic(currentTopic.id, true);
+    });
+
+    // Init: resume active topic if saved, otherwise show topic list
+    renderTopicsList();
+    try {
+      const activeId = localStorage.getItem(ACTIVE_TOPIC_KEY);
+      if (activeId && TOPICS.some((t) => t.id === activeId)) {
+        openTopic(activeId);
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
