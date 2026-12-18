@@ -1536,9 +1536,7 @@
     <div class="topics-header">
       <div>
         <h1>Select a Practice Topic</h1>
-        <p>Untimed Java MCQs with immediate answer verification, code output tracing, and progressive difficulty.</p>
       </div>
-      <span class="topics-badge">1 Topic Available · Java Edition</span>
     </div>
 
     <div id="topicList" class="topic-list"></div>
@@ -1756,7 +1754,7 @@
       {
         id: "stack-java",
         number: "10",
-        title: "Stack (Java DSA)",
+        title: "Stack",
         description:
           "Aligned directly with Topic 10 (Stack): LIFO fundamentals, push/pop/peek sequence & permutation traces, Array & Linked-List stack implementations, overflow/underflow, Infix/Postfix/Prefix conversion & evaluation, balanced brackets & minimum reversals, O(1) Min Stack, and Next Greater Element.",
         language: "Java",
@@ -1768,7 +1766,7 @@
       {
         id: "queue-circular-java",
         number: "11–12",
-        title: "Queue & Circular Queue (Java DSA)",
+        title: "Queue & Circular Queue",
         description:
           "Aligned directly with Topics 11 & 12 (Queue & Circular Queue) plus the 50-MCQ Guide: FIFO fundamentals, linear array & linked-list queues, circular wrap-around, Deque, PriorityQueue & custom comparators, Queue-using-Stacks, Stack-using-Queues, and Java debugging.",
         language: "Java",
@@ -1776,6 +1774,30 @@
         maxDifficulty: 3,
         sectionsKey: "QUEUE_SECTIONS",
         bankKey: "QUEUE_QUESTION_BANK"
+      },
+      {
+        id: "trees-bst-heaps-java",
+        number: "13–15",
+        title: "Trees, BST & Heaps",
+        description:
+          "Aligned directly with Testpad Topics 13 (Binary Tree), 14 (Binary Search Tree), and 15 (Heap) plus the 75-MCQ Module 21 Guide: tree & array indexing, traversals & reconstruction, BST operations & validation, Java tree debugging, heap properties, bottom-up heapify, Heapsort, and PriorityQueue algorithms.",
+        language: "Java",
+        questionCount: 105,
+        maxDifficulty: 3,
+        sectionsKey: "TREES_SECTIONS",
+        bankKey: "TREES_QUESTION_BANK"
+      },
+      {
+        id: "graphs-java",
+        number: "16",
+        title: "Graphs",
+        description:
+          "Aligned directly with Testpad Topic 16 (Graphs) plus the 50-MCQ Module 22 Guide: graph fundamentals, adjacency matrix/list, BFS & DFS traces, directed cycle detection, topological sort, bipartite check, Dijkstra's & Floyd-Warshall algorithms, and Java graph debugging.",
+        language: "Java",
+        questionCount: 75,
+        maxDifficulty: 3,
+        sectionsKey: "GRAPHS_SECTIONS",
+        bankKey: "GRAPHS_QUESTION_BANK"
       }
     ];
 
@@ -5692,6 +5714,3088 @@
       }
     ];
 
+    /*
+     * =========================================================================
+     * TOPIC 13–15 QUESTION BANK (105 Easy → Intermediate → Hard Java MCQs)
+     * =========================================================================
+     * Combined from Testpad Topics 13 (Binary Tree), 14 (BST), and 15 (Heap)
+     * plus all 75 MCQs from the Module 21 Word/PDF Guide (fromWord: true).
+     * =========================================================================
+     */
+    const TREES_QUESTION_BANK = [
+      {
+        "id": 401,
+        "fromWord": true,
+        "title": "Root Node Definition",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement about the <strong>root node</strong> of a non-empty tree is correct?</p>",
+        "options": [
+          "It must have exactly two children",
+          "It has no parent",
+          "It cannot have siblings or descendants",
+          "It must be a leaf node"
+        ],
+        "answer": 1,
+        "explanation": "By definition, the root is the topmost node of a tree and has no parent. It may have zero or more children (not necessarily two), and if it has children it is not a leaf node."
+      },
+      {
+        "id": 402,
+        "fromWord": true,
+        "title": "Sibling Nodes Definition",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Two nodes are called <strong>siblings</strong> when:</p>",
+        "options": [
+          "They are at the same depth",
+          "They contain the same value",
+          "They belong to the same subtree",
+          "They have the same parent"
+        ],
+        "answer": 3,
+        "explanation": "Nodes that share the exact same immediate parent node are siblings. Being at the same depth alone does not make nodes siblings (they could be cousins)."
+      },
+      {
+        "id": 403,
+        "fromWord": true,
+        "title": "Leaf Node Definition",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>A node with no children is called:</p>",
+        "options": [
+          "Leaf node",
+          "Internal node",
+          "Parent node",
+          "Root node only"
+        ],
+        "answer": 0,
+        "explanation": "A node with degree 0 (no children) is called a leaf node (or external node)."
+      },
+      {
+        "id": 404,
+        "fromWord": true,
+        "title": "Degree of a Node",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>The <strong>degree</strong> of a node in a tree is defined as:</p>",
+        "options": [
+          "Number of its ancestors",
+          "Number of its descendants",
+          "Number of its immediate children",
+          "Number of levels below the node"
+        ],
+        "answer": 2,
+        "explanation": "In a rooted tree, the degree (out-degree) of a node is the number of immediate children it has. Leaf nodes have degree 0."
+      },
+      {
+        "id": 405,
+        "fromWord": true,
+        "title": "Depth of the Root Node",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>If the depth of the root is defined as <code>0</code>, what is the depth of the root node?</p>",
+        "options": [
+          "<code>-1</code>",
+          "<code>0</code>",
+          "<code>1</code>",
+          "Equal to the tree height"
+        ],
+        "answer": 1,
+        "explanation": "Depth is the number of edges from the root to the node. From the root to itself, the path length is <code>0</code>."
+      },
+      {
+        "id": 406,
+        "fromWord": true,
+        "title": "Height of a Leaf Node",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is the <strong>height</strong> of a leaf node when height is measured in edges?</p>",
+        "options": [
+          "<code>0</code>",
+          "<code>1</code>",
+          "<code>-1</code>",
+          "<code>2</code>"
+        ],
+        "answer": 0,
+        "explanation": "The height of a node is the number of edges on the longest downward path from that node to a leaf. A leaf node has no downward edges, so its height is <code>0</code>."
+      },
+      {
+        "id": 407,
+        "fromWord": true,
+        "title": "Tree Height Definition",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>The <strong>height</strong> of a tree is:</p>",
+        "options": [
+          "Total number of leaves",
+          "Length of the shortest root-to-leaf path",
+          "Length of the longest root-to-leaf path, measured in edges",
+          "Total number of nodes"
+        ],
+        "answer": 2,
+        "explanation": "The height of a tree equals the height of its root, which is the length (in edges) of the longest path from the root to any leaf."
+      },
+      {
+        "id": 408,
+        "fromWord": false,
+        "title": "Complete Binary Tree Definition",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>A binary tree in which all levels except possibly the last have the maximum number of nodes, and all nodes at the last level appear as far left as possible, is called a:</p>",
+        "options": [
+          "Full binary tree",
+          "2-tree",
+          "Threaded tree",
+          "Complete binary tree"
+        ],
+        "answer": 3,
+        "explanation": "A <strong>Complete Binary Tree</strong> fills every level completely except possibly the last level, which is filled continuously from left to right."
+      },
+      {
+        "id": 409,
+        "fromWord": true,
+        "title": "Zero-Based Left Child Index",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a binary tree stored using <strong>zero-based</strong> array indexing, the left child of a node at index <code>i</code> is located at:</p>",
+        "options": [
+          "<code>2*i + 1</code>",
+          "<code>2*i</code>",
+          "<code>2*i + 2</code>",
+          "<code>(i - 1)/2</code>"
+        ],
+        "answer": 0,
+        "explanation": "In 0-based indexing (root at <code>0</code>), the left child of index <code>i</code> is at <code>2*i + 1</code> and the right child is at <code>2*i + 2</code>."
+      },
+      {
+        "id": 410,
+        "fromWord": true,
+        "title": "Zero-Based Right Child Index",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In <strong>zero-based</strong> array indexing, the right child of a node at index <code>i</code> is located at:</p>",
+        "options": [
+          "<code>2*i</code>",
+          "<code>2*i + 1</code>",
+          "<code>2*i + 2</code>",
+          "<code>i + 2</code>"
+        ],
+        "answer": 2,
+        "explanation": "In 0-based indexing, the right child of a node at index <code>i</code> is stored at <code>2*i + 2</code>."
+      },
+      {
+        "id": 411,
+        "fromWord": true,
+        "title": "One-Based Right Child Index",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a <strong>one-based</strong> array representation, the right child of node <code>i</code> is located at:</p>",
+        "options": [
+          "<code>2*i</code>",
+          "<code>2*i + 1</code>",
+          "<code>2*i + 2</code>",
+          "<code>i + 1</code>"
+        ],
+        "answer": 1,
+        "explanation": "In 1-based indexing, the left child of node <code>i</code> is at <code>2*i</code> and the right child is at <code>2*i + 1</code>."
+      },
+      {
+        "id": 412,
+        "fromWord": true,
+        "title": "Number of Edges in a Tree",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>A tree contains <code>17</code> nodes. How many edges does it have?</p>",
+        "options": [
+          "<code>17</code>",
+          "<code>16</code>",
+          "<code>18</code>",
+          "<code>34</code>"
+        ],
+        "answer": 1,
+        "explanation": "Every non-root node has exactly one incoming edge from its parent. Thus, a tree with <code>n</code> nodes always has <code>n - 1 = 17 - 1 = 16</code> edges."
+      },
+      {
+        "id": 413,
+        "fromWord": true,
+        "title": "Leaf Count in a Given BST",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Use this BST: root <code>40</code>; its left child is <code>20</code> and right child is <code>60</code>. Node <code>20</code> has children <code>10</code> (left) and <code>30</code> (right). Node <code>30</code> has right child <code>35</code>. Node <code>60</code> has children <code>50</code> (left) and <code>70</code> (right).</p>\n<p>How many <strong>leaf nodes</strong> are present in this tree?</p>",
+        "options": [
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>5</code>",
+          "<code>6</code>"
+        ],
+        "answer": 1,
+        "explanation": "The nodes with no children (leaves) are <code>10, 35, 50, 70</code>, making <code>4</code> leaf nodes in total."
+      },
+      {
+        "id": 414,
+        "fromWord": true,
+        "title": "Depth of Node 35",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the same BST (<code>40 → 20, 60</code>; <code>20 → 10, 30</code>; <code>30 → right 35</code>; <code>60 → 50, 70</code>), taking root depth as <code>0</code>, what is the depth of node <code>35</code>?</p>",
+        "options": [
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>"
+        ],
+        "answer": 2,
+        "explanation": "The path from root <code>40</code> to <code>35</code> is <code>40</code> (depth 0) → <code>20</code> (depth 1) → <code>30</code> (depth 2) → <code>35</code> (depth 3)."
+      },
+      {
+        "id": 415,
+        "fromWord": true,
+        "title": "Path Length Between Nodes 10 and 35",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the same BST (<code>40 → 20, 60</code>; <code>20 → 10, 30</code>; <code>30 → right 35</code>; <code>60 → 50, 70</code>), what is the path length (measured in edges) from node <code>10</code> to node <code>35</code>?</p>",
+        "options": [
+          "<code>3</code>",
+          "<code>2</code>",
+          "<code>4</code>",
+          "<code>5</code>"
+        ],
+        "answer": 0,
+        "explanation": "The unique simple path from <code>10</code> to <code>35</code> is <code>10 → 20 → 30 → 35</code>, which traverses <code>3</code> edges."
+      },
+      {
+        "id": 416,
+        "fromWord": false,
+        "title": "Leaf and Non-Leaf Node Counts",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A binary tree is built from level-order array <code>[1, 2, 3, 4, 5, -1, 6]</code> (where <code>-1</code> represents <code>null</code>). What are the counts of <strong>leaf</strong> nodes and <strong>non-leaf</strong> nodes respectively?</p>",
+        "options": [
+          "<code>4</code> and <code>2</code>",
+          "<code>3</code> and <code>3</code>",
+          "<code>2</code> and <code>4</code>",
+          "<code>3</code> and <code>4</code>"
+        ],
+        "answer": 1,
+        "explanation": "Node <code>1</code> has children <code>2, 3</code>; <code>2</code> has <code>4, 5</code>; <code>3</code> has right child <code>6</code>. Leaves: <code>4, 5, 6</code> (<code>3</code>). Non-leaves: <code>1, 2, 3</code> (<code>3</code>)."
+      },
+      {
+        "id": 417,
+        "fromWord": true,
+        "title": "Full Binary Tree Leaf Count",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>A full binary tree contains <code>7</code> internal nodes. If every internal node has exactly two children, how many leaf nodes are present?</p>",
+        "options": [
+          "<code>7</code>",
+          "<code>14</code>",
+          "<code>15</code>",
+          "<code>8</code>"
+        ],
+        "answer": 3,
+        "explanation": "In any full (proper) binary tree where every internal node has 2 children, the number of leaves <code>L</code> satisfies <code>L = I + 1</code>. With <code>I = 7</code> internal nodes, <code>L = 7 + 1 = 8</code>."
+      },
+      {
+        "id": 418,
+        "fromWord": true,
+        "title": "Maximum Nodes by Height",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>What is the maximum number of nodes in a binary tree of height <code>3</code> (height measured in edges)?</p>",
+        "options": [
+          "<code>15</code>",
+          "<code>8</code>",
+          "<code>7</code>",
+          "<code>16</code>"
+        ],
+        "answer": 0,
+        "explanation": "A binary tree of height <code>h</code> has at most <code>2^(h+1) - 1</code> nodes. For <code>h = 3</code>, the maximum is <code>2^4 - 1 = 15</code> nodes."
+      },
+      {
+        "id": 419,
+        "fromWord": true,
+        "title": "Minimum Binary Tree Height",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>What is the minimum possible height (in edges) of a binary tree containing <code>15</code> nodes?</p>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>14</code>"
+        ],
+        "answer": 1,
+        "explanation": "The minimum height of a binary tree with <code>n</code> nodes is <code>floor(log2(n)) = floor(log2(15)) = 3</code>. A perfect binary tree of height 3 holds <code>2^(3+1) - 1 = 15</code> nodes."
+      },
+      {
+        "id": 420,
+        "fromWord": true,
+        "title": "Zero-Based Parent Index Formula",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>What is the formula for the parent index of a non-root node at index <code>i</code> in a <strong>zero-based</strong> array?</p>",
+        "options": [
+          "<code>i / 2</code>",
+          "<code>(i - 1) / 2</code>, using integer division",
+          "<code>2*i + 1</code>",
+          "<code>i + 1</code>"
+        ],
+        "answer": 1,
+        "explanation": "Since children of parent <code>p</code> are at <code>2p + 1</code> and <code>2p + 2</code>, integer division <code>(i - 1) / 2</code> recovers <code>p</code> for both left and right children."
+      },
+      {
+        "id": 421,
+        "fromWord": true,
+        "title": "Zero-Based Left Child of Index 4",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A binary tree is stored in a zero-based array. If a node is at index <code>4</code>, at which index will its left child be stored, if it exists?</p>",
+        "options": [
+          "<code>9</code>",
+          "<code>8</code>",
+          "<code>10</code>",
+          "<code>5</code>"
+        ],
+        "answer": 0,
+        "explanation": "Using the 0-based left child formula <code>2*i + 1</code> with <code>i = 4</code>: <code>2*4 + 1 = 9</code>."
+      },
+      {
+        "id": 422,
+        "fromWord": true,
+        "title": "One-Based Parent Index Formula",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>In a <strong>one-based</strong> array representation, the parent of a node at index <code>i</code> is located at:</p>",
+        "options": [
+          "<code>2*i</code>",
+          "<code>i - 1</code>",
+          "<code>(i - 1) / 2</code>",
+          "<code>i / 2</code>, using integer division"
+        ],
+        "answer": 3,
+        "explanation": "In 1-based indexing (root at 1), children of <code>p</code> are at <code>2p</code> and <code>2p + 1</code>, so the parent of node <code>i</code> is at <code>i / 2</code> (integer division)."
+      },
+      {
+        "id": 423,
+        "fromWord": true,
+        "title": "One-Based Children of Index 5",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A complete binary tree is stored in a <strong>one-based</strong> array. What are the left and right child indices of the node at index <code>5</code>, assuming both children exist?</p>",
+        "options": [
+          "<code>9</code> and <code>10</code>",
+          "<code>11</code> and <code>12</code>",
+          "<code>10</code> and <code>11</code>",
+          "<code>5</code> and <code>6</code>"
+        ],
+        "answer": 2,
+        "explanation": "Using 1-based indexing for <code>i = 5</code>: left child = <code>2*5 = 10</code>, right child = <code>2*5 + 1 = 11</code>."
+      },
+      {
+        "id": 424,
+        "fromWord": false,
+        "title": "Nodes at Odd Levels Trace",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Considering the root at level <code>1</code> (odd), what nodes are printed for level-order binary tree <code>[1, 2, 3, 4, 5, 6]</code> when printing only nodes at <strong>odd levels</strong>?</p>",
+        "options": [
+          "<code>2 3</code>",
+          "<code>1 4 5 6</code>",
+          "<code>1 2 3</code>",
+          "<code>4 5 6</code>"
+        ],
+        "answer": 1,
+        "explanation": "Level 1 (odd) has <code>1</code>; Level 2 (even) has <code>2, 3</code>; Level 3 (odd) has <code>4, 5, 6</code>. Output: <code>1 4 5 6</code>."
+      },
+      {
+        "id": 425,
+        "fromWord": true,
+        "title": "Zero-Based Array Bounds Check",
+        "level": "1. Tree & Binary Tree Basics",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>A complete binary tree is stored in a zero-based array of length <code>10</code>. What happens when we calculate the right child of the node at index <code>4</code>?</p>",
+        "options": [
+          "Its index is <code>8</code>",
+          "Its index is <code>9</code>",
+          "Its index is <code>10</code> and is valid",
+          "Its calculated index is <code>10</code>, which is outside the array"
+        ],
+        "answer": 3,
+        "explanation": "An array of length 10 has valid indices <code>0</code> through <code>9</code>. The right child of index <code>4</code> is <code>2*4 + 2 = 10</code>, which is out of bounds (so node 4 has no right child)."
+      },
+      {
+        "id": 426,
+        "fromWord": true,
+        "title": "Inorder Traversal Order",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which order of visiting nodes defines <strong>Inorder</strong> traversal?</p>",
+        "options": [
+          "Root → Left → Right",
+          "Left → Right → Root",
+          "Right → Root → Left",
+          "Left → Root → Right"
+        ],
+        "answer": 3,
+        "explanation": "Inorder traversal recursively visits the left subtree, then the current root node, and finally the right subtree."
+      },
+      {
+        "id": 427,
+        "fromWord": false,
+        "title": "Data Structure for Level-Order Traversal",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which data structure is used to implement <strong>Level-Order</strong> traversal of a binary tree?</p>",
+        "options": [
+          "Stack",
+          "Queue",
+          "Priority Queue",
+          "Hash Table"
+        ],
+        "answer": 1,
+        "explanation": "Level-order traversal visits nodes breadth-first (level by level), which requires a FIFO <code>Queue</code>."
+      },
+      {
+        "id": 428,
+        "fromWord": true,
+        "title": "Reverse Inorder on a BST",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which traversal visits the keys of a BST in <strong>descending</strong> order (assuming distinct keys)?</p>",
+        "options": [
+          "Left → Root → Right",
+          "Right → Root → Left",
+          "Root → Right → Left",
+          "Left → Right → Root"
+        ],
+        "answer": 1,
+        "explanation": "Visiting <code>Right → Root → Left</code> (reverse inorder) processes larger keys first, yielding keys in descending order."
+      },
+      {
+        "id": 429,
+        "fromWord": true,
+        "title": "Preorder Traversal Output",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Use this BST: root <code>40</code>; left <code>20</code> (children <code>10, 30</code>; <code>30</code> has right child <code>35</code>); right <code>60</code> (children <code>50, 70</code>). Which is the correct <strong>preorder</strong> traversal?</p>",
+        "options": [
+          "<code>40, 20, 10, 30, 35, 60, 50, 70</code>",
+          "<code>10, 20, 30, 35, 40, 50, 60, 70</code>",
+          "<code>10, 35, 30, 20, 50, 70, 60, 40</code>",
+          "<code>40, 20, 60, 10, 30, 50, 70, 35</code>"
+        ],
+        "answer": 0,
+        "explanation": "Preorder visits Root → Left → Right: <code>40</code>, then left subtree (<code>20, 10, 30, 35</code>), then right subtree (<code>60, 50, 70</code>)."
+      },
+      {
+        "id": 430,
+        "fromWord": true,
+        "title": "Inorder Traversal Output",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Use the same BST (root <code>40</code>; left <code>20 → 10, 30 → right 35</code>; right <code>60 → 50, 70</code>). Which is the correct <strong>inorder</strong> traversal?</p>",
+        "options": [
+          "<code>40, 20, 10, 30, 35, 60, 50, 70</code>",
+          "<code>10, 20, 30, 35, 40, 50, 60, 70</code>",
+          "<code>10, 35, 30, 20, 50, 70, 60, 40</code>",
+          "<code>40, 60, 70, 50, 20, 30, 35, 10</code>"
+        ],
+        "answer": 1,
+        "explanation": "Inorder traversal (Left → Root → Right) of a BST always visits keys in ascending sorted order: <code>10, 20, 30, 35, 40, 50, 60, 70</code>."
+      },
+      {
+        "id": 431,
+        "fromWord": true,
+        "title": "Postorder Traversal Output",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Use the same BST (root <code>40</code>; left <code>20 → 10, 30 → right 35</code>; right <code>60 → 50, 70</code>). Which is the correct <strong>postorder</strong> traversal?</p>",
+        "options": [
+          "<code>40, 20, 10, 30, 35, 60, 50, 70</code>",
+          "<code>10, 20, 30, 35, 40, 50, 60, 70</code>",
+          "<code>10, 35, 30, 20, 50, 70, 60, 40</code>",
+          "<code>40, 60, 70, 50, 20, 30, 35, 10</code>"
+        ],
+        "answer": 2,
+        "explanation": "Postorder visits Left → Right → Root: left subtree of <code>40</code> gives (<code>10, 35, 30, 20</code>), right subtree gives (<code>50, 70, 60</code>), and finally root <code>40</code>."
+      },
+      {
+        "id": 432,
+        "fromWord": true,
+        "title": "Level-Order Traversal Output",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Use the same BST (root <code>40</code>; left <code>20 → 10, 30 → right 35</code>; right <code>60 → 50, 70</code>). Which is the correct <strong>level-order</strong> traversal?</p>",
+        "options": [
+          "<code>10, 30, 35, 20, 50, 70, 60, 40</code>",
+          "<code>40, 20, 10, 30, 35, 60, 50, 70</code>",
+          "<code>40, 60, 70, 50, 30, 10, 35</code>",
+          "<code>40, 20, 60, 10, 30, 50, 70, 35</code>"
+        ],
+        "answer": 3,
+        "explanation": "Level-order visits nodes level by level from left to right: Level 0 (<code>40</code>), Level 1 (<code>20, 60</code>), Level 2 (<code>10, 30, 50, 70</code>), Level 3 (<code>35</code>)."
+      },
+      {
+        "id": 433,
+        "fromWord": false,
+        "title": "Level-Order Array to Binary Tree Inorder Trace",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A binary tree is constructed in level-order from array <code>{1, 2, 3, 4, 5, 6}</code> (using indices <code>2*i+1</code> and <code>2*i+2</code>). What is its <strong>Inorder</strong> traversal?</p>",
+        "options": [
+          "<code>1 2 4 5 3 6</code>",
+          "<code>4 2 5 1 6 3</code>",
+          "<code>4 5 2 6 3 1</code>",
+          "<code>4 2 1 5 3 6</code>"
+        ],
+        "answer": 1,
+        "explanation": "Root is <code>1</code>; left child <code>2</code> has children <code>4, 5</code>; right child <code>3</code> has left child <code>6</code>. Inorder (Left → Root → Right) gives <code>4 2 5 1 6 3</code>."
+      },
+      {
+        "id": 434,
+        "fromWord": false,
+        "title": "Expression Tree Node Labels from Postorder",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A complete binary tree has nodes numbered level-by-level: <code>1</code> has children <code>2, 3</code>; <code>2</code> has children <code>4, 5</code>; <code>3</code> has children <code>6, 7</code>. If its postorder traversal is <code>x y - z w * +</code>, what are the labels of nodes <code>1, 2, 3, 4, 5, 6, 7</code>?</p>",
+        "options": [
+          "<code>+, -, *, x, y, z, w</code>",
+          "<code>x, -, y, +, z, *, w</code>",
+          "<code>x, y, z, w, -, *, +</code>",
+          "<code>-, x, y, +, *, z, w</code>"
+        ],
+        "answer": 0,
+        "explanation": "Postorder of the 7-node tree visits <code>4, 5, 2, 6, 7, 3, 1</code>. Matching to <code>x, y, -, z, w, *, +</code> gives <code>1:+</code>, <code>2:-</code>, <code>3:*</code>, <code>4:x</code>, <code>5:y</code>, <code>6:z</code>, <code>7:w</code>."
+      },
+      {
+        "id": 435,
+        "fromWord": false,
+        "title": "Reconstructing Postorder from Inorder & Preorder",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>A binary tree has:</p>\n<pre>Inorder  : E I C F B G D J H K\nPreorder : B C E I F D G H J K</pre>\n<p>What is its <strong>Postorder</strong> traversal?</p>",
+        "options": [
+          "<code>I E F C G J K H D B</code>",
+          "<code>I E F C J G K H D B</code>",
+          "<code>I E F C G K J H D B</code>",
+          "<code>I E F C G J K D B H</code>"
+        ],
+        "answer": 0,
+        "explanation": "Root is <code>B</code>. Left subtree (Inorder <code>E I C F</code>, Preorder <code>C E I F</code>) has root <code>C</code>, left <code>E→right I</code>, right <code>F</code> → postorder <code>I E F C</code>. Right subtree (Inorder <code>G D J H K</code>, Preorder <code>D G H J K</code>) has root <code>D</code>, left <code>G</code>, right <code>H→(J, K)</code> → postorder <code>G J K H D</code>. Full postorder: <code>I E F C G J K H D B</code>."
+      },
+      {
+        "id": 436,
+        "fromWord": false,
+        "title": "Constructing Tree from Inorder & Postorder Order",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Concept",
+        "difficulty": 3,
+        "prompt": "<p>When reconstructing a binary tree from <code>in[]</code> and <code>post[]</code> by decrementing a shared index <code>postIdx</code> from <code>N - 1</code> down to <code>0</code>, why must we recursively build the <strong>right</strong> subtree before the <strong>left</strong> subtree?</p>",
+        "options": [
+          "Because <code>post[]</code> ends with the root and immediately before it lies the right subtree (since postorder is Left → Right → Root)",
+          "Because inorder lists the right subtree before the left subtree",
+          "To avoid stack overflow on left-skewed trees",
+          "Either left-first or right-first produces the exact same tree"
+        ],
+        "answer": 0,
+        "explanation": "Reading postorder backward produces <code>Root → Right → Left</code>. Therefore, after picking the root at <code>post[postIdx--]</code>, the very next elements in reverse belong to the <strong>right</strong> subtree."
+      },
+      {
+        "id": 437,
+        "fromWord": false,
+        "title": "Iterative Inorder Traversal Stack Loop",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>In iterative Inorder traversal of a binary tree using <code>Deque&lt;Node&gt; st</code>, what is the correct inner loop condition and body order?</p>",
+        "options": [
+          "<code>while (curr != null || !st.isEmpty())</code>: go left pushing <code>curr</code> while <code>curr != null</code>, then pop, print, and set <code>curr = curr.right</code>",
+          "<code>while (curr != null &amp;&amp; !st.isEmpty())</code>: pop first, then push left and right",
+          "<code>while (!st.isEmpty())</code>: push <code>curr.left</code> then <code>curr.right</code>",
+          "<code>while (curr != null)</code>: pop, move <code>curr = curr.left</code>"
+        ],
+        "answer": 0,
+        "explanation": "The loop continues while either <code>curr != null</code> (unvisited left spine) or <code>!st.isEmpty()</code> (pending nodes). Reaching <code>null</code> pops the top, processes it, and shifts <code>curr = curr.right</code>."
+      },
+      {
+        "id": 438,
+        "fromWord": false,
+        "title": "All Root-to-Leaf Paths & Edge Lengths",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>For the complete binary tree <code>[1, 2, 3, 4, 5, 6]</code>, a method prints each root-to-leaf path followed by its <strong>edge length</strong>, and finally the total number of paths. What is printed?</p>",
+        "options": [
+          "3 paths (edge lengths <code>3, 3, 3</code>) and total <code>3</code>",
+          "3 paths (<code>1 2 4 2</code>, <code>1 2 5 2</code>, <code>1 3 6 2</code>) and total <code>3</code>",
+          "4 paths (<code>1 2 4 2</code>, <code>1 2 5 2</code>, <code>1 3 6 2</code>, <code>1 3 1</code>) and total <code>4</code>",
+          "3 paths (<code>4 2 1 2</code>, <code>5 2 1 2</code>, <code>6 3 1 2</code>) and total <code>3</code>"
+        ],
+        "answer": 1,
+        "explanation": "Leaves are <code>4, 5, 6</code>, all at depth <code>2</code> edges from root <code>1</code>, so there are 3 paths, each with edge length <code>2</code>."
+      },
+      {
+        "id": 439,
+        "fromWord": false,
+        "title": "Finding Right Sibling on the Same Level",
+        "level": "2. Traversals & Reconstruction",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>In a level-order BFS for <code>findRightSibling(root, key)</code> (returning the immediate node to the right on the same level, or <code>-1</code>), what do <code>findRightSibling([1, 2, 3, 5, -1, -1, 8], 5)</code> and <code>findRightSibling([1, 2, 3, 5, 6, 7], 7)</code> return?</p>",
+        "options": [
+          "<code>-1</code> and <code>-1</code>",
+          "<code>8</code> and <code>-1</code>",
+          "<code>8</code> and <code>6</code>",
+          "<code>3</code> and <code>-1</code>"
+        ],
+        "answer": 1,
+        "explanation": "In tree 1, level 2 contains <code>[5, 8]</code>, so the right neighbor of <code>5</code> on that level is <code>8</code>. In tree 2, level 2 contains <code>[5, 6, 7]</code>, and <code>7</code> is the last node on that level, so it returns <code>-1</code>."
+      },
+      {
+        "id": 440,
+        "fromWord": false,
+        "title": "Sorted Inorder Property",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>The inorder traversal of a tree yields a sorted listing of its elements in a:</p>",
+        "options": [
+          "Binary tree",
+          "Binary Search Tree",
+          "Max-Heap",
+          "Complete tree"
+        ],
+        "answer": 1,
+        "explanation": "Because every node in a Binary Search Tree satisfies <code>left &lt; root &lt; right</code>, an Inorder traversal (Left → Root → Right) visits keys in sorted ascending order."
+      },
+      {
+        "id": 441,
+        "fromWord": true,
+        "title": "BST Search Path Trace",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Use this BST: root <code>40</code>; left <code>20 → (10, 30 → right 35)</code>; right <code>60 → (50, 70)</code>. Which nodes are compared, in order, while searching for <code>35</code>?</p>",
+        "options": [
+          "<code>40 → 60 → 50 → 35</code>",
+          "<code>40 → 20 → 35</code>",
+          "<code>40 → 20 → 30 → 35</code>",
+          "<code>40 → 30 → 35</code>"
+        ],
+        "answer": 2,
+        "explanation": "Start at <code>40</code> (<code>35 &lt; 40</code> → go left), compare <code>20</code> (<code>35 &gt; 20</code> → go right), compare <code>30</code> (<code>35 &gt; 30</code> → go right), compare <code>35</code> (found)."
+      },
+      {
+        "id": 442,
+        "fromWord": true,
+        "title": "BST Insertion Position (Key 45)",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Use the same BST (root <code>40</code>; left <code>20 → (10, 30 → right 35)</code>; right <code>60 → (50, 70)</code>). If <code>45</code> is inserted using standard BST insertion, where will it be placed?</p>",
+        "options": [
+          "Left child of <code>50</code>",
+          "Right child of <code>50</code>",
+          "Left child of <code>20</code>",
+          "Right child of <code>35</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>45 &gt; 40</code> (go right to <code>60</code>), <code>45 &lt; 60</code> (go left to <code>50</code>), <code>45 &lt; 50</code> (go left of <code>50</code>, which is null). Thus, <code>45</code> becomes the left child of <code>50</code>."
+      },
+      {
+        "id": 443,
+        "fromWord": false,
+        "title": "Inserting Two Keys (11 & 7) into a BST",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A BST has root <code>6</code>, left <code>4 → (1, 5)</code>, and right <code>10 → (8 → right 9, 12)</code>. Where should new keys <code>11</code> and <code>7</code> be placed respectively?</p>",
+        "options": [
+          "Left child of <code>12</code> &amp; Left child of <code>9</code>",
+          "Right child of <code>5</code> &amp; Left child of <code>8</code>",
+          "Left child of <code>12</code> &amp; Left child of <code>8</code>",
+          "Left child of <code>7</code> &amp; Right child of <code>5</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>11 &gt; 6 → 10 &lt; 11 → 12 &gt; 11</code> (left child of <code>12</code>). <code>7 &gt; 6 → 10 &gt; 7 → 8 &gt; 7</code> (left child of <code>8</code>)."
+      },
+      {
+        "id": 444,
+        "fromWord": true,
+        "title": "Inserting 30, 10, 20 into Empty BST",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>The values <code>30, 10, 20</code> are inserted into an initially empty BST. Which statement is correct?</p>",
+        "options": [
+          "<code>20</code> becomes the left child of <code>10</code>",
+          "<code>20</code> becomes the right child of <code>10</code>",
+          "<code>20</code> becomes the right child of <code>30</code>",
+          "<code>20</code> becomes the root"
+        ],
+        "answer": 1,
+        "explanation": "<code>30</code> becomes the root. <code>10 &lt; 30</code> becomes the left child of <code>30</code>. For <code>20</code>: <code>20 &lt; 30</code> (go left to <code>10</code>), then <code>20 &gt; 10</code>, so <code>20</code> becomes the right child of <code>10</code>."
+      },
+      {
+        "id": 445,
+        "fromWord": false,
+        "title": "Identifying BST Traversal Output",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>The sequence <code>6, 10, 25, 12, 4, 7, 15, 8, 33</code> is inserted into an empty BST. Which traversal produces <code>6 4 10 7 25 8 12 33 15</code>?</p>",
+        "options": [
+          "Inorder",
+          "Postorder",
+          "Preorder",
+          "Level-order"
+        ],
+        "answer": 3,
+        "explanation": "Level 0: <code>6</code>; Level 1: <code>4, 10</code>; Level 2: <code>7, 25</code>; Level 3: <code>8, 12, 33</code>; Level 4: <code>15</code>. That matches Level-order traversal."
+      },
+      {
+        "id": 446,
+        "fromWord": true,
+        "title": "Deleting a Leaf Node in BST",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Use the BST (root <code>40</code>; left <code>20 → (10, 30 → right 35)</code>; right <code>60 → (50, 70)</code>). What happens when node <code>10</code> is deleted using standard BST deletion?</p>",
+        "options": [
+          "It is replaced by its inorder successor",
+          "Its entire parent subtree is removed",
+          "It becomes the new root",
+          "It is removed directly because it is a leaf"
+        ],
+        "answer": 3,
+        "explanation": "Node <code>10</code> has no children (it is a leaf), so standard BST deletion simply removes it by setting its parent's left pointer to <code>null</code>."
+      },
+      {
+        "id": 447,
+        "fromWord": true,
+        "title": "Deleting a One-Child Node in BST",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the same BST (<code>20 → 10, 30 → right 35</code>), if node <code>30</code> is deleted using standard BST deletion, what happens?</p>",
+        "options": [
+          "Node <code>35</code> takes the position of node <code>30</code>",
+          "Node <code>20</code> must also be deleted",
+          "The entire tree must be rotated",
+          "Node <code>35</code> becomes the root"
+        ],
+        "answer": 0,
+        "explanation": "Node <code>30</code> has only one child (<code>35</code>). In standard BST deletion for a one-child node, the node is bypassed and its single child (<code>35</code>) replaces it."
+      },
+      {
+        "id": 448,
+        "fromWord": true,
+        "title": "Delete Root by Inorder Successor",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the same BST (root <code>40</code>; left <code>20 → (10, 30 → right 35)</code>; right <code>60 → (50, 70)</code>), when deleting node <code>40</code> using the <strong>inorder successor</strong> method, which value replaces <code>40</code>?</p>",
+        "options": [
+          "<code>35</code>",
+          "<code>60</code>",
+          "<code>50</code>",
+          "<code>70</code>"
+        ],
+        "answer": 2,
+        "explanation": "The inorder successor of <code>40</code> is the smallest key in its right subtree (rooted at <code>60</code>), which is <code>50</code>."
+      },
+      {
+        "id": 449,
+        "fromWord": true,
+        "title": "Delete Root by Inorder Predecessor",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>If node <code>40</code> in the same BST is deleted using the <strong>inorder predecessor</strong> method instead, which value replaces <code>40</code>?</p>",
+        "options": [
+          "<code>30</code>",
+          "<code>35</code>",
+          "<code>20</code>",
+          "<code>50</code>"
+        ],
+        "answer": 1,
+        "explanation": "The inorder predecessor of <code>40</code> is the largest key in its left subtree (rooted at <code>20</code>), which is <code>35</code>."
+      },
+      {
+        "id": 450,
+        "fromWord": true,
+        "title": "Worst-Case Height of an Unbalanced BST",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>What is the maximum possible height (in edges) of an ordinary, unbalanced BST containing <code>6</code> distinct keys?</p>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>5</code>"
+        ],
+        "answer": 3,
+        "explanation": "In the worst case (e.g., inserting sorted keys), the BST degenerates into a skewed chain of <code>n</code> nodes, giving a height of <code>n - 1 = 6 - 1 = 5</code> edges."
+      },
+      {
+        "id": 451,
+        "fromWord": true,
+        "title": "Balanced vs Skewed BST Search Complexity",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What are the worst-case time complexities for searching in a <strong>height-balanced BST</strong> and a <strong>completely skewed BST</strong>, respectively?</p>",
+        "options": [
+          "<code>O(1)</code> and <code>O(log n)</code>",
+          "<code>O(log n)</code> and <code>O(log n)</code>",
+          "<code>O(n)</code> and <code>O(1)</code>",
+          "<code>O(log n)</code> and <code>O(n)</code>"
+        ],
+        "answer": 3,
+        "explanation": "Search time in a BST is proportional to its height <code>O(h)</code>. A balanced BST has <code>h = O(log n)</code>, whereas a completely skewed BST has <code>h = O(n)</code>."
+      },
+      {
+        "id": 452,
+        "fromWord": true,
+        "title": "Height of BST Built from Sorted Keys",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What will be the height (in edges) of an ordinary BST after inserting <code>10, 20, 30</code> in that order?</p>",
+        "options": [
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>0</code>"
+        ],
+        "answer": 1,
+        "explanation": "Inserting sorted keys <code>10, 20, 30</code> creates a right-skewed chain: <code>10 → 20 → 30</code>. The longest root-to-leaf path has <code>2</code> edges."
+      },
+      {
+        "id": 453,
+        "fromWord": false,
+        "title": "Valid BST Search Sequence for Key 98",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Which of the following can be a valid sequence of nodes examined in a BST while searching for key <code>98</code>?</p>",
+        "options": [
+          "<code>100, 50, 75, 60, 98</code>",
+          "<code>100, 120, 90, 95, 98</code>",
+          "<code>200, 70, 100, 95, 98</code>",
+          "<code>75, 150, 90, 80, 98</code>"
+        ],
+        "answer": 2,
+        "explanation": "In <code>200, 70, 100, 95, 98</code>, every step respects BST bounds: <code>&lt;200 → (70..200) → (70..100) → (95..100) → 98</code>. The other sequences violate an ancestor bound (e.g., going left from 75 to 60 then visiting 98 &gt; 75)."
+      },
+      {
+        "id": 454,
+        "fromWord": false,
+        "title": "Impossible BST Search Sequence for 365",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>A BST holds keys between <code>1</code> and <code>1000</code>. While searching for <code>365</code>, which sequence of examined nodes is <strong>impossible</strong>?</p>",
+        "options": [
+          "<code>4, 254, 403, 400, 332, 346, 399, 365</code>",
+          "<code>926, 222, 913, 246, 900, 260, 364, 365</code>",
+          "<code>927, 204, 913, 242, 914, 247, 365</code>",
+          "<code>4, 401, 389, 221, 268, 384, 383, 280, 365</code>"
+        ],
+        "answer": 2,
+        "explanation": "In <code>927, 204, 913, 242, 914, ...</code>, visiting <code>242</code> after <code>913</code> means entering the left subtree of <code>913</code> (all keys must be <code>&lt; 913</code>), so visiting <code>914</code> afterward is impossible."
+      },
+      {
+        "id": 455,
+        "fromWord": false,
+        "title": "BST Preorder Traversal After Deletion",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Keys <code>4, 12, 8, 16, 6, 18, 24, 7</code> are inserted into an empty BST, and then node <code>6</code> is deleted. What is the <strong>preorder</strong> traversal after deletion?</p>",
+        "options": [
+          "<code>4, 12, 7, 8, 24, 18, 16</code>",
+          "<code>4, 12, 8, 7, 16, 18, 24</code>",
+          "<code>4, 12, 8, 7, 24, 18, 16</code>",
+          "<code>4, 12, 7, 8, 16, 18, 24</code>"
+        ],
+        "answer": 1,
+        "explanation": "Before deletion, <code>8</code> has left child <code>6</code> and <code>6</code> has right child <code>7</code>. Deleting <code>6</code> promotes <code>7</code> as left child of <code>8</code>. Preorder: <code>4, 12, 8, 7, 16, 18, 24</code>."
+      },
+      {
+        "id": 456,
+        "fromWord": false,
+        "title": "BST Validation Local-Check Trap",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>To check if a binary tree is a valid BST, a student only checks <code>(r.left == null || r.left.data &lt; r.data) &amp;&amp; (r.right == null || r.right.data &gt; r.data)</code> recursively. Why does this fail?</p>",
+        "options": [
+          "It fails to check a node against ancestor min/max bounds (e.g., root <code>10</code> with right child <code>20</code> whose left child is <code>8</code> passes locally even though <code>8 &lt; 10</code>)",
+          "It causes infinite recursion on leaf nodes",
+          "It returns <code>false</code> on balanced BSTs",
+          "It runs in <code>O(n^2)</code> time"
+        ],
+        "answer": 0,
+        "explanation": "BST validity requires every key in the left subtree to be less than the ancestor and every key in the right subtree to be greater than the ancestor—requiring a recursive <code>(min, max)</code> range check."
+      },
+      {
+        "id": 457,
+        "fromWord": false,
+        "title": "K-th Smallest Element in a BST",
+        "level": "3. Binary Search Trees (BST)",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>Given a BST of <code>n</code> nodes and height <code>h</code>, how can we find the <code>k</code>-th smallest element without storing all <code>n</code> elements in an extra array, and what is its time complexity?</p>",
+        "options": [
+          "Level-order BFS stopping at level <code>k</code> in <code>O(2^k)</code> time",
+          "Iterative/recursive Inorder traversal with a counter stopping at the <code>k</code>-th visited node in <code>O(h + k)</code> time",
+          "Postorder traversal in <code>O(k)</code> time",
+          "Max-heap conversion in <code>O(n log n)</code> time"
+        ],
+        "answer": 1,
+        "explanation": "Inorder traversal visits BST keys in ascending order; descending to the leftmost node takes <code>O(h)</code> and visiting <code>k</code> nodes takes <code>O(k)</code>, giving <code>O(h + k)</code> total time."
+      },
+      {
+        "id": 458,
+        "fromWord": true,
+        "title": "Java Node Arithmetic Output",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Assume Java class <code>Node</code> has fields <code>int data; Node left, right;</code> and constructor <code>Node(int data)</code>. What is the output?</p>\n<pre>Node r = new Node(20);\nr.left = new Node(10);\nr.right = new Node(30);\nSystem.out.println(r.left.data + r.right.data);</pre>",
+        "options": [
+          "<code>30</code>",
+          "<code>40</code>",
+          "<code>50</code>",
+          "<code>60</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>r.left.data</code> is <code>10</code> and <code>r.right.data</code> is <code>30</code>, so <code>10 + 30 = 40</code> is printed."
+      },
+      {
+        "id": 459,
+        "fromWord": true,
+        "title": "Java Default Null Child Reference",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does the following Java code print?</p>\n<pre>Node r = new Node(8);\nr.left = new Node(4);\nSystem.out.println(r.left.left == null);</pre>",
+        "options": [
+          "<code>true</code>",
+          "<code>false</code>",
+          "<code>null</code>",
+          "Compilation error"
+        ],
+        "answer": 0,
+        "explanation": "<code>r.left</code> is <code>Node(4)</code>, whose <code>left</code> reference is initialized to <code>null</code> by default. Therefore <code>r.left.left == null</code> evaluates to <code>true</code>."
+      },
+      {
+        "id": 460,
+        "fromWord": true,
+        "title": "Identify Recursive Java Traversal",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Which traversal is implemented by this Java method?</p>\n<pre>static void print(Node r) {\n    if (r == null)\n        return;\n    print(r.left);\n    System.out.print(r.data + \" \");\n    print(r.right);\n}</pre>",
+        "options": [
+          "Preorder",
+          "Inorder",
+          "Postorder",
+          "Level-order"
+        ],
+        "answer": 1,
+        "explanation": "The method recursively processes <code>r.left</code>, prints <code>r.data</code>, and then processes <code>r.right</code>, which is the exact definition of Inorder traversal."
+      },
+      {
+        "id": 461,
+        "fromWord": true,
+        "title": "Recursive Node Count Method",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Using the BST (root <code>40</code>; left <code>20 → (10, 30 → right 35)</code>; right <code>60 → (50, 70)</code>), what is returned by <code>count(root)</code>?</p>\n<pre>static int count(Node r) {\n    if (r == null)\n        return 0;\n    return 1 + count(r.left) + count(r.right);\n}</pre>",
+        "options": [
+          "<code>7</code>",
+          "<code>8</code>",
+          "<code>9</code>",
+          "<code>10</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>count(root)</code> counts the total number of nodes in the tree. The BST has <code>8</code> nodes: <code>40, 20, 60, 10, 30, 50, 70, 35</code>."
+      },
+      {
+        "id": 462,
+        "fromWord": true,
+        "title": "Recursive Height Method Output",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Using the same 8-node BST (<code>40 → 20 → 30 → 35</code> is longest), what will <code>height(root)</code> return?</p>\n<pre>static int height(Node r) {\n    if (r == null)\n        return -1;\n    return 1 + Math.max(height(r.left), height(r.right));\n}</pre>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>-1</code>"
+        ],
+        "answer": 1,
+        "explanation": "With <code>null</code> returning <code>-1</code>, leaves have height <code>0</code>. The longest path is <code>40 → 20 → 30 → 35</code>, which has <code>3</code> edges, so <code>height(root)</code> returns <code>3</code>."
+      },
+      {
+        "id": 463,
+        "fromWord": true,
+        "title": "Recursive BST Insertion Trace",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Consider the following BST insertion method and operations. Where is node <code>25</code> located?</p>\n<pre>static Node insert(Node r, int key) {\n    if (r == null)\n        return new Node(key);\n    if (key &lt; r.data)\n        r.left = insert(r.left, key);\n    else if (key &gt; r.data)\n        r.right = insert(r.right, key);\n    return r;\n}\nNode root = null;\nroot = insert(root, 20);\nroot = insert(root, 10);\nroot = insert(root, 30);\nroot = insert(root, 25);</pre>",
+        "options": [
+          "Right child of <code>30</code>",
+          "Left child of <code>10</code>",
+          "Left child of <code>30</code>",
+          "Right child of <code>20</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>20</code> is root, <code>10</code> is left of <code>20</code>, <code>30</code> is right of <code>20</code>. For <code>25</code>: <code>25 &gt; 20</code> (go right to <code>30</code>), then <code>25 &lt; 30</code> (go left of <code>30</code>), so <code>25</code> becomes the left child of <code>30</code>."
+      },
+      {
+        "id": 464,
+        "fromWord": true,
+        "title": "Queue-Based Level-Order Java Output",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Using the 8-node BST (<code>40 → 20, 60</code>; <code>20 → 10, 30</code>; <code>60 → 50, 70</code>), what are the first four values printed when <code>display(root)</code> is called?</p>\n<pre>static void display(Node root) {\n    Queue&lt;Node&gt; q = new ArrayDeque&lt;&gt;();\n    q.add(root);\n    while (!q.isEmpty()) {\n        Node temp = q.remove();\n        System.out.print(temp.data + \" \");\n        if (temp.left != null) q.add(temp.left);\n        if (temp.right != null) q.add(temp.right);\n    }\n}</pre>",
+        "options": [
+          "<code>40, 20, 60, 10</code>",
+          "<code>40, 20, 10, 30</code>",
+          "<code>10, 20, 30, 35</code>",
+          "<code>40, 60, 20, 70</code>"
+        ],
+        "answer": 0,
+        "explanation": "The queue performs breadth-first (level-order) traversal: <code>40</code> is printed first (enqueueing <code>20, 60</code>), then <code>20</code> (enqueueing <code>10, 30</code>), then <code>60</code> (enqueueing <code>50, 70</code>), then <code>10</code>."
+      },
+      {
+        "id": 465,
+        "fromWord": false,
+        "title": "Level-Wise Newline Printing Pattern",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Code Correctness",
+        "difficulty": 2,
+        "prompt": "<p>In <code>printLevelWise(Node root)</code>, nodes at the same level must print on one line separated by spaces (no trailing space), with a newline between levels. How is each level isolated cleanly in Java?</p>",
+        "options": [
+          "Snapshot <code>int sz = q.size();</code> before an inner <code>for (int i = 0; i &lt; sz; i++)</code> loop, printing a space only if <code>i &lt; sz - 1</code> and <code>System.out.println()</code> after the loop",
+          "Use <code>for (int i = 0; i &lt; q.size(); i++)</code> without caching <code>sz</code>",
+          "Use a <code>Stack</code> instead of a <code>Queue</code>",
+          "Print a newline whenever <code>temp.left == null</code>"
+        ],
+        "answer": 0,
+        "explanation": "Caching <code>int sz = q.size();</code> freezes the exact count of nodes belonging to the current level, and checking <code>i &lt; sz - 1</code> avoids any trailing space."
+      },
+      {
+        "id": 466,
+        "fromWord": true,
+        "title": "Aliased Node Reference Output",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What will be printed by this Java code?</p>\n<pre>Node r = new Node(20);\nNode q = r;\nq.data = 99;\nSystem.out.println(r.data);</pre>",
+        "options": [
+          "<code>20</code>",
+          "<code>0</code>",
+          "<code>99</code>",
+          "Compilation error"
+        ],
+        "answer": 2,
+        "explanation": "In Java, object variables hold references. <code>q = r</code> makes <code>q</code> and <code>r</code> point to the same <code>Node</code> object, so changing <code>q.data</code> to <code>99</code> also changes <code>r.data</code> to <code>99</code>."
+      },
+      {
+        "id": 467,
+        "fromWord": true,
+        "title": "Reverse Inorder First Printed Value",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Consider <code>show(root)</code> applied to the 8-node BST (<code>40 → 20, 60</code>; <code>60 → 50, 70</code>). Which value is printed <strong>first</strong>?</p>\n<pre>static void show(Node r) {\n    if (r == null)\n        return;\n    show(r.right);\n    System.out.print(r.data + \" \");\n    show(r.left);\n}</pre>",
+        "options": [
+          "<code>10</code>",
+          "<code>20</code>",
+          "<code>40</code>",
+          "<code>70</code>"
+        ],
+        "answer": 3,
+        "explanation": "<code>show()</code> performs a reverse inorder traversal (Right → Root → Left), so it descends to the rightmost node first, printing the maximum value <code>70</code> first."
+      },
+      {
+        "id": 468,
+        "fromWord": true,
+        "title": "Missing Recursive Return Assignment Bug",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>Examine this incorrect BST insertion method. What does this code print?</p>\n<pre>static Node add(Node r, int key) {\n    if (r == null)\n        return new Node(key);\n    if (key &lt; r.data)\n        add(r.left, key);\n    else if (key &gt; r.data)\n        add(r.right, key);\n    return r;\n}\nNode root = new Node(20);\nroot = add(root, 10);\nSystem.out.println(root.left == null);</pre>",
+        "options": [
+          "<code>true</code>",
+          "<code>false</code>",
+          "<code>NullPointerException</code>",
+          "Compilation error"
+        ],
+        "answer": 0,
+        "explanation": "Because <code>add(r.left, key)</code> does not assign its return value back to <code>r.left</code>, the newly created <code>Node(10)</code> is discarded. <code>root.left</code> remains <code>null</code>, so <code>true</code> is printed."
+      },
+      {
+        "id": 469,
+        "fromWord": true,
+        "title": "Missing Null Guard in BST Search",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>What happens when <code>find(root, 45)</code> is called on the 8-node BST (where <code>45</code> is absent)?</p>\n<pre>static boolean find(Node r, int key) {\n    while (r.data != key) {\n        if (key &lt; r.data)\n            r = r.left;\n        else\n            r = r.right;\n    }\n    return true;\n}</pre>",
+        "options": [
+          "The method returns <code>false</code>",
+          "A <code>NullPointerException</code> occurs",
+          "The method returns <code>true</code>",
+          "A <code>StackOverflowError</code> occurs"
+        ],
+        "answer": 1,
+        "explanation": "The <code>while</code> loop does not check <code>r != null</code>. Searching for <code>45</code> follows <code>40 → 60 → 50 → null</code>, and then evaluating <code>r.data != key</code> throws a <code>NullPointerException</code>."
+      },
+      {
+        "id": 470,
+        "fromWord": true,
+        "title": "Incomplete BST Deletion Bug (Two Children)",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>What happens when this Java BST deletion method is called to delete an existing node with <strong>two children</strong>?</p>\n<pre>static Node remove(Node r, int key) {\n    if (r == null)\n        return null;\n    if (key &lt; r.data)\n        r.left = remove(r.left, key);\n    else if (key &gt; r.data)\n        r.right = remove(r.right, key);\n    else if (r.left == null)\n        return r.right;\n    else if (r.right == null)\n        return r.left;\n    return r;\n}</pre>",
+        "options": [
+          "The complete subtree is deleted",
+          "Only the left child is removed",
+          "The inorder successor is automatically selected",
+          "The target node remains unchanged because the two-child deletion case is missing"
+        ],
+        "answer": 3,
+        "explanation": "When <code>key == r.data</code> and both <code>r.left != null</code> and <code>r.right != null</code>, all <code>if/else-if</code> conditions evaluate to <code>false</code> and the method falls through to <code>return r</code> unchanged."
+      },
+      {
+        "id": 471,
+        "fromWord": false,
+        "title": "Iterative Inorder Stack Pop vs Peek Bug",
+        "level": "4. Java Trees & Debugging",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>In an iterative Inorder method, what happens if a programmer writes <code>curr = st.peek();</code> instead of <code>curr = st.pop();</code> before moving to <code>curr.right</code>?</p>",
+        "options": [
+          "It prints Preorder instead of Inorder",
+          "The same node stays on top of the stack and causes an infinite loop once <code>curr.right</code> finishes",
+          "It skips the root node only",
+          "It reverses the traversal output"
+        ],
+        "answer": 1,
+        "explanation": "Without <code>pop()</code>, the parent node is never removed from the stack, so the algorithm repeatedly re-visits and re-prints it forever."
+      },
+      {
+        "id": 472,
+        "fromWord": true,
+        "title": "Max-Heap Order Property",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement defines the <strong>max-heap</strong> order property?</p>",
+        "options": [
+          "Every parent key is greater than or equal to the keys of its children",
+          "Keys in every subtree appear in sorted order",
+          "The left child must always be smaller than the right child",
+          "All leaf nodes must contain the same value"
+        ],
+        "answer": 0,
+        "explanation": "In a max-heap, each node's key must be <code>&gt;=</code> the keys of its children (<code>A[Parent(i)] &gt;= A[i]</code>). There is no ordering requirement between left and right siblings."
+      },
+      {
+        "id": 473,
+        "fromWord": true,
+        "title": "Minimum Element Location in Min-Heap",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Where is the minimum element stored in a non-empty <strong>min-heap</strong>?</p>",
+        "options": [
+          "At the last array index",
+          "At the root",
+          "At the deepest left leaf",
+          "At the rightmost leaf"
+        ],
+        "answer": 1,
+        "explanation": "By the min-heap property, every parent is <code>&lt;=</code> its children, which guarantees the global minimum is always at the root (index 0)."
+      },
+      {
+        "id": 474,
+        "fromWord": true,
+        "title": "Structural Shape of a Binary Heap",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What structural property must a binary max-heap or min-heap satisfy?</p>",
+        "options": [
+          "It must be a binary search tree",
+          "Every internal node must have exactly two children",
+          "It must be a complete binary tree",
+          "It must be a perfectly balanced binary tree with all leaves on the same level"
+        ],
+        "answer": 2,
+        "explanation": "A binary heap must satisfy the shape property of being a <strong>complete binary tree</strong> (all levels filled except possibly the last, which is filled left to right)."
+      },
+      {
+        "id": 475,
+        "fromWord": true,
+        "title": "Heap Parent Index (Zero-Based)",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In a heap stored in a zero-based array, what is the parent index of the element at index <code>8</code>?</p>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>7</code>"
+        ],
+        "answer": 1,
+        "explanation": "Using the 0-based parent formula <code>(i - 1) / 2</code> with <code>i = 8</code>: <code>(8 - 1) / 2 = 7 / 2 = 3</code>."
+      },
+      {
+        "id": 476,
+        "fromWord": true,
+        "title": "Heap Child Indices (Zero-Based)",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>For the node at index <code>3</code> in a zero-based heap array, what are its left and right child indices, if they exist?</p>",
+        "options": [
+          "<code>6</code> and <code>7</code>",
+          "<code>7</code> and <code>8</code>",
+          "<code>8</code> and <code>9</code>",
+          "<code>3</code> and <code>4</code>"
+        ],
+        "answer": 1,
+        "explanation": "In 0-based indexing for <code>i = 3</code>: left child = <code>2*3 + 1 = 7</code>, right child = <code>2*3 + 2 = 8</code>."
+      },
+      {
+        "id": 477,
+        "fromWord": true,
+        "title": "Height of a 31-Node Binary Heap",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A binary heap contains exactly <code>31</code> nodes. What is its height in edges, assuming the root has depth <code>0</code>?</p>",
+        "options": [
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>5</code>",
+          "<code>15</code>"
+        ],
+        "answer": 1,
+        "explanation": "A binary heap is a complete binary tree, so its height is <code>floor(log2(n)) = floor(log2(31)) = 4</code>."
+      },
+      {
+        "id": 478,
+        "fromWord": false,
+        "title": "False Statement About Heaps",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which of the following statements is <strong>NOT true</strong> about a binary Max-Heap?</p>",
+        "options": [
+          "All leaves of the tree lie on at most two adjacent levels",
+          "All leaves on the lowest level occur as far left as possible",
+          "A Heap is definitely a Binary Search Tree",
+          "The key at the root is at least as large as the keys of its children"
+        ],
+        "answer": 2,
+        "explanation": "A heap is <em>not</em> a Binary Search Tree—it only orders parent vs child, not left subtree vs right subtree."
+      },
+      {
+        "id": 479,
+        "fromWord": true,
+        "title": "Valid Max-Heap Array Identification",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Which zero-based array represents a valid <strong>max-heap</strong>?</p>",
+        "options": [
+          "<code>[90, 65, 80, 40, 50, 70, 75]</code>",
+          "<code>[90, 65, 80, 40, 75, 70, 50]</code>",
+          "<code>[90, 95, 80, 40, 50, 70, 75]</code>",
+          "<code>[90, 65, 80, 85, 50, 70, 75]</code>"
+        ],
+        "answer": 0,
+        "explanation": "In A: <code>90 &gt;= (65, 80)</code>, <code>65 &gt;= (40, 50)</code>, and <code>80 &gt;= (70, 75)</code>. In B, <code>65 &lt; 75</code>; in C, <code>90 &lt; 95</code>; in D, <code>65 &lt; 85</code>."
+      },
+      {
+        "id": 480,
+        "fromWord": true,
+        "title": "Valid Min-Heap Array Identification",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Which zero-based array represents a valid <strong>min-heap</strong>?</p>",
+        "options": [
+          "<code>[4, 7, 6, 5, 8, 10, 9]</code>",
+          "<code>[5, 12, 8, 20, 15, 10, 9]</code>",
+          "<code>[5, 12, 8, 20, 15, 7, 9]</code>",
+          "<code>[5, 12, 8, 20, 4, 10, 9]</code>"
+        ],
+        "answer": 1,
+        "explanation": "In B: <code>5 &lt;= (12, 8)</code>, <code>12 &lt;= (20, 15)</code>, and <code>8 &lt;= (10, 9)</code>. In A, <code>7 &gt; 5</code>; in C, <code>8 &gt; 7</code>; in D, <code>12 &gt; 4</code>."
+      },
+      {
+        "id": 481,
+        "fromWord": false,
+        "title": "Checking Multiple Arrays for Max-Heap Property",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Which two of these arrays represent valid binary max-heaps?<br>I. <code>[26, 13, 17, 14, 11, 9, 15]</code><br>II. <code>[26, 15, 17, 14, 11, 9, 13]</code><br>III. <code>[16, 10, 12, 8, 3, 5]</code></p>",
+        "options": [
+          "I and II",
+          "II and III",
+          "I and III",
+          "Only II"
+        ],
+        "answer": 1,
+        "explanation": "In I, <code>13 &lt; 14</code> violates max-heap. In II, <code>26&gt;={15,17}</code>, <code>15&gt;={14,11}</code>, <code>17&gt;={9,13}</code>. In III, <code>16&gt;={10,12}</code>, <code>10&gt;={8,3}</code>, <code>12&gt;=5</code>."
+      },
+      {
+        "id": 482,
+        "fromWord": true,
+        "title": "Max-Heap vs Binary Search Tree",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Concept",
+        "difficulty": 3,
+        "prompt": "<p>Which statement correctly distinguishes a <strong>max-heap</strong> from a <strong>binary search tree (BST)</strong>?</p>",
+        "options": [
+          "A max-heap always has an inorder traversal in ascending order",
+          "In a max-heap, every key in the left subtree is smaller than the root",
+          "A max-heap permits only one child per parent",
+          "A max-heap requires each parent to be at least as large as its children but does not enforce BST ordering between subtrees"
+        ],
+        "answer": 3,
+        "explanation": "A max-heap only enforces <code>parent &gt;= children</code>, whereas a BST enforces <code>left &lt; root &lt; right</code> across entire subtrees."
+      },
+      {
+        "id": 483,
+        "fromWord": false,
+        "title": "Validating Max-Heap Array Loop Bounds",
+        "level": "5. Heap Fundamentals & Properties",
+        "kind": "Code Correctness",
+        "difficulty": 3,
+        "prompt": "<p>In a 0-based Java method <code>isMaxHeap(int[] a, int n)</code> that checks each internal node <code>i</code> against its children <code>2*i+1</code> and <code>2*i+2</code>, what is the exact range of internal indices <code>i</code> to loop over?</p>",
+        "options": [
+          "<code>0</code> to <code>n - 1</code>",
+          "<code>0</code> to <code>(n - 2) / 2</code> (or <code>i &lt;= n / 2 - 1</code>)",
+          "<code>1</code> to <code>n / 2</code>",
+          "<code>0</code> to <code>n / 2</code> inclusive"
+        ],
+        "answer": 1,
+        "explanation": "Leaves start at <code>n / 2</code>, so the last internal node (which has at least a left child at <code>2*i + 1 &lt; n</code>) is at index <code>(n - 2) / 2</code> (i.e., <code>n / 2 - 1</code> for <code>n &gt;= 2</code>)."
+      },
+      {
+        "id": 484,
+        "fromWord": true,
+        "title": "Heap Insertion Worst-Case Complexity",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the worst-case time complexity of inserting one key into a binary heap containing <code>n</code> items?</p>",
+        "options": [
+          "<code>O(log n)</code>",
+          "<code>O(1)</code>",
+          "<code>O(n)</code>",
+          "<code>O(n^2)</code>"
+        ],
+        "answer": 0,
+        "explanation": "An inserted key may sift up along a path from a leaf to the root, which has length at most the heap height <code>O(log n)</code>."
+      },
+      {
+        "id": 485,
+        "fromWord": true,
+        "title": "Heap Root Deletion Complexity",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the worst-case time complexity of removing the root of a binary heap with <code>n</code> items and restoring heap order?</p>",
+        "options": [
+          "<code>O(1)</code>",
+          "<code>O(log n)</code>",
+          "<code>O(n)</code>",
+          "<code>O(n log n)</code>"
+        ],
+        "answer": 1,
+        "explanation": "Replacing the root with the last element and sifting it down takes at most <code>O(h) = O(log n)</code> comparisons and swaps."
+      },
+      {
+        "id": 486,
+        "fromWord": false,
+        "title": "Constructing Max-Heap from List",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the resulting max-heap array constructed from <code>[30, 10, 80, 60, 15, 55]</code>?</p>",
+        "options": [
+          "<code>80, 60, 30, 10, 15, 55</code>",
+          "<code>80, 60, 55, 10, 15, 30</code>",
+          "<code>80, 60, 55, 30, 15, 10</code>",
+          "<code>10, 15, 30, 55, 60, 80</code>"
+        ],
+        "answer": 1,
+        "explanation": "Bottom-up heapify (and sequential insertion) yields <code>80</code> at root, <code>60</code> and <code>55</code> as children of <code>80</code>, <code>10, 15</code> under <code>60</code>, and <code>30</code> under <code>55</code>: <code>[80, 60, 55, 10, 15, 30]</code>."
+      },
+      {
+        "id": 487,
+        "fromWord": false,
+        "title": "Sequential Insertions into Max-Heap",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A priority queue is implemented as a max-heap currently holding <code>[20, 18, 15, 13, 12]</code>. Two new elements <code>10</code> and <code>17</code> are inserted in that order. What is the resulting heap array?</p>",
+        "options": [
+          "<code>20, 18, 17, 15, 13, 12, 10</code>",
+          "<code>20, 18, 17, 12, 13, 10, 15</code>",
+          "<code>20, 18, 17, 10, 12, 13, 15</code>",
+          "<code>20, 18, 17, 13, 12, 10, 15</code>"
+        ],
+        "answer": 3,
+        "explanation": "Inserting <code>10</code> at index 5 stays under <code>15</code>: <code>[20, 18, 15, 13, 12, 10]</code>. Inserting <code>17</code> at index 6 swaps with parent <code>15</code> at index 2 → <code>[20, 18, 17, 13, 12, 10, 15]</code>."
+      },
+      {
+        "id": 488,
+        "fromWord": true,
+        "title": "Intermediate Bottom-Up Heapify State",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>While building a max-heap bottom-up from <code>[3, 1, 6, 5, 2, 4]</code>, what is the array immediately AFTER heapifying subtree index <code>1</code>, but BEFORE heapifying root index <code>0</code>?</p>",
+        "options": [
+          "<code>[3, 5, 6, 1, 2, 4]</code>",
+          "<code>[6, 5, 4, 1, 2, 3]</code>",
+          "<code>[3, 1, 6, 5, 2, 4]</code>",
+          "<code>[5, 3, 6, 1, 2, 4]</code>"
+        ],
+        "answer": 0,
+        "explanation": "Index 2 (<code>6 &gt;= 4</code>) causes no swap. Next, heapifying index 1 (value <code>1</code>, children <code>5</code> and <code>2</code>) swaps <code>1</code> with <code>5</code>, yielding <code>[3, 5, 6, 1, 2, 4]</code>."
+      },
+      {
+        "id": 489,
+        "fromWord": true,
+        "title": "Build Max-Heap Final Array",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Starting with <code>[3, 1, 6, 5, 2, 4]</code>, build a MAX-HEAP using bottom-up heapify (processing internal indices from <code>floor(n/2) - 1</code> down to <code>0</code>). What is the final array?</p>",
+        "options": [
+          "<code>[6, 5, 4, 1, 2, 3]</code>",
+          "<code>[6, 5, 3, 1, 2, 4]</code>",
+          "<code>[5, 6, 4, 1, 2, 3]</code>",
+          "<code>[6, 3, 5, 1, 2, 4]</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>i=2</code> (no change); <code>i=1</code> swaps <code>1 &amp; 5</code> → <code>[3, 5, 6, 1, 2, 4]</code>; <code>i=0</code> swaps <code>3 &amp; 6</code> → <code>[6, 5, 3, 1, 2, 4]</code>, then at <code>i=2</code> swaps <code>3 &amp; 4</code> → <code>[6, 5, 4, 1, 2, 3]</code>."
+      },
+      {
+        "id": 490,
+        "fromWord": true,
+        "title": "Build Min-Heap Final Array",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Starting with <code>[9, 4, 7, 1, 0, 3]</code>, build a MIN-HEAP using bottom-up heapify. What is the final array?</p>",
+        "options": [
+          "<code>[0, 4, 3, 1, 9, 7]</code>",
+          "<code>[0, 1, 3, 9, 4, 7]</code>",
+          "<code>[0, 1, 4, 9, 3, 7]</code>",
+          "<code>[1, 0, 3, 9, 4, 7]</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>i=2</code> swaps <code>7 &amp; 3</code> → <code>[9, 4, 3, 1, 0, 7]</code>; <code>i=1</code> swaps <code>4 &amp; 0</code> → <code>[9, 0, 3, 1, 4, 7]</code>; <code>i=0</code> swaps <code>9 &amp; 0</code> then <code>9 &amp; 1</code> → <code>[0, 1, 3, 9, 4, 7]</code>."
+      },
+      {
+        "id": 491,
+        "fromWord": true,
+        "title": "Max-Heap Insertion & Sift-Up",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>The array <code>[50, 30, 40, 10, 20, 35]</code> is a valid max-heap. After inserting <code>45</code> and restoring max-heap order by sifting upward, what is the array?</p>",
+        "options": [
+          "<code>[50, 45, 40, 10, 20, 35, 30]</code>",
+          "<code>[50, 30, 40, 10, 20, 35, 45]</code>",
+          "<code>[50, 30, 45, 10, 20, 35, 40]</code>",
+          "<code>[45, 50, 40, 10, 20, 35, 30]</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>45</code> is appended at index 6. Its parent at index 2 is <code>40</code>. Since <code>45 &gt; 40</code>, they swap. Its new parent at index 0 is <code>50 &gt;= 45</code>, so sifting stops: <code>[50, 30, 45, 10, 20, 35, 40]</code>."
+      },
+      {
+        "id": 492,
+        "fromWord": true,
+        "title": "Min-Heap Insertion & Sift-Up",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>The array <code>[3, 6, 4, 10, 8, 7]</code> is a valid min-heap. What is the array after inserting <code>2</code> and sifting upward?</p>",
+        "options": [
+          "<code>[2, 6, 3, 10, 8, 7, 4]</code>",
+          "<code>[2, 3, 4, 10, 8, 7, 6]</code>",
+          "<code>[3, 6, 2, 10, 8, 7, 4]</code>",
+          "<code>[2, 6, 4, 10, 8, 7, 3]</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>2</code> is appended at index 6. It swaps with parent <code>4</code> at index 2 → <code>[3, 6, 2, 10, 8, 7, 4]</code>, then swaps with parent <code>3</code> at index 0 → <code>[2, 6, 3, 10, 8, 7, 4]</code>."
+      },
+      {
+        "id": 493,
+        "fromWord": true,
+        "title": "Delete Max-Heap Root & Sift-Down",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>A max-heap contains <code>[90, 60, 80, 20, 40, 70, 50]</code>. Delete the root, move the last element to the root, and sift down. What is the final array?</p>",
+        "options": [
+          "<code>[80, 60, 50, 20, 40, 70]</code>",
+          "<code>[80, 60, 70, 20, 40, 50]</code>",
+          "<code>[60, 80, 70, 20, 40, 50]</code>",
+          "<code>[80, 50, 70, 20, 40, 60]</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>50</code> moves to root → <code>[50, 60, 80, 20, 40, 70]</code>. Sift down: <code>50</code> swaps with larger child <code>80</code> (index 2) → <code>[80, 60, 50, 20, 40, 70]</code>, then <code>50</code> swaps with child <code>70</code> (index 5) → <code>[80, 60, 70, 20, 40, 50]</code>."
+      },
+      {
+        "id": 494,
+        "fromWord": true,
+        "title": "Delete Min-Heap Root & Sift-Down",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>A min-heap contains <code>[2, 5, 3, 9, 8, 7, 4]</code>. Delete the root, move the last element to the root, and sift down. What is the final array?</p>",
+        "options": [
+          "<code>[4, 5, 3, 9, 8, 7]</code>",
+          "<code>[3, 4, 5, 9, 8, 7]</code>",
+          "<code>[3, 5, 4, 9, 8, 7]</code>",
+          "<code>[5, 3, 4, 9, 8, 7]</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>4</code> moves to root → <code>[4, 5, 3, 9, 8, 7]</code>. Sift down: <code>4</code> swaps with smaller child <code>3</code> (index 2) → <code>[3, 5, 4, 9, 8, 7]</code>. At index 2, its child is <code>7 (&gt; 4)</code>, so it stops."
+      },
+      {
+        "id": 495,
+        "fromWord": true,
+        "title": "Bottom-Up Heap Construction Time Complexity",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>What is the time complexity of building a binary heap using <strong>bottom-up heapify</strong> on an unsorted array of <code>n</code> elements?</p>",
+        "options": [
+          "<code>O(1)</code>",
+          "<code>O(log n)</code>",
+          "<code>O(n)</code>",
+          "<code>O(n log n)</code>"
+        ],
+        "answer": 2,
+        "explanation": "Most nodes are near the bottom and sift down very few levels. Summing the work across all levels gives a tight upper bound of <code>O(n)</code>."
+      },
+      {
+        "id": 496,
+        "fromWord": true,
+        "title": "In-Place Max-Heap Heapsort Order",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Concept",
+        "difficulty": 3,
+        "prompt": "<p>A standard in-place <strong>Heapsort</strong> builds a max-heap and repeatedly exchanges the root with the last item in the remaining heap. What is the final order of the array?</p>",
+        "options": [
+          "Descending",
+          "Random",
+          "Ascending",
+          "Only the first element is sorted"
+        ],
+        "answer": 2,
+        "explanation": "Each extraction places the largest remaining element at the end of the unsorted prefix, resulting in an <strong>ascending</strong>-sorted array."
+      },
+      {
+        "id": 497,
+        "fromWord": false,
+        "title": "Minimum Interchanges to Make Root Maximum",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Consider the array <code>[89, 19, 14, 40, 17, 12, 10, 2, 5, 7, 11, 6, 9, 70]</code>. Using bottom-up max-heapify, how many swaps (interchanges) are needed to convert it into a valid max-heap?</p>",
+        "options": [
+          "<code>0</code>",
+          "<code>3</code>",
+          "<code>2</code>",
+          "<code>4</code>"
+        ],
+        "answer": 1,
+        "explanation": "Only three swaps occur bottom-up: (1) index 6 (<code>10</code>) swaps with index 13 (<code>70</code>), (2) index 2 (<code>14</code>) swaps with index 6 (<code>70</code>), and (3) index 1 (<code>19</code>) swaps with index 3 (<code>40</code>) → <code>3</code> swaps total."
+      },
+      {
+        "id": 498,
+        "fromWord": false,
+        "title": "Converting Min-Heap to Max-Heap Complexity",
+        "level": "6. Heap Operations & Heapsort",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>Given a valid min-heap array of size <code>n</code>, what is the optimal time complexity of converting it into a valid max-heap in place (<code>modifyMintoMax</code>)?</p>",
+        "options": [
+          "<code>O(n log n)</code> by sorting the array first",
+          "<code>O(n)</code> by simply ignoring the min-heap order and running bottom-up <code>maxHeapify</code> from index <code>(n - 2) / 2</code> down to <code>0</code>",
+          "<code>O(log n)</code> by reversing the array",
+          "<code>O(n^2)</code>"
+        ],
+        "answer": 1,
+        "explanation": "Any array can be converted into a max-heap in linear <code>O(n)</code> time using bottom-up <code>maxHeapify</code> starting at the last non-leaf index <code>(n - 2) / 2</code>."
+      },
+      {
+        "id": 499,
+        "fromWord": true,
+        "title": "Java PriorityQueue Min-Heap Output",
+        "level": "7. PriorityQueue & Heap Coding",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is printed by this Java code (assume <code>java.util.PriorityQueue</code> is imported)?</p>\n<pre>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();\npq.offer(9);\npq.offer(4);\npq.offer(7);\nSystem.out.println(pq.peek());</pre>",
+        "options": [
+          "<code>9</code>",
+          "<code>4</code>",
+          "<code>7</code>",
+          "<code>null</code>"
+        ],
+        "answer": 1,
+        "explanation": "Java's <code>PriorityQueue</code> uses natural ordering (min-heap) by default, so <code>peek()</code> returns the smallest element, <code>4</code>."
+      },
+      {
+        "id": 500,
+        "fromWord": true,
+        "title": "Java PriorityQueue Max-Heap Output",
+        "level": "7. PriorityQueue & Heap Coding",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is printed by this Java code (assume <code>PriorityQueue</code> and <code>Collections</code> are imported)?</p>\n<pre>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;(Collections.reverseOrder());\npq.offer(9);\npq.offer(4);\npq.offer(7);\nSystem.out.println(pq.poll());</pre>",
+        "options": [
+          "<code>4</code>",
+          "<code>7</code>",
+          "<code>9</code>",
+          "<code>null</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>Collections.reverseOrder()</code> configures <code>PriorityQueue</code> as a max-heap, so <code>poll()</code> removes and returns the largest element, <code>9</code>."
+      },
+      {
+        "id": 501,
+        "fromWord": true,
+        "title": "Java Heap Array Indexing Output",
+        "level": "7. PriorityQueue & Heap Coding",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>In this Java code, array <code>h</code> is interpreted as a zero-based binary heap. What is printed?</p>\n<pre>int[] h = {80, 50, 70, 10, 20, 60, 65};\nint i = 2;\nSystem.out.println(h[2 * i + 2]);</pre>",
+        "options": [
+          "<code>60</code>",
+          "<code>65</code>",
+          "<code>70</code>",
+          "<code>ArrayIndexOutOfBoundsException</code>"
+        ],
+        "answer": 1,
+        "explanation": "For <code>i = 2</code>, <code>2 * 2 + 2 = 6</code>, and <code>h[6]</code> is <code>65</code> (the right child of <code>70</code>)."
+      },
+      {
+        "id": 502,
+        "fromWord": true,
+        "title": "Java Heap Validation Loop Trace",
+        "level": "7. PriorityQueue & Heap Coding",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What does this Java code print?</p>\n<pre>int[] h = {90, 50, 80, 20, 30, 70, 60};\nboolean ok = true;\nfor (int i = 1; i &lt; h.length; i++) {\n    if (h[(i - 1) / 2] &lt; h[i]) ok = false;\n}\nSystem.out.println(ok);</pre>",
+        "options": [
+          "<code>true</code>",
+          "<code>false</code>",
+          "<code>0</code>",
+          "Compilation error"
+        ],
+        "answer": 0,
+        "explanation": "The loop checks that every node <code>h[i]</code> is <code>&lt;=</code> its parent <code>h[(i-1)/2]</code>. Since <code>90 &gt;= (50, 80)</code>, <code>50 &gt;= (20, 30)</code>, and <code>80 &gt;= (70, 60)</code>, <code>ok</code> remains <code>true</code>."
+      },
+      {
+        "id": 503,
+        "fromWord": true,
+        "title": "Debugging Max-Heap Sift-Up Loop",
+        "level": "7. PriorityQueue & Heap Coding",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>An array-based max-heap insertion method contains this loop. The new key may need to move upward more than one level. What line is missing inside the loop after swapping?</p>\n<pre>while (idx &gt; 0) {\n    int parent = (idx - 1) / 2;\n    if (heap[parent] &gt;= heap[idx]) break;\n    int t = heap[idx];\n    heap[idx] = heap[parent];\n    heap[parent] = t;\n}</pre>",
+        "options": [
+          "<code>idx++;</code>",
+          "<code>parent++;</code>",
+          "<code>heap[idx] = 0;</code>",
+          "<code>idx = parent;</code>"
+        ],
+        "answer": 3,
+        "explanation": "After swapping the element with its parent, <code>idx</code> must be updated (<code>idx = parent;</code>) so the next iteration continues sifting up from the new position."
+      },
+      {
+        "id": 504,
+        "fromWord": false,
+        "title": "K Largest Elements Using a Min-Heap",
+        "level": "7. PriorityQueue & Heap Coding",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>To find the <code>k</code> largest elements in an unsorted array of length <code>n</code> using a Java <code>PriorityQueue</code> of size at most <code>k</code>, which heap type and complexity apply?</p>",
+        "options": [
+          "Maintain a <strong>min-heap</strong> of size <code>k</code> (evicting <code>pq.poll()</code> whenever <code>pq.size() &gt; k</code>) in <code>O(n log k)</code> time",
+          "Maintain a <strong>max-heap</strong> of size <code>k</code> in <code>O(n log k)</code> time",
+          "Maintain a min-heap of size <code>k</code> in <code>O(k log n)</code> time",
+          "Sort the entire array in <code>O(n)</code> time"
+        ],
+        "answer": 0,
+        "explanation": "A min-heap of size <code>k</code> keeps the smallest of the top <code>k</code> candidates at its root, allowing each new element to replace it in <code>O(log k)</code> time (<code>O(n log k)</code> total)."
+      },
+      {
+        "id": 505,
+        "fromWord": false,
+        "title": "Connect Sticks with Minimum Cost Trace",
+        "level": "7. PriorityQueue & Heap Coding",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Given sticks of lengths <code>[4, 2, 3, 6]</code>, connecting two sticks of lengths <code>a</code> and <code>b</code> costs <code>a + b</code> and produces one stick of length <code>a + b</code>. Using a min-heap <code>PriorityQueue</code>, what is the <strong>minimum total cost</strong> to connect all sticks?</p>",
+        "options": [
+          "<code>25</code>",
+          "<code>29</code>",
+          "<code>31</code>",
+          "<code>34</code>"
+        ],
+        "answer": 1,
+        "explanation": "Always merge the two smallest sticks: <code>2 + 3 = 5</code> (cost 5, heap <code>[4, 5, 6]</code>) → <code>4 + 5 = 9</code> (cost 9, heap <code>[6, 9]</code>) → <code>6 + 9 = 15</code> (cost 15). Total = <code>5 + 9 + 15 = 29</code>."
+      }
+    ];
+
+    /*
+     * =========================================================================
+     * TOPIC 16 QUESTION BANK (75 Easy → Intermediate → Hard Java MCQs)
+     * =========================================================================
+     * Combined from Testpad Topic 16 (Graphs, 25 items) plus all 50 MCQs
+     * from the Module 22 Word/PDF Guide (fromWord: true).
+     * =========================================================================
+     */
+    const GRAPHS_QUESTION_BANK = [
+      {
+        "id": 601,
+        "fromWord": true,
+        "title": "Undirected Edge Meaning",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In an undirected graph, an edge between vertices <code>A</code> and <code>B</code> indicates:</p>",
+        "options": [
+          "A connection in both directions",
+          "A connection only from A to B",
+          "A connection only from B to A",
+          "Both vertices must have the same degree"
+        ],
+        "answer": 0,
+        "explanation": "Undirected edges are bidirectional: if <code>A</code> and <code>B</code> share an edge, traversal is allowed both from <code>A</code> to <code>B</code> and from <code>B</code> to <code>A</code>."
+      },
+      {
+        "id": 602,
+        "fromWord": true,
+        "title": "Degree of a Vertex",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is the <strong>degree</strong> of a vertex in a simple undirected graph?</p>",
+        "options": [
+          "Total number of vertices in the graph",
+          "Number of vertices reachable from it",
+          "Number of connected components",
+          "Number of edges incident on the vertex"
+        ],
+        "answer": 3,
+        "explanation": "In a simple undirected graph (no self-loops or parallel edges), a vertex's degree equals the number of edges connected to (incident on) it."
+      },
+      {
+        "id": 603,
+        "fromWord": true,
+        "title": "In-Degree in a Directed Graph",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a directed graph, the <strong>in-degree</strong> of a vertex is:</p>",
+        "options": [
+          "The number of outgoing edges",
+          "The number of incoming edges",
+          "The number of adjacent vertices in an undirected graph",
+          "The number of paths starting from the vertex"
+        ],
+        "answer": 1,
+        "explanation": "For a directed vertex <code>v</code>, its in-degree counts directed edges pointing into <code>v</code>, while its out-degree counts edges leaving <code>v</code>."
+      },
+      {
+        "id": 604,
+        "fromWord": true,
+        "title": "Isolated Vertex Definition",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>A vertex with degree <code>0</code> in an undirected graph is called:</p>",
+        "options": [
+          "Pendant vertex",
+          "Isolated vertex",
+          "Root vertex",
+          "Adjacent vertex"
+        ],
+        "answer": 1,
+        "explanation": "An isolated vertex has degree <code>0</code> (no incident edges). A pendant vertex has degree <code>1</code>."
+      },
+      {
+        "id": 605,
+        "fromWord": true,
+        "title": "Simple Path Definition",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement correctly defines a <strong>simple path</strong> in a graph?</p>",
+        "options": [
+          "A path containing all vertices",
+          "A path containing only one edge",
+          "A path in which no vertex is repeated",
+          "A path that always has the minimum possible length"
+        ],
+        "answer": 2,
+        "explanation": "A simple path is a sequence of adjacent vertices in which every vertex appears at most once (no repeated vertices)."
+      },
+      {
+        "id": 606,
+        "fromWord": true,
+        "title": "Edges in a 12-Vertex Tree",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>A tree contains <code>12</code> vertices. How many edges does it contain?</p>",
+        "options": [
+          "<code>11</code>",
+          "<code>12</code>",
+          "<code>13</code>",
+          "<code>24</code>"
+        ],
+        "answer": 0,
+        "explanation": "Any tree with <code>V</code> vertices has exactly <code>V - 1</code> edges. For <code>V = 12</code>, there are <code>12 - 1 = 11</code> edges."
+      },
+      {
+        "id": 607,
+        "fromWord": true,
+        "title": "Adjacency Matrix Symmetry",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement is true about the <strong>adjacency matrix</strong> of an undirected graph?</p>",
+        "options": [
+          "It is symmetric about the main diagonal",
+          "It is always a diagonal matrix",
+          "It has only one row",
+          "Every entry must be 1"
+        ],
+        "answer": 0,
+        "explanation": "Since an undirected edge <code>{u, v}</code> connects <code>u</code> to <code>v</code> and <code>v</code> to <code>u</code> equally, <code>matrix[u][v] == matrix[v][u]</code> for all pairs, making the matrix symmetric."
+      },
+      {
+        "id": 608,
+        "fromWord": true,
+        "title": "Adjacency Matrix Diagonal Without Self-Loops",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In an adjacency matrix for a graph with no self-loops, what will be stored in every diagonal position?</p>",
+        "options": [
+          "<code>0</code>",
+          "<code>1</code>",
+          "<code>-1</code>",
+          "The degree of the corresponding vertex"
+        ],
+        "answer": 0,
+        "explanation": "Diagonal entries <code>matrix[i][i]</code> represent self-loops from vertex <code>i</code> to itself. With no self-loops, every diagonal entry is <code>0</code>."
+      },
+      {
+        "id": 609,
+        "fromWord": true,
+        "title": "Undirected Adjacency List Storage",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>When an undirected graph is implemented using an <strong>adjacency list</strong>, how is the edge between vertices <code>u</code> and <code>v</code> normally stored?</p>",
+        "options": [
+          "Only <code>u</code> appears in the adjacency list of <code>v</code>",
+          "<code>v</code> is stored in <code>u</code>'s list, and <code>u</code> is stored in <code>v</code>'s list",
+          "The edge is stored only in a separate stack",
+          "The edge is not stored because the graph is undirected"
+        ],
+        "answer": 1,
+        "explanation": "To allow traversal in either direction in an undirected adjacency list, each endpoint's list stores the other vertex."
+      },
+      {
+        "id": 610,
+        "fromWord": true,
+        "title": "Degree of Vertex B from Edge List",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Consider the undirected graph with edges <code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>. What is the degree of vertex <code>B</code>?</p>",
+        "options": [
+          "<code>3</code>",
+          "<code>2</code>",
+          "<code>4</code>",
+          "<code>1</code>"
+        ],
+        "answer": 0,
+        "explanation": "Vertex <code>B</code> is incident to three edges: <code>A–B</code>, <code>B–D</code>, and <code>B–E</code>, so its degree is <code>3</code>."
+      },
+      {
+        "id": 611,
+        "fromWord": true,
+        "title": "Connected Undirected Graph with V-1 Edges",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>A connected, undirected graph contains <code>V</code> vertices and exactly <code>V - 1</code> edges. Which statement is necessarily correct?</p>",
+        "options": [
+          "The graph contains a cycle",
+          "The graph is a tree",
+          "The graph is complete",
+          "Every vertex has degree 2"
+        ],
+        "answer": 1,
+        "explanation": "Any connected undirected graph with <code>V</code> vertices and <code>V - 1</code> edges is necessarily acyclic and is therefore a tree."
+      },
+      {
+        "id": 612,
+        "fromWord": true,
+        "title": "Maximum Edges in Simple Undirected Graph",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>What is the maximum number of edges in a simple undirected graph with <code>V</code> vertices?</p>",
+        "options": [
+          "<code>V^2</code>",
+          "<code>V(V+1)/2</code>",
+          "<code>2V</code>",
+          "<code>V(V-1)/2</code>"
+        ],
+        "answer": 3,
+        "explanation": "In a simple undirected graph, each unordered pair of distinct vertices can have at most one edge, giving <code>C(V, 2) = V(V - 1)/2</code> maximum edges."
+      },
+      {
+        "id": 613,
+        "fromWord": true,
+        "title": "Handshaking Lemma (Sum of Degrees)",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>An undirected graph has <code>11</code> edges. What is the sum of the degrees of all its vertices?</p>",
+        "options": [
+          "<code>11</code>",
+          "<code>12</code>",
+          "<code>121</code>",
+          "<code>22</code>"
+        ],
+        "answer": 3,
+        "explanation": "By the Handshaking Lemma, the sum of all vertex degrees in an undirected graph equals <code>2 * E = 2 * 11 = 22</code>."
+      },
+      {
+        "id": 614,
+        "fromWord": true,
+        "title": "Sum of In-Degrees in Directed Graph",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>A directed graph has <code>9</code> edges. What is the sum of the in-degrees of all vertices?</p>",
+        "options": [
+          "<code>18</code>",
+          "<code>81</code>",
+          "Depends on the number of vertices",
+          "<code>9</code>"
+        ],
+        "answer": 3,
+        "explanation": "Each directed edge <code>u -&gt; v</code> adds 1 to the in-degree of <code>v</code>. Therefore, the sum of all in-degrees equals the number of edges <code>E = 9</code>."
+      },
+      {
+        "id": 615,
+        "fromWord": true,
+        "title": "Edges in Complete Graph K5",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>How many edges are present in a complete undirected graph with <code>5</code> vertices (<code>K_5</code>)?</p>",
+        "options": [
+          "<code>5</code>",
+          "<code>20</code>",
+          "<code>10</code>",
+          "<code>25</code>"
+        ],
+        "answer": 2,
+        "explanation": "A complete undirected graph <code>K_V</code> has <code>V(V - 1) / 2</code> edges. For <code>V = 5</code>: <code>5 * 4 / 2 = 10</code> edges."
+      },
+      {
+        "id": 616,
+        "fromWord": true,
+        "title": "Adjacency Matrix Space Complexity",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the space complexity of an <strong>adjacency matrix</strong> for a graph containing <code>V</code> vertices?</p>",
+        "options": [
+          "<code>O(V)</code>",
+          "<code>O(E)</code>",
+          "<code>O(V^2)</code>",
+          "<code>O(log V)</code>"
+        ],
+        "answer": 2,
+        "explanation": "An adjacency matrix is a <code>V x V</code> two-dimensional array, requiring <code>O(V^2)</code> memory regardless of how few edges exist."
+      },
+      {
+        "id": 617,
+        "fromWord": true,
+        "title": "Adjacency Matrix Edge Lookup Time",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the time complexity of checking whether an edge exists between two vertices using an adjacency matrix?</p>",
+        "options": [
+          "<code>O(V)</code>",
+          "<code>O(E)</code>",
+          "<code>O(1)</code>",
+          "<code>O(V + E)</code>"
+        ],
+        "answer": 2,
+        "explanation": "In an adjacency matrix, checking edge <code>(u, v)</code> is a direct <code>O(1)</code> array access at <code>matrix[u][v]</code>."
+      },
+      {
+        "id": 618,
+        "fromWord": true,
+        "title": "Adjacency List Space Complexity",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the typical space complexity of an <strong>adjacency-list</strong> representation of a graph?</p>",
+        "options": [
+          "<code>O(V^2)</code>",
+          "<code>O(V + E)</code>",
+          "<code>O(E^2)</code>",
+          "<code>O(log V)</code>"
+        ],
+        "answer": 1,
+        "explanation": "An adjacency list stores an array/list of <code>V</code> vertex headers plus <code>E</code> (or <code>2E</code> for undirected) edge entries across all lists, taking <code>O(V + E)</code> space."
+      },
+      {
+        "id": 619,
+        "fromWord": true,
+        "title": "Best Representation for Sparse Graphs",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which representation is generally more memory-efficient for a large <strong>sparse</strong> graph?</p>",
+        "options": [
+          "Adjacency List",
+          "Adjacency Matrix",
+          "Both always use the same memory",
+          "Two-dimensional array with every possible edge stored"
+        ],
+        "answer": 0,
+        "explanation": "For a sparse graph where <code>E &lt;&lt; V^2</code>, an adjacency list uses <code>O(V + E)</code> memory, avoiding the <code>O(V^2)</code> wasted space of an adjacency matrix."
+      },
+      {
+        "id": 620,
+        "fromWord": false,
+        "title": "Advantages of Adjacency List Over Matrix",
+        "level": "1. Graph Fundamentals & Representations",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which of the following is an advantage of <strong>adjacency list</strong> representation over adjacency matrix representation of a graph?</p>",
+        "options": [
+          "Space is saved for sparse graphs",
+          "BFS and DFS run in <code>O(V + E)</code> time instead of <code>O(V^2)</code>",
+          "Adding a new vertex is easier than resizing a <code>V x V</code> matrix",
+          "All of the above"
+        ],
+        "answer": 3,
+        "explanation": "Adjacency lists save space on sparse graphs (<code>O(V + E)</code>), speed up BFS/DFS to <code>O(V + E)</code>, and allow adding vertices without reallocating a <code>V x V</code> matrix."
+      },
+      {
+        "id": 621,
+        "fromWord": true,
+        "title": "Data Structure for BFS",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which data structure is normally used to implement <strong>Breadth-First Search (BFS)</strong>?</p>",
+        "options": [
+          "Stack",
+          "Queue",
+          "Binary Search Tree",
+          "Priority Queue"
+        ],
+        "answer": 1,
+        "explanation": "BFS explores vertices level by level in First-In, First-Out (FIFO) order, which is naturally implemented using a Queue."
+      },
+      {
+        "id": 622,
+        "fromWord": true,
+        "title": "Data Structure in Recursive DFS",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which data structure is used implicitly during <strong>recursive Depth-First Search (DFS)</strong>?</p>",
+        "options": [
+          "Queue",
+          "Heap",
+          "Call Stack",
+          "Hash Table"
+        ],
+        "answer": 2,
+        "explanation": "Each recursive DFS call pushes a stack frame onto the program's Call Stack (LIFO), enabling backtracking when a branch finishes."
+      },
+      {
+        "id": 623,
+        "fromWord": true,
+        "title": "DFS Exploration Behavior",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>How does <strong>DFS</strong> generally explore a graph?</p>",
+        "options": [
+          "It visits all vertices at the same distance before going deeper",
+          "It always visits vertices in ascending numerical order",
+          "It follows a path as deeply as possible before backtracking",
+          "It always selects the vertex with the smallest edge weight"
+        ],
+        "answer": 2,
+        "explanation": "Depth-First Search plunges down an unvisited branch until it reaches a dead end, then backtracks to explore remaining branches."
+      },
+      {
+        "id": 624,
+        "fromWord": false,
+        "title": "Graph vs Tree Traversal Differences",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Traversal of a graph is different from a tree because:</p>",
+        "options": [
+          "BFS of a graph uses a queue, whereas tree traversal is often recursive",
+          "Graph DFS uses an explicit or call stack, whereas BST/tree inorder is naturally recursive",
+          "A graph can contain cycles/loops so we must maintain a <code>visited</code> flag for every vertex",
+          "All of the above"
+        ],
+        "answer": 3,
+        "explanation": "Graphs may contain cycles (requiring a <code>visited</code> array to avoid infinite loops) and lack a unique root, unlike trees."
+      },
+      {
+        "id": 625,
+        "fromWord": false,
+        "title": "Checking Path Existence Between s and t",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Given two vertices <code>s</code> and <code>t</code> in a graph, which traversal(s) can determine whether a path exists from <code>s</code> to <code>t</code>?</p>",
+        "options": [
+          "Only DFS",
+          "Only BFS",
+          "Neither BFS nor DFS",
+          "Both BFS and DFS"
+        ],
+        "answer": 3,
+        "explanation": "Both BFS and DFS visit every vertex reachable from <code>s</code>, so either traversal can determine reachability to <code>t</code>."
+      },
+      {
+        "id": 626,
+        "fromWord": true,
+        "title": "BFS Queue Snapshot After Processing A",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Consider the undirected graph with edges <code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>. When multiple unvisited neighbours are available, visit them alphabetically; mark a vertex visited when enqueued. Starting BFS from <code>A</code>, what is in the queue (front to rear) immediately after <code>A</code> is processed?</p>",
+        "options": [
+          "<code>[A, B]</code>",
+          "<code>[C, B]</code>",
+          "<code>[B, C]</code>",
+          "<code>[B, D]</code>"
+        ],
+        "answer": 2,
+        "explanation": "After <code>A</code> is dequeued and processed, its unvisited neighbours <code>B</code> and <code>C</code> are enqueued in alphabetical order, leaving <code>[B, C]</code> in the queue."
+      },
+      {
+        "id": 627,
+        "fromWord": true,
+        "title": "BFS Queue Snapshot After Processing B",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Using the same graph (<code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>, alphabetical tie-break), what is in the queue (front to rear) immediately after <code>B</code> is processed?</p>",
+        "options": [
+          "<code>[C, D, E]</code>",
+          "<code>[D, E, C]</code>",
+          "<code>[C, E, D]</code>",
+          "<code>[E, F, G]</code>"
+        ],
+        "answer": 0,
+        "explanation": "With <code>[B, C]</code> in the queue, <code>B</code> is dequeued; its unvisited neighbours <code>D</code> and <code>E</code> are enqueued at the rear behind <code>C</code>, yielding <code>[C, D, E]</code>."
+      },
+      {
+        "id": 628,
+        "fromWord": true,
+        "title": "Full BFS Traversal Order",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Using the same graph (<code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>, alphabetical tie-break) starting at <code>A</code>, what is the full BFS traversal order?</p>",
+        "options": [
+          "<code>A, B, D, E, G, F, C</code>",
+          "<code>A, B, C, D, E, F, G</code>",
+          "<code>A, C, F, G, E, B, D</code>",
+          "<code>D, A, B, C, E, G, F</code>"
+        ],
+        "answer": 1,
+        "explanation": "BFS explores level by level alphabetically: Level 0 (<code>A</code>), Level 1 (<code>B, C</code>), Level 2 (<code>D, E</code> from <code>B</code>; <code>F</code> from <code>C</code>), Level 3 (<code>G</code> from <code>E</code>)."
+      },
+      {
+        "id": 629,
+        "fromWord": true,
+        "title": "Full Recursive DFS Traversal Order",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Using the same graph (<code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>, alphabetical neighbour order) starting at <code>A</code>, what is the recursive DFS traversal order?</p>",
+        "options": [
+          "<code>A, B, D, E, G, F, C</code>",
+          "<code>A, B, C, D, E, F, G</code>",
+          "<code>A, C, F, G, E, B, D</code>",
+          "<code>D, A, B, E, G, F, C</code>"
+        ],
+        "answer": 0,
+        "explanation": "Starting at <code>A</code>: go to <code>B → D</code> (backtrack to <code>B</code>) → <code>E → G → F → C</code>. Thus the exact DFS order is <code>A, B, D, E, G, F, C</code>."
+      },
+      {
+        "id": 630,
+        "fromWord": true,
+        "title": "DFS Predecessor to Vertex G",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the recursive DFS traversal from <code>A</code> on the same graph, which vertex is visited immediately before <code>G</code>?</p>",
+        "options": [
+          "<code>B</code>",
+          "<code>E</code>",
+          "<code>F</code>",
+          "<code>C</code>"
+        ],
+        "answer": 1,
+        "explanation": "The recursive DFS sequence is <code>A, B, D, E, G, F, C</code>. The vertex visited immediately before <code>G</code> is <code>E</code>."
+      },
+      {
+        "id": 631,
+        "fromWord": true,
+        "title": "Sixth Vertex Visited in DFS",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Which vertex is visited <strong>sixth</strong> during the same recursive DFS starting from <code>A</code>?</p>",
+        "options": [
+          "<code>G</code>",
+          "<code>C</code>",
+          "<code>F</code>",
+          "<code>E</code>"
+        ],
+        "answer": 2,
+        "explanation": "In the DFS order (<code>1:A, 2:B, 3:D, 4:E, 5:G, 6:F, 7:C</code>), the sixth vertex visited is <code>F</code>."
+      },
+      {
+        "id": 632,
+        "fromWord": false,
+        "title": "Directed Graph BFS Sample Trace",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A directed graph has <code>V = 4</code> vertices (<code>0..3</code>) and directed edges <code>0→1, 0→2, 1→2, 2→0, 2→3</code>. Visiting adjacency matrix neighbours in ascending order (<code>0..3</code>), what does <strong>BFS</strong> starting from vertex <code>2</code> print?</p>",
+        "options": [
+          "<code>2 0 1 3</code>",
+          "<code>2 0 3 1</code>",
+          "<code>2 3 0 1</code>",
+          "<code>0 1 2 3</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>2</code> visits its direct out-neighbours <code>0</code> and <code>3</code> first (queue: <code>[0, 3]</code>). Then <code>0</code> discovers <code>1</code> (since <code>2</code> is already visited). Output: <code>2 0 3 1</code>."
+      },
+      {
+        "id": 633,
+        "fromWord": false,
+        "title": "Directed Graph DFS Sample Trace",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>For the exact same directed graph (<code>0→1, 0→2, 1→2, 2→0, 2→3</code>), visiting matrix neighbours in ascending order, what does recursive <strong>DFS</strong> starting from vertex <code>2</code> print?</p>",
+        "options": [
+          "<code>2 0 3 1</code>",
+          "<code>2 0 1 3</code>",
+          "<code>2 3 0 1</code>",
+          "<code>0 2 3 1</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>DFS(2)</code> prints <code>2</code> and recurses to its lowest unvisited neighbour <code>0</code>; <code>DFS(0)</code> prints <code>0</code> and recurses to <code>1</code> (which has no unvisited neighbours); backtracking to <code>2</code> then visits <code>3</code>. Output: <code>2 0 1 3</code>."
+      },
+      {
+        "id": 634,
+        "fromWord": false,
+        "title": "Tree Edges Count in Directed DFS",
+        "level": "2. BFS & DFS Traversals",
+        "kind": "Concept",
+        "difficulty": 3,
+        "prompt": "<p>True or False: A DFS of a directed graph always produces the <strong>same number of tree edges</strong> regardless of the order in which starting vertices are considered.</p>",
+        "options": [
+          "True — number of tree edges is invariant",
+          "False — starting order changes the DFS forest and tree-edge count",
+          "True only for DAGs",
+          "False only for disconnected graphs"
+        ],
+        "answer": 1,
+        "explanation": "<strong>False</strong>: consider a single directed edge <code>0 → 1</code>. Starting DFS at <code>0</code> yields <code>1</code> tree edge (<code>0→1</code>), whereas starting at <code>1</code> first and then <code>0</code> yields <code>0</code> tree edges (<code>0→1</code> becomes a cross/forward edge between two DFS trees)."
+      },
+      {
+        "id": 635,
+        "fromWord": true,
+        "title": "Unweighted Shortest Path Algorithm",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which algorithm guarantees a shortest path in terms of the number of edges in an <strong>unweighted</strong> graph?</p>",
+        "options": [
+          "BFS",
+          "DFS",
+          "Heap Sort",
+          "Binary Search"
+        ],
+        "answer": 0,
+        "explanation": "Because BFS explores vertices in strictly non-decreasing order of edge distance from the source, the first time it reaches a vertex is via a shortest unweighted path."
+      },
+      {
+        "id": 636,
+        "fromWord": false,
+        "title": "Most Efficient Cycle Detection in a Graph",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which of the following algorithms can be used most efficiently to determine the presence of a <strong>cycle</strong> in a given graph?</p>",
+        "options": [
+          "Breadth First Search",
+          "Depth First Search",
+          "Prim's Minimum Spanning Tree Algorithm",
+          "Kruskal's Minimum Spanning Tree Algorithm"
+        ],
+        "answer": 1,
+        "explanation": "DFS runs in <code>O(V + E)</code> time (and handles both undirected parent checks and directed recursion-stack back edges cleanly), making it the standard linear-time choice for cycle detection."
+      },
+      {
+        "id": 637,
+        "fromWord": true,
+        "title": "BFS on Weighted Graphs",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which statement about <strong>BFS</strong> and weighted graphs is correct?</p>",
+        "options": [
+          "BFS always finds a minimum-weight path regardless of edge weights",
+          "BFS does not generally guarantee a minimum-weight path when edge weights differ",
+          "BFS cannot be performed on a weighted graph",
+          "BFS always gives the same traversal as DFS"
+        ],
+        "answer": 1,
+        "explanation": "BFS minimizes the number of edges, not the sum of edge weights; for varying positive weights, algorithms like Dijkstra's are needed."
+      },
+      {
+        "id": 638,
+        "fromWord": true,
+        "title": "Vertices at Shortest-Path Distance 2",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the undirected graph <code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>, how many vertices have shortest-path distance <strong>exactly 2 edges</strong> from <code>A</code>?</p>",
+        "options": [
+          "<code>2</code>",
+          "<code>4</code>",
+          "<code>3</code>",
+          "<code>1</code>"
+        ],
+        "answer": 2,
+        "explanation": "Distance 1 vertices are <code>{B, C}</code>. Distance 2 vertices are <code>{D, E, F}</code>, which is <code>3</code> vertices."
+      },
+      {
+        "id": 639,
+        "fromWord": true,
+        "title": "Shortest Path Length from A to G",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the same graph (<code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>), what is the length of the shortest path from <code>A</code> to <code>G</code>, measured in edges?</p>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>5</code>"
+        ],
+        "answer": 1,
+        "explanation": "The shortest paths from <code>A</code> to <code>G</code> are <code>A–B–E–G</code> and <code>A–C–F–G</code>, each having length <code>3</code> edges."
+      },
+      {
+        "id": 640,
+        "fromWord": true,
+        "title": "Parent of G in Alphabetical BFS Tree",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the BFS tree constructed from <code>A</code> on <code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code> (alphabetical neighbour order), which vertex becomes the parent of <code>G</code>?</p>",
+        "options": [
+          "<code>F</code>",
+          "<code>B</code>",
+          "<code>C</code>",
+          "<code>E</code>"
+        ],
+        "answer": 3,
+        "explanation": "At distance 2, queue order is <code>D, E, F</code>. <code>E</code> is processed before <code>F</code> and discovers/enqueues <code>G</code> first, making <code>E</code> the BFS parent of <code>G</code>."
+      },
+      {
+        "id": 641,
+        "fromWord": true,
+        "title": "Shortest Path Distance After Edge Removal",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>In the same graph (<code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>), if edge <code>E–G</code> is removed, what is the shortest-path distance from <code>A</code> to <code>G</code>?</p>",
+        "options": [
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>5</code>",
+          "<code>G</code> becomes unreachable"
+        ],
+        "answer": 0,
+        "explanation": "Even without <code>E–G</code>, the alternate path <code>A–C–F–G</code> remains intact and still has length <code>3</code> edges."
+      },
+      {
+        "id": 642,
+        "fromWord": true,
+        "title": "Traversing Disconnected Components",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>A graph contains three disconnected components. What is required to visit every vertex using BFS or DFS?</p>",
+        "options": [
+          "Start from any vertex and perform BFS exactly once",
+          "Start only from the vertex having maximum degree",
+          "Remove all disconnected vertices",
+          "Start a new traversal from each remaining unvisited component"
+        ],
+        "answer": 3,
+        "explanation": "A single BFS/DFS only reaches vertices in the starting component. An outer loop over all vertices must trigger a new traversal for each unvisited vertex."
+      },
+      {
+        "id": 643,
+        "fromWord": true,
+        "title": "Cycle Identification in Undirected Graph",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>For the graph <code>A–B, A–C, B–D, B–E, C–F, E–G, F–G</code>, which statement is correct?</p>",
+        "options": [
+          "The graph is a tree",
+          "The graph is disconnected",
+          "The graph contains no cycles",
+          "The graph contains a cycle"
+        ],
+        "answer": 3,
+        "explanation": "Vertices <code>A–B–E–G–F–C–A</code> form a closed cycle of length 6 (also, a connected graph with 7 vertices and 7 edges cannot be a tree)."
+      },
+      {
+        "id": 644,
+        "fromWord": true,
+        "title": "Topological Sorting Prerequisite",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p><strong>Topological sorting</strong> is applicable to which type of graph?</p>",
+        "options": [
+          "Any undirected graph",
+          "Any connected graph",
+          "Any graph containing a cycle",
+          "Directed Acyclic Graph (DAG)"
+        ],
+        "answer": 3,
+        "explanation": "A linear ordering where every directed edge <code>u -&gt; v</code> has <code>u</code> before <code>v</code> can exist if and only if the graph is a Directed Acyclic Graph (DAG)."
+      },
+      {
+        "id": 645,
+        "fromWord": true,
+        "title": "BFS Time Complexity (Adjacency List)",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the time complexity of a complete BFS traversal of a graph represented using <strong>adjacency lists</strong>?</p>",
+        "options": [
+          "<code>O(V^2)</code> for every graph",
+          "<code>O(V + E)</code>",
+          "<code>O(E^2)</code>",
+          "<code>O(log V)</code>"
+        ],
+        "answer": 1,
+        "explanation": "Each vertex is enqueued/dequeued at most once <code>O(V)</code>, and each adjacency list edge is scanned at most once (or twice if undirected) <code>O(E)</code>, giving <code>O(V + E)</code>."
+      },
+      {
+        "id": 646,
+        "fromWord": true,
+        "title": "Checking If a Graph Is Bipartite",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which technique can be used to check whether an undirected graph is <strong>bipartite</strong>?</p>",
+        "options": [
+          "Sorting vertices by their degree",
+          "Counting the number of edges only",
+          "Assigning two colours to vertices using BFS or DFS",
+          "Finding only the vertex with maximum degree"
+        ],
+        "answer": 2,
+        "explanation": "A graph is bipartite iff it is 2-colorable (equivalently, has no odd-length cycles), which is tested by alternating two colors during BFS or DFS."
+      },
+      {
+        "id": 647,
+        "fromWord": true,
+        "title": "Directed Cycle Detection via Active Recursion Path",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 3,
+        "prompt": "<p>When using recursive DFS to detect cycles in a <strong>directed</strong> graph, encountering an edge to which type of vertex indicates a cycle?</p>",
+        "options": [
+          "A vertex that is still active in the current recursion path",
+          "Any previously visited vertex",
+          "Only a vertex having no outgoing edges",
+          "Only a vertex whose in-degree is zero"
+        ],
+        "answer": 0,
+        "explanation": "In a directed graph, a cross or forward edge to an already-finished vertex does not form a cycle; only a back edge to a vertex currently on the active recursion stack indicates a cycle."
+      },
+      {
+        "id": 648,
+        "fromWord": false,
+        "title": "Sufficient Condition for Directed Cycle in DFS Forest",
+        "level": "3. Shortest Paths & Properties",
+        "kind": "Concept",
+        "difficulty": 3,
+        "prompt": "<p>Which condition is sufficient to detect a cycle in a <strong>directed</strong> graph using a DFS forest?</p>",
+        "options": [
+          "There is an edge from a currently visited node to an ancestor of that node in the DFS forest",
+          "There is an edge from a currently visited node to any already-visited node",
+          "Every node is seen twice in DFS",
+          "None of the above"
+        ],
+        "answer": 0,
+        "explanation": "An edge to an <em>ancestor</em> in the DFS forest (a back edge) closes a directed cycle, whereas an edge to a non-ancestor visited node (forward or cross edge) does not."
+      },
+      {
+        "id": 649,
+        "fromWord": false,
+        "title": "Primary Purpose of Dijkstra's Algorithm",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is the primary purpose of <strong>Dijkstra's algorithm</strong>?</p>",
+        "options": [
+          "To find the longest path in a graph",
+          "To find the shortest path between all pairs of vertices",
+          "To find the shortest path from a single source vertex to all other vertices",
+          "To detect negative cycles in a graph"
+        ],
+        "answer": 2,
+        "explanation": "Dijkstra's algorithm computes single-source shortest paths from a chosen source vertex to every other reachable vertex in a non-negative weighted graph."
+      },
+      {
+        "id": 650,
+        "fromWord": false,
+        "title": "Data Structure for Efficient Dijkstra",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which data structure is commonly used to efficiently implement <strong>Dijkstra's algorithm</strong>?</p>",
+        "options": [
+          "Stack",
+          "Queue",
+          "Priority Queue (Min-Heap)",
+          "Linked List"
+        ],
+        "answer": 2,
+        "explanation": "A Min-Heap <code>PriorityQueue</code> extracts the unvisited vertex with the minimum tentative distance in <code>O(log V)</code> time."
+      },
+      {
+        "id": 651,
+        "fromWord": false,
+        "title": "Relaxation Step in Dijkstra's Algorithm",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>In Dijkstra's algorithm, what does the <strong>relaxation step</strong> do for an edge <code>(u, v)</code> of weight <code>w</code>?</p>",
+        "options": [
+          "Removes vertices from the priority queue",
+          "Updates <code>dist[v] = dist[u] + w</code> if a shorter path through <code>u</code> is found (<code>dist[u] + w &lt; dist[v]</code>)",
+          "Adds new edges to the graph",
+          "Calculates the total weight of all edges in the graph"
+        ],
+        "answer": 1,
+        "explanation": "Edge relaxation checks whether going from <code>u</code> to <code>v</code> improves the best-known distance to <code>v</code>, and updates <code>dist[v]</code> if so."
+      },
+      {
+        "id": 652,
+        "fromWord": false,
+        "title": "When Dijkstra's Algorithm Fails",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which type of graph is <strong>Dijkstra's algorithm NOT suitable for</strong>?</p>",
+        "options": [
+          "Undirected graphs",
+          "Directed graphs",
+          "Weighted graphs with positive edge weights",
+          "Graphs with negative edge weights"
+        ],
+        "answer": 3,
+        "explanation": "Dijkstra greedily finalizes the closest unvisited vertex assuming path distances never decrease when adding more edges—which breaks when negative edge weights exist (use Bellman-Ford instead)."
+      },
+      {
+        "id": 653,
+        "fromWord": false,
+        "title": "Binary-Heap Dijkstra Time Complexity",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the time complexity of Dijkstra's algorithm using a binary heap and adjacency list for a connected graph with <code>V</code> vertices and <code>E</code> edges?</p>",
+        "options": [
+          "<code>O(V^2)</code>",
+          "<code>O(E log V)</code>",
+          "<code>O(V + E)</code>",
+          "<code>O(V log E)</code>"
+        ],
+        "answer": 1,
+        "explanation": "With a binary min-heap, up to <code>E</code> relaxations each push/decrease-key in <code>O(log V)</code>, yielding <code>O((V + E) log V)</code> = <code>O(E log V)</code> for connected graphs."
+      },
+      {
+        "id": 654,
+        "fromWord": false,
+        "title": "Optimal Shortest Path on Unweighted Connected Graph",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>In an <strong>unweighted, undirected connected graph</strong>, the shortest path from node <code>S</code> to every other node is computed most efficiently (in time complexity) by:</p>",
+        "options": [
+          "Dijkstra's algorithm starting from <code>S</code>",
+          "Floyd-Warshall algorithm",
+          "Performing a DFS starting from <code>S</code>",
+          "Performing a BFS starting from <code>S</code>"
+        ],
+        "answer": 3,
+        "explanation": "BFS solves unweighted shortest paths in <code>O(V + E)</code> linear time, beating Dijkstra's <code>O(E log V)</code> heap overhead."
+      },
+      {
+        "id": 655,
+        "fromWord": false,
+        "title": "Dijkstra Shortest Path Weight Trace (S to T)",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>An undirected weighted graph has edges: <code>S–A (6), S–B (2), A–B (1), A–T (4), B–T (7)</code>. What is the total weight of the shortest path from <code>S</code> to <code>T</code> using Dijkstra's algorithm?</p>",
+        "options": [
+          "<code>4</code>",
+          "<code>7</code>",
+          "<code>9</code>",
+          "<code>10</code>"
+        ],
+        "answer": 1,
+        "explanation": "From <code>S</code>: <code>B = 2, A = 6</code>. Pick <code>B (2)</code> → relax <code>A = min(6, 2 + 1) = 3</code>, <code>T = 2 + 7 = 9</code>. Pick <code>A (3)</code> → relax <code>T = min(9, 3 + 4) = 7</code> via <code>S → B → A → T</code>."
+      },
+      {
+        "id": 656,
+        "fromWord": false,
+        "title": "Dijkstra Vertex Visit Order Trace",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>An undirected weighted graph has edges: <code>A–B (4), A–C (2), B–C (1), B–D (3), C–E (1), D–E (4)</code>. Starting from vertex <code>A</code> (breaking distance ties alphabetically), in what order does Dijkstra's algorithm settle/visit all vertices?</p>",
+        "options": [
+          "<code>A, B, C, D, E</code>",
+          "<code>A, C, B, D, E</code>",
+          "<code>A, B, C, E, D</code>",
+          "<code>A, C, B, E, D</code>"
+        ],
+        "answer": 3,
+        "explanation": "Settle <code>A (0)</code> → <code>B=4, C=2</code>. Settle <code>C (2)</code> → relaxes <code>B=3, E=3</code>. Tie at 3 settles <code>B (3)</code> → relaxes <code>D=6</code>. Next smallest is <code>E (3)</code> before <code>D (6)</code>. Final order: <code>A, C, B, E, D</code>."
+      },
+      {
+        "id": 657,
+        "fromWord": false,
+        "title": "Java PriorityQueue Dijkstra Stale-Entry Guard",
+        "level": "4. Dijkstra's Algorithm",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>When implementing Dijkstra in Java with <code>PriorityQueue&lt;int[]&gt;</code> storing <code>{dist, node}</code> (lazy deletion instead of <code>decreaseKey</code>), why do we write <code>if (d &gt; dist[u]) continue;</code> immediately after polling <code>{d, u}</code>?</p>",
+        "options": [
+          "To skip outdated duplicate heap entries pushed before a shorter path to <code>u</code> was discovered",
+          "To prevent negative-weight edges from looping",
+          "Because Java's <code>PriorityQueue</code> removes the largest element first",
+          "To skip the source vertex <code>src</code>"
+        ],
+        "answer": 0,
+        "explanation": "Since Java's <code>PriorityQueue</code> lacks <code>O(log V)</code> decrease-key, multiple entries for <code>u</code> may enter the heap. Checking <code>if (d &gt; dist[u]) continue;</code> ignores stale entries so each vertex is relaxed only once."
+      },
+      {
+        "id": 658,
+        "fromWord": false,
+        "title": "Purpose of Floyd-Warshall Algorithm",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which problem does the <strong>Floyd-Warshall algorithm</strong> solve?</p>",
+        "options": [
+          "Shortest path between one pair of nodes in an unweighted graph",
+          "Shortest path between all pairs of nodes in a weighted graph",
+          "Minimum spanning tree of a graph",
+          "Single-source shortest path in an unweighted graph"
+        ],
+        "answer": 1,
+        "explanation": "Floyd-Warshall is an All-Pairs Shortest Path (APSP) algorithm computing shortest paths between every pair <code>(i, j)</code>."
+      },
+      {
+        "id": 659,
+        "fromWord": false,
+        "title": "Floyd-Warshall Algorithmic Paradigm",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is the key algorithmic principle behind the <strong>Floyd-Warshall</strong> algorithm?</p>",
+        "options": [
+          "Divide and conquer",
+          "Greedy approach",
+          "Dynamic programming",
+          "Backtracking"
+        ],
+        "answer": 2,
+        "explanation": "Floyd-Warshall uses Dynamic Programming, iteratively improving <code>dist[i][j]</code> by allowing intermediate vertices <code>0..k</code>."
+      },
+      {
+        "id": 660,
+        "fromWord": false,
+        "title": "Floyd-Warshall Time Complexity",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the time complexity of the Floyd-Warshall algorithm for a graph with <code>n</code> vertices?</p>",
+        "options": [
+          "<code>O(n^2)</code>",
+          "<code>O(n^3)</code>",
+          "<code>O(n log n)</code>",
+          "<code>O(m log n)</code>, where <code>m</code> is edges"
+        ],
+        "answer": 1,
+        "explanation": "Three nested loops over all <code>n</code> vertices (<code>k</code>, <code>i</code>, <code>j</code>) give <code>O(n^3)</code> time and <code>O(n^2)</code> space."
+      },
+      {
+        "id": 661,
+        "fromWord": false,
+        "title": "Graphs Supported by Floyd-Warshall",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which of the following graphs can the Floyd-Warshall algorithm be validly applied to for shortest paths?</p>",
+        "options": [
+          "Undirected graphs with negative weight edges",
+          "Directed acyclic graphs (DAGs) only",
+          "Graphs containing negative weight cycles",
+          "Directed graphs with negative weight edges but no negative weight cycles"
+        ],
+        "answer": 3,
+        "explanation": "Negative undirected edges create immediate negative 2-cycles, and negative cycles make shortest paths undefined. Directed graphs with negative edges and no negative cycles work cleanly."
+      },
+      {
+        "id": 662,
+        "fromWord": false,
+        "title": "Floyd-Warshall Negative Cycle Behavior",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>What happens in the Floyd-Warshall distance matrix if a graph contains a <strong>negative weight cycle</strong>?</p>",
+        "options": [
+          "It completes normally and provides valid shortest paths for all pairs",
+          "It throws a runtime exception automatically",
+          "At least one diagonal entry becomes negative (<code>dist[i][i] &lt; 0</code>), indicating negative-infinity cycles",
+          "It ignores all negative edges"
+        ],
+        "answer": 2,
+        "explanation": "After running Floyd-Warshall, any vertex <code>i</code> involved in (or affected by) a negative cycle will have <code>dist[i][i] &lt; 0</code>, allowing negative-cycle detection."
+      },
+      {
+        "id": 663,
+        "fromWord": false,
+        "title": "Floyd-Warshall on Disconnected Vertices",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A disconnected graph has edges <code>W–X (5)</code>, <code>W–Y (3)</code>, and an isolated vertex <code>Z</code>. After running Floyd-Warshall, what value represents the shortest path from <code>W</code> to <code>Z</code>?</p>",
+        "options": [
+          "<code>0</code>",
+          "<code>∞</code> (infinity, or sentinel such as <code>-1</code>)",
+          "<code>8</code>",
+          "<code>5</code>"
+        ],
+        "answer": 1,
+        "explanation": "Because there is no path from <code>W</code> to isolated vertex <code>Z</code>, <code>dist[W][Z]</code> stays at infinity (<code>∞</code>, often converted to <code>-1</code> in coding problems)."
+      },
+      {
+        "id": 664,
+        "fromWord": false,
+        "title": "Floyd-Warshall Directed Shortest Path Trace",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A directed weighted graph has edges: <code>A → B (4), A → C (3), B → C (1), B → D (5), C → D (2)</code>. After running Floyd-Warshall, what is the shortest path cost from <code>A</code> to <code>D</code>?</p>",
+        "options": [
+          "<code>5</code>",
+          "<code>6</code>",
+          "<code>7</code>",
+          "<code>8</code>"
+        ],
+        "answer": 0,
+        "explanation": "Direct/via-B paths give <code>A→B→D = 4 + 5 = 9</code>, while <code>A → C → D</code> gives <code>3 + 2 = 5</code>."
+      },
+      {
+        "id": 665,
+        "fromWord": false,
+        "title": "Floyd-Warshall Loop Order & Overflow Guard",
+        "level": "5. Floyd-Warshall Algorithm",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>In Java Floyd-Warshall, why must the intermediate vertex <code>k</code> be the <strong>outermost</strong> loop (<code>for k → for i → for j</code>), and why must we guard <code>if (d[i][k] != INF &amp;&amp; d[k][j] != INF)</code>?</p>",
+        "options": [
+          "<code>k</code> outermost ensures all subpaths using intermediate nodes <code>&lt; k</code> are already finalized; the <code>INF</code> guard prevents <code>Integer.MAX_VALUE + w</code> overflow into negative numbers",
+          "Any permutation of <code>i, j, k</code> works identically; the guard only optimizes speed",
+          "<code>i</code> must be outermost so rows are cache-aligned",
+          "<code>INF</code> guard prevents division by zero"
+        ],
+        "answer": 0,
+        "explanation": "Putting <code>k</code> inside <code>i, j</code> fails to propagate multi-hop paths properly, and adding a weight to <code>Integer.MAX_VALUE</code> wraps around to a huge negative number—corrupting <code>Math.min</code>!"
+      },
+      {
+        "id": 666,
+        "fromWord": true,
+        "title": "Undirected Java addEdge Missing Statement",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Code Correctness",
+        "difficulty": 2,
+        "prompt": "<p>A method adds an edge to an undirected graph. Which statement must replace the comment?</p>\n<pre>static void addEdge(List&lt;List&lt;Integer&gt;&gt; adj, int u, int v) {\n    adj.get(u).add(v);\n    // Missing statement\n}</pre>",
+        "options": [
+          "<code>adj.get(v).add(u);</code>",
+          "<code>adj.get(u).remove(v);</code>",
+          "<code>adj.get(u).add(u);</code>",
+          "<code>adj.get(v).remove(u);</code>"
+        ],
+        "answer": 0,
+        "explanation": "An undirected edge connects <code>u</code> and <code>v</code> symmetrically, so <code>v</code> must be added to <code>u</code>'s adjacency list and <code>u</code> must be added to <code>v</code>'s adjacency list."
+      },
+      {
+        "id": 667,
+        "fromWord": true,
+        "title": "Adjacency Matrix Row Degree Output",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is printed by this Java code?</p>\n<pre>int[][] matrix = {\n    {0, 1, 1, 0},\n    {1, 0, 1, 1},\n    {1, 1, 0, 0},\n    {0, 1, 0, 0}\n};\nint degree = 0;\nfor (int x : matrix[1]) {\n    degree += x;\n}\nSystem.out.println(degree);</pre>",
+        "options": [
+          "<code>3</code>",
+          "<code>2</code>",
+          "<code>4</code>",
+          "<code>1</code>"
+        ],
+        "answer": 0,
+        "explanation": "The loop sums row 1 (<code>matrix[1] = {1, 0, 1, 1}</code>): <code>1 + 0 + 1 + 1 = 3</code>, which is the degree of vertex 1."
+      },
+      {
+        "id": 668,
+        "fromWord": true,
+        "title": "Java BFS Code Output",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output of this Java BFS code?</p>\n<pre>int[][] adj = {{1, 2}, {0, 3}, {0, 3}, {1, 2}};\nboolean[] visited = new boolean[4];\nQueue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();\nq.offer(0);\nvisited[0] = true;\nwhile (!q.isEmpty()) {\n    int u = q.poll();\n    System.out.print(u + \" \");\n    for (int v : adj[u]) {\n        if (!visited[v]) {\n            visited[v] = true;\n            q.offer(v);\n        }\n    }\n}</pre>",
+        "options": [
+          "<code>0 1 3 2</code>",
+          "<code>0 2 3 1</code>",
+          "<code>0 1 2 3</code>",
+          "<code>0 3 1 2</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>0</code> is polled first and enqueues <code>1</code> and <code>2</code>; then <code>1</code> is polled and enqueues <code>3</code>; then <code>2</code> and <code>3</code> are polled in order, printing <code>0 1 2 3</code>."
+      },
+      {
+        "id": 669,
+        "fromWord": true,
+        "title": "Java Shortest-Distance BFS Output",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does this Java program fragment print?</p>\n<pre>int[][] adj = {{1, 2}, {3}, {3}, {}};\nint[] dist = {-1, -1, -1, -1};\nQueue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();\nq.offer(0);\ndist[0] = 0;\nwhile (!q.isEmpty()) {\n    int u = q.poll();\n    for (int v : adj[u]) {\n        if (dist[v] == -1) {\n            dist[v] = dist[u] + 1;\n            q.offer(v);\n        }\n    }\n}\nSystem.out.println(dist[3]);</pre>",
+        "options": [
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>-1</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>dist[0] = 0</code>; neighbours <code>1</code> and <code>2</code> get <code>dist = 1</code>; when <code>1</code> is polled, vertex <code>3</code> gets <code>dist[3] = dist[1] + 1 = 2</code>."
+      },
+      {
+        "id": 670,
+        "fromWord": true,
+        "title": "Java Recursive DFS Output",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is printed by <code>dfs(0, adj, new boolean[4])</code> when <code>int[][] adj = {{1, 2}, {0, 3}, {0, 3}, {1, 2}}</code>?</p>\n<pre>static void dfs(int u, int[][] adj, boolean[] visited) {\n    visited[u] = true;\n    System.out.print(u + \" \");\n    for (int v : adj[u])\n        if (!visited[v])\n            dfs(v, adj, visited);\n}</pre>",
+        "options": [
+          "<code>0 1 2 3</code>",
+          "<code>0 1 3 2</code>",
+          "<code>0 2 1 3</code>",
+          "<code>3 2 1 0</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>dfs(0)</code> prints <code>0</code> and recurses to <code>1</code>; <code>dfs(1)</code> prints <code>1</code> and recurses to <code>3</code>; <code>dfs(3)</code> prints <code>3</code> and recurses to <code>2</code>; <code>dfs(2)</code> prints <code>2</code>, yielding <code>0 1 3 2</code>."
+      },
+      {
+        "id": 671,
+        "fromWord": true,
+        "title": "Immutable List.of() Adjacency Bug",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>What happens when the following Java 9+ code executes?</p>\n<pre>List&lt;List&lt;Integer&gt;&gt; adj = List.of(\n    List.of(1),\n    List.of(0)\n);\nadj.get(0).add(2);</pre>",
+        "options": [
+          "Vertex <code>2</code> is added successfully",
+          "The value <code>2</code> replaces vertex <code>1</code>",
+          "Compilation fails because <code>List</code> cannot store integers",
+          "<code>UnsupportedOperationException</code> is thrown"
+        ],
+        "answer": 3,
+        "explanation": "<code>List.of(...)</code> returns an unmodifiable list. Calling <code>.add(2)</code> on an unmodifiable inner list throws <code>UnsupportedOperationException</code> at runtime."
+      },
+      {
+        "id": 672,
+        "fromWord": true,
+        "title": "Missing Visited Array in DFS (StackOverflowError)",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>What happens when this incorrect DFS method is called on an undirected graph with vertices <code>0</code> and <code>1</code> (<code>adj = {{1}, {0}}</code>)?</p>\n<pre>static void dfs(int u, int[][] adj) {\n    System.out.print(u + \" \");\n    for (int v : adj[u])\n        dfs(v, adj);\n}</pre>",
+        "options": [
+          "Each vertex is printed exactly once",
+          "The method stops after reaching vertex <code>1</code>",
+          "The method repeatedly revisits vertices and eventually causes <code>StackOverflowError</code>",
+          "The method performs a correct BFS traversal"
+        ],
+        "answer": 2,
+        "explanation": "Without a <code>visited</code> array, <code>dfs(0)</code> calls <code>dfs(1)</code>, which calls <code>dfs(0)</code> endlessly until the JVM call stack overflows with <code>StackOverflowError</code>."
+      },
+      {
+        "id": 673,
+        "fromWord": true,
+        "title": "Single-Source BFS on Disconnected Graph",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>If standard BFS starts from vertex <code>0</code> only (without an outer loop over all vertices), which vertices are visited for <code>int[][] adj = {{1}, {0}, {3}, {2}}</code>?</p>",
+        "options": [
+          "<code>0 1 2 3</code>",
+          "<code>0 2</code>",
+          "<code>0 1 3</code>",
+          "<code>0 1</code>"
+        ],
+        "answer": 3,
+        "explanation": "The graph has two disconnected components: <code>{0, 1}</code> and <code>{2, 3}</code>. A single BFS from <code>0</code> only reaches <code>{0, 1}</code>."
+      },
+      {
+        "id": 674,
+        "fromWord": true,
+        "title": "Delayed Visited Marking Duplicate Enqueue Count",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What is printed by this Java code where <code>visited[u] = true</code> happens on dequeue instead of enqueue?</p>\n<pre>int[][] adj = {{1, 2}, {0, 2}, {0, 1}};\nboolean[] visited = new boolean[3];\nQueue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();\nq.offer(0);\nint added = 1;\nwhile (!q.isEmpty()) {\n    int u = q.poll();\n    if (visited[u]) continue;\n    visited[u] = true;\n    for (int v : adj[u]) {\n        if (!visited[v]) {\n            q.offer(v);\n            added++;\n        }\n    }\n}\nSystem.out.println(added);</pre>",
+        "options": [
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>5</code>",
+          "<code>6</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>0</code> is offered (<code>added=1</code>); polling <code>0</code> enqueues <code>1</code> and <code>2</code> (<code>added=3</code>); polling <code>1</code> sees <code>visited[2] == false</code> so it enqueues <code>2</code> again (<code>added=4</code>). Both <code>2</code>s are then popped without new enqueues."
+      },
+      {
+        "id": 675,
+        "fromWord": true,
+        "title": "Iterative DFS Stack Pop Order Output",
+        "level": "6. Java Graphs & Debugging",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What does this Java iterative DFS print?</p>\n<pre>int[][] adj = {{1, 2}, {0}, {0}};\nboolean[] visited = new boolean[3];\nDeque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();\nstack.push(0);\nwhile (!stack.isEmpty()) {\n    int u = stack.pop();\n    if (visited[u]) continue;\n    visited[u] = true;\n    System.out.print(u + \" \");\n    for (int v : adj[u])\n        if (!visited[v]) stack.push(v);\n}</pre>",
+        "options": [
+          "<code>0 2 1</code>",
+          "<code>0 1 2</code>",
+          "<code>2 1 0</code>",
+          "<code>1 2 0</code>"
+        ],
+        "answer": 0,
+        "explanation": "Popping <code>0</code> pushes <code>1</code> then <code>2</code> onto the stack (leaving <code>2</code> on top). Popping next visits <code>2</code>, then <code>1</code>, printing <code>0 2 1</code>."
+      }
+    ];
+
     // ================= STATE =================
     let currentTopic = null;
     let questions = QUESTION_BANK;
@@ -5776,16 +8880,39 @@
       { lvl: "Section 6 · Q72–Q80", name: "Transformations & Patterns", range: "Queue↔Stack conversions, reverse K, interleave, stream & BFS level trap", startIdx: 71 }
     ];
 
+    const TREES_SECTIONS = [
+      { lvl: "Section 1 · Q1–Q25", name: "Tree & Binary Tree Basics", range: "Root/leaf/degree, height/depth formulas, 0/1-based array indexing & bounds", startIdx: 0 },
+      { lvl: "Section 2 · Q26–Q39", name: "Traversals & Reconstruction", range: "Pre/In/Post/Level-order traces, expression tree & Inorder+Pre/Post builds", startIdx: 25 },
+      { lvl: "Section 3 · Q40–Q57", name: "Binary Search Trees (BST)", range: "BST search paths, insert/delete cases, worst-case height & k-th smallest", startIdx: 39 },
+      { lvl: "Section 4 · Q58–Q71", name: "Java Trees & Debugging", range: "Node aliasing, recursive count/height/insert, BFS & null/return bugs", startIdx: 57 },
+      { lvl: "Section 5 · Q72–Q83", name: "Heap Fundamentals", range: "Max/min-heap invariants, complete tree shape, array indices & validation", startIdx: 71 },
+      { lvl: "Section 6 · Q84–Q98", name: "Heap Operations & Heapsort", range: "Bottom-up O(n) heapify, sift-up/down traces, swaps & ascending Heapsort", startIdx: 83 },
+      { lvl: "Section 7 · Q99–Q105", name: "PriorityQueue & Heap Coding", range: "Java PriorityQueue min/max, K largest O(n log k), min-cost sticks & bugs", startIdx: 98 }
+    ];
+
+    const GRAPHS_SECTIONS = [
+      { lvl: "Section 1 · Q1–Q20", name: "Graph Fundamentals & Rep.", range: "Degrees, handshaking, tree edges, adjacency matrix vs sparse list", startIdx: 0 },
+      { lvl: "Section 2 · Q21–Q34", name: "BFS & DFS Traversals", range: "Queue vs Call Stack, queue snapshots, traversal traces & directed DFS", startIdx: 20 },
+      { lvl: "Section 3 · Q35–Q48", name: "Shortest Paths & Properties", range: "Unweighted BFS, DAG topological sort, bipartite & directed cycle checks", startIdx: 34 },
+      { lvl: "Section 4 · Q49–Q57", name: "Dijkstra's Algorithm", range: "Min-heap relaxation, negative-weight limits, O(E log V) & PQ stale guard", startIdx: 48 },
+      { lvl: "Section 5 · Q58–Q65", name: "Floyd-Warshall Algorithm", range: "All-pairs DP O(n³), negative cycles, k-outermost loop & INF overflow", startIdx: 57 },
+      { lvl: "Section 6 · Q66–Q75", name: "Java Graphs & Debugging", range: "addEdge, BFS/DFS output, List.of immutable trap & duplicate enqueues", startIdx: 65 }
+    ];
+
     const TOPIC_BANKS = {
       QUESTION_BANK,
       STACK_QUESTION_BANK,
-      QUEUE_QUESTION_BANK
+      QUEUE_QUESTION_BANK,
+      TREES_QUESTION_BANK,
+      GRAPHS_QUESTION_BANK
     };
 
     const TOPIC_SECTIONS_MAP = {
       TOPIC_SECTIONS,
       STACK_SECTIONS,
-      QUEUE_SECTIONS
+      QUEUE_SECTIONS,
+      TREES_SECTIONS,
+      GRAPHS_SECTIONS
     };
 
     function renderTopicsList() {
@@ -5910,7 +9037,7 @@
     }
 
     function highlightJava(code) {
-      const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|\b(int|long|boolean|char|double|void|static|public|private|class|throw|switch|case|default|for|while|if|else|return|break|continue|new|null|true|false)\b|\b(System|Arrays|Math|Integer|String|StringBuilder|Character|Comparator|Queue|Deque|ArrayDeque|LinkedList|PriorityQueue|Stack|Node|NoSuchElementException|EmptyStackException)\b|\b(\d+)\b|\b([a-zA-Z_]\w*)(?=\s*\()|([+\-*/%=<>!&|^~?:]+)/g;
+      const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|\b(int|long|boolean|char|double|void|static|public|private|class|throw|switch|case|default|for|while|if|else|return|break|continue|new|null|true|false)\b|\b(System|Arrays|Collections|Math|Integer|String|StringBuilder|Character|Comparator|List|Queue|Deque|ArrayDeque|LinkedList|PriorityQueue|Stack|Node|NoSuchElementException|EmptyStackException)\b|\b(\d+)\b|\b([a-zA-Z_]\w*)(?=\s*\()|([+\-*/%=<>!&|^~?:]+)/g;
       let out = "";
       let lastIdx = 0;
       let m;
