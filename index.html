@@ -576,6 +576,18 @@
       color: var(--amber);
     }
 
+    .q-tile.from-word.not-visited {
+      background: #fdf2f8;
+      border-color: #fbcfe8;
+      color: #9d174d;
+    }
+
+    .q-tile.from-word.visited {
+      background: #fdf2f8;
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
     .q-tile.correct {
       background: var(--green-soft);
       border-color: var(--green-border);
@@ -1571,6 +1583,10 @@
           <span class="legend-dot" style="background:var(--bg-muted);"></span>
           <span>Unvisited (<b id="cntUnvisited">60</b>)</span>
         </div>
+        <div id="wordFileLegend" class="legend-item" style="display:none;grid-column:span 2;">
+          <span class="legend-dot" style="background:#fdf2f8;border-color:#fbcfe8;"></span>
+          <span>From Word File (<b id="cntWordFile">0</b>)</span>
+        </div>
       </div>
     </aside>
 
@@ -1635,7 +1651,7 @@
   <div id="finishModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h2>View Practice Summary?</h2>
-      <p>Here is your progress across the 60 Java questions. You can finish now to inspect level-wise analytics and filter all solutions.</p>
+      <p id="modalSummarySubtitle">Here is your progress across the 60 Java questions. You can finish now to inspect level-wise analytics and solutions.</p>
       <div class="summary-grid">
         <div class="summary-box">
           <div class="k">Correct</div>
@@ -1723,7 +1739,7 @@
   </main>
 
   <script>
-    // ================= TOPICS CATALOG (Currently 1 Topic) =================
+    // ================= TOPICS CATALOG =================
     const TOPICS = [
       {
         id: "searching-sorting-java",
@@ -1732,7 +1748,34 @@
         description:
           "Aligned directly with Module 4 (Searching & Sorting in Arrays): Linear Search, Binary Search & coding variations (Pair Sum K, First/Last Occurrence, Frequency Count, Rotated Array, Missing Element), Bubble Sort (+ swaps), Selection Sort, Insertion Sort (+ shifts), Merge Sort, and Quick Sort in Java.",
         language: "Java",
-        questionCount: 60
+        questionCount: 60,
+        maxDifficulty: 2,
+        sectionsKey: "TOPIC_SECTIONS",
+        bankKey: "QUESTION_BANK"
+      },
+      {
+        id: "stack-java",
+        number: "10",
+        title: "Stack (Java DSA)",
+        description:
+          "Aligned directly with Topic 10 (Stack): LIFO fundamentals, push/pop/peek sequence & permutation traces, Array & Linked-List stack implementations, overflow/underflow, Infix/Postfix/Prefix conversion & evaluation, balanced brackets & minimum reversals, O(1) Min Stack, and Next Greater Element.",
+        language: "Java",
+        questionCount: 92,
+        maxDifficulty: 3,
+        sectionsKey: "STACK_SECTIONS",
+        bankKey: "STACK_QUESTION_BANK"
+      },
+      {
+        id: "queue-circular-java",
+        number: "11–12",
+        title: "Queue & Circular Queue (Java DSA)",
+        description:
+          "Aligned directly with Topics 11 & 12 (Queue & Circular Queue) plus the 50-MCQ Guide: FIFO fundamentals, linear array & linked-list queues, circular wrap-around, Deque, PriorityQueue & custom comparators, Queue-using-Stacks, Stack-using-Queues, and Java debugging.",
+        language: "Java",
+        questionCount: 80,
+        maxDifficulty: 3,
+        sectionsKey: "QUEUE_SECTIONS",
+        bankKey: "QUEUE_QUESTION_BANK"
       }
     ];
 
@@ -2194,7 +2237,7 @@
         "level": "3. Bubble Sort",
         "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>How many outer passes does this optimized Bubble Sort execute before breaking?</p>\n<pre>int[] a = {2, 1, 3, 4, 5};\nint passes = 0;\nfor (int i = 0; i &lt; a.length - 1; i++) {\n    boolean swapped = false;\n    passes++;\n    for (int j = 0; j &lt; a.length - 1 - i; j++) {\n        if (a[j] &gt; a[j + 1]) {\n            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n            swapped = true;\n        }\n    }\n    if (!swapped) break;\n}\nSystem.out.println(passes);</pre>",
+        "prompt": "<p>How many outer passes does this optimized Bubble Sort execute before breaking?</p>\n<pre>int[] a = {2, 1, 3, 4, 5};\nint passes = 0;\nfor (int i = 0; i &lt; a.length - 1; i++) {\n    boolean swapped = false;\n    passes++;\n    for (int j = 0; j &lt; a.length - 1 - i; j++) {\n        if (a[j] &gt; a[j + 1]) {\n            int t = a[j];\n            a[j] = a[j + 1];\n            a[j + 1] = t;\n            swapped = true;\n        }\n    }\n    if (!swapped) break;\n}\nSystem.out.println(passes);</pre>",
         "options": [
           "<code>1</code>",
           "<code>2</code>",
@@ -2226,7 +2269,7 @@
         "level": "3. Bubble Sort",
         "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>What does the following Java Bubble Sort variant print?</p>\n<pre>int[] arr = {4, 1, 5, 2};\nfor (int i = 0; i &lt; arr.length - 1; i++) {\n    for (int j = 0; j &lt; arr.length - 1 - i; j++) {\n        if (arr[j] &lt; arr[j + 1]) {\n            int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;\n        }\n    }\n}\nSystem.out.println(Arrays.toString(arr));</pre>",
+        "prompt": "<p>What does the following Java Bubble Sort variant print?</p>\n<pre>int[] arr = {4, 1, 5, 2};\nfor (int i = 0; i &lt; arr.length - 1; i++) {\n    for (int j = 0; j &lt; arr.length - 1 - i; j++) {\n        if (arr[j] &lt; arr[j + 1]) {\n            int t = arr[j];\n            arr[j] = arr[j + 1];\n            arr[j + 1] = t;\n        }\n    }\n}\nSystem.out.println(Arrays.toString(arr));</pre>",
         "options": [
           "<code>[1, 2, 4, 5]</code>",
           "<code>[5, 4, 2, 1]</code>",
@@ -2274,7 +2317,7 @@
         "level": "3. Bubble Sort",
         "kind": "Java Output",
         "difficulty": 2,
-        "prompt": "<p>What does the following Java code print after running only the first <strong>2 outer passes</strong> of Bubble Sort?</p>\n<pre>int[] a = {8, 3, 5, 1, 4};\nfor (int i = 0; i &lt; 2; i++) {\n    for (int j = 0; j &lt; a.length - 1 - i; j++) {\n        if (a[j] &gt; a[j + 1]) {\n            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n        }\n    }\n}\nSystem.out.println(Arrays.toString(a));</pre>",
+        "prompt": "<p>What does the following Java code print after running only the first <strong>2 outer passes</strong> of Bubble Sort?</p>\n<pre>int[] a = {8, 3, 5, 1, 4};\nfor (int i = 0; i &lt; 2; i++) {\n    for (int j = 0; j &lt; a.length - 1 - i; j++) {\n        if (a[j] &gt; a[j + 1]) {\n            int t = a[j];\n            a[j] = a[j + 1];\n            a[j + 1] = t;\n        }\n    }\n}\nSystem.out.println(Arrays.toString(a));</pre>",
         "options": [
           "<code>[3, 1, 4, 5, 8]</code>",
           "<code>[3, 5, 1, 4, 8]</code>",
@@ -2290,7 +2333,7 @@
         "level": "3. Bubble Sort",
         "kind": "Java Output",
         "difficulty": 2,
-        "prompt": "<p>How many times does <code>comps++</code> execute on the already-sorted array below?</p>\n<pre>int[] arr = {1, 2, 3, 4, 5};\nint comps = 0;\nfor (int i = 0; i &lt; arr.length - 1; i++) {\n    boolean swapped = false;\n    for (int j = 0; j &lt; arr.length - 1 - i; j++) {\n        comps++;\n        if (arr[j] &gt; arr[j + 1]) {\n            int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;\n            swapped = true;\n        }\n    }\n    if (!swapped) break;\n}\nSystem.out.println(comps);</pre>",
+        "prompt": "<p>How many times does <code>comps++</code> execute on the already-sorted array below?</p>\n<pre>int[] arr = {1, 2, 3, 4, 5};\nint comps = 0;\nfor (int i = 0; i &lt; arr.length - 1; i++) {\n    boolean swapped = false;\n    for (int j = 0; j &lt; arr.length - 1 - i; j++) {\n        comps++;\n        if (arr[j] &gt; arr[j + 1]) {\n            int t = arr[j];\n            arr[j] = arr[j + 1];\n            arr[j + 1] = t;\n            swapped = true;\n        }\n    }\n    if (!swapped) break;\n}\nSystem.out.println(comps);</pre>",
         "options": [
           "<code>0</code>",
           "<code>4</code>",
@@ -2338,7 +2381,7 @@
         "level": "4. Selection Sort",
         "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>How many swaps does this Java Selection Sort perform (skipping self-swaps when <code>min == i</code>)?</p>\n<pre>int[] a = {1, 4, 2, 3};\nint swaps = 0;\nfor (int i = 0; i &lt; a.length - 1; i++) {\n    int min = i;\n    for (int j = i + 1; j &lt; a.length; j++)\n        if (a[j] &lt; a[min]) min = j;\n    if (min != i) {\n        int t = a[i]; a[i] = a[min]; a[min] = t;\n        swaps++;\n    }\n}\nSystem.out.println(swaps);</pre>",
+        "prompt": "<p>How many swaps does this Java Selection Sort perform (skipping self-swaps when <code>min == i</code>)?</p>\n<pre>int[] a = {1, 4, 2, 3};\nint swaps = 0;\nfor (int i = 0; i &lt; a.length - 1; i++) {\n    int min = i;\n    for (int j = i + 1; j &lt; a.length; j++)\n        if (a[j] &lt; a[min]) min = j;\n    if (min != i) {\n        int t = a[i];\n        a[i] = a[min];\n        a[min] = t;\n        swaps++;\n    }\n}\nSystem.out.println(swaps);</pre>",
         "options": [
           "<code>1</code>",
           "<code>2</code>",
@@ -2370,7 +2413,7 @@
         "level": "4. Selection Sort",
         "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>What does this <strong>descending</strong> Selection Sort snippet print after 2 passes?</p>\n<pre>int[] a = {5, 1, 9, 3};\nfor (int i = 0; i &lt; 2; i++) {\n    int max = i;\n    for (int j = i + 1; j &lt; a.length; j++)\n        if (a[j] &gt; a[max]) max = j;\n    int t = a[i]; a[i] = a[max]; a[max] = t;\n}\nSystem.out.println(Arrays.toString(a));</pre>",
+        "prompt": "<p>What does this <strong>descending</strong> Selection Sort snippet print after 2 passes?</p>\n<pre>int[] a = {5, 1, 9, 3};\nfor (int i = 0; i &lt; 2; i++) {\n    int max = i;\n    for (int j = i + 1; j &lt; a.length; j++)\n        if (a[j] &gt; a[max]) max = j;\n    int t = a[i];\n    a[i] = a[max];\n    a[max] = t;\n}\nSystem.out.println(Arrays.toString(a));</pre>",
         "options": [
           "<code>[9, 5, 1, 3]</code>",
           "<code>[9, 5, 3, 1]</code>",
@@ -2450,7 +2493,7 @@
         "level": "4. Selection Sort",
         "kind": "Java Bug",
         "difficulty": 2,
-        "prompt": "<p>What bug exists in this Java Selection Sort implementation?</p>\n<pre>for (int i = 0; i &lt; n - 1; i++) {\n    int minIdx = 0;\n    for (int j = i + 1; j &lt; n; j++) {\n        if (arr[j] &lt; arr[minIdx]) minIdx = j;\n    }\n    int t = arr[i]; arr[i] = arr[minIdx]; arr[minIdx] = t;\n}</pre>",
+        "prompt": "<p>What bug exists in this Java Selection Sort implementation?</p>\n<pre>for (int i = 0; i &lt; n - 1; i++) {\n    int minIdx = 0;\n    for (int j = i + 1; j &lt; n; j++) {\n        if (arr[j] &lt; arr[minIdx]) minIdx = j;\n    }\n    int t = arr[i];\n    arr[i] = arr[minIdx];\n    arr[minIdx] = t;\n}</pre>",
         "options": [
           "<code>minIdx</code> is initialized to <code>0</code> instead of <code>i</code>, corrupting the already-sorted prefix!",
           "Outer loop must run up to <code>i &lt; n</code>.",
@@ -2482,7 +2525,7 @@
         "level": "5. Insertion Sort",
         "kind": "Java Output",
         "difficulty": 1,
-        "prompt": "<p>How many shifts does Insertion Sort perform on the nearly-sorted array below?</p>\n<pre>int[] a = {1, 2, 4, 3, 5};\nint shifts = 0;\nfor (int i = 1; i &lt; a.length; i++) {\n    int key = a[i], j = i - 1;\n    while (j &gt;= 0 &amp;&amp; a[j] &gt; key) {\n        a[j + 1] = a[j]; j--; shifts++;\n    }\n    a[j + 1] = key;\n}\nSystem.out.println(shifts);</pre>",
+        "prompt": "<p>How many shifts does Insertion Sort perform on the nearly-sorted array below?</p>\n<pre>int[] a = {1, 2, 4, 3, 5};\nint shifts = 0;\nfor (int i = 1; i &lt; a.length; i++) {\n    int key = a[i], j = i - 1;\n    while (j &gt;= 0 &amp;&amp; a[j] &gt; key) {\n        a[j + 1] = a[j];\n        j--;\n        shifts++;\n    }\n    a[j + 1] = key;\n}\nSystem.out.println(shifts);</pre>",
         "options": [
           "<code>0</code>",
           "<code>1</code>",
@@ -2674,7 +2717,7 @@
         "level": "6. Merge & Quick Sort",
         "kind": "Java Output",
         "difficulty": 2,
-        "prompt": "<p>Trace <strong>Lomuto Partition</strong> on <code>{10, 80, 30, 90, 40, 50, 70}</code> (pivot = <code>a[high] = 70</code>). What does it print?</p>\n<pre>static int partition(int[] a, int low, int high) {\n    int pivot = a[high], i = low - 1;\n    for (int j = low; j &lt; high; j++) {\n        if (a[j] &lt;= pivot) {\n            i++;\n            int t = a[i]; a[i] = a[j]; a[j] = t;\n        }\n    }\n    int t = a[i + 1]; a[i + 1] = a[high]; a[high] = t;\n    return i + 1;\n}\n// Output: returnedIndex + \" \" + Arrays.toString(a)</pre>",
+        "prompt": "<p>Trace <strong>Lomuto Partition</strong> on <code>{10, 80, 30, 90, 40, 50, 70}</code> (pivot = <code>a[high] = 70</code>). What does it print?</p>\n<pre>static int partition(int[] a, int low, int high) {\n    int pivot = a[high], i = low - 1;\n    for (int j = low; j &lt; high; j++) {\n        if (a[j] &lt;= pivot) {\n            i++;\n            int t = a[i];\n            a[i] = a[j];\n            a[j] = t;\n        }\n    }\n    int t = a[i + 1];\n    a[i + 1] = a[high];\n    a[high] = t;\n    return i + 1;\n}\n// Output: returnedIndex + \" \" + Arrays.toString(a)</pre>",
         "options": [
           "<code>4 [10, 30, 40, 50, 70, 90, 80]</code>",
           "<code>4 [10, 30, 40, 50, 70, 80, 90]</code>",
@@ -2731,6 +2774,2921 @@
         ],
         "answer": 1,
         "explanation": "Merge Sort guarantees <code>O(n log n)</code> worst-case time and stability using <code>O(n)</code> temp space; Quick Sort is in-place (excluding stack frames), cache-friendly, unstable, and <code>O(n^2)</code> worst-case."
+      }
+    ];
+
+    /*
+     * =========================================================================
+     * TOPIC 10 QUESTION BANK (42 Easy → Intermediate → Hard Java MCQs — Stack)
+     * =========================================================================
+     * Breakdown: 12 Easy (1) · 21 Intermediate (2) · 9 Hard (3)
+     *
+     * Curriculum Map (aligned with Testpad Topic 10 Stack — 19 items + syllabus):
+     *   - 1. Stack Fundamentals & LIFO (Q1–Q8)      : LIFO, O(1) ops, Push/Pop traces, * pop strings,
+     *                                                   valid/invalid permutations, binary conversion, ArrayDeque.
+     *   - 2. Array Implementation (Q9–Q16)          : top=-1, isEmpty/isFull, overflow/underflow, pre/post-inc
+     *                                                   bugs, query trace, string reversal, dynamic resize, 2-stacks.
+     *   - 3. Linked-List Implementation (Q17–Q24)   : Head vs tail O(1)/O(n), Node push/pop, cycle bug,
+     *                                                   list trace, array vs LL trade-offs, recursive & swap traces.
+     *   - 4. Expression Conversion & Eval (Q25–Q33) : Precedence, Infix→Postfix/Prefix, Postfix/Prefix eval,
+     *                                                   operand-order subtraction/division traps, complex traces.
+     *   - 5. Classic Patterns & Hard Traces (Q34–Q42): Balanced brackets, min bracket reversals, Min Stack
+     *                                                   (aux & O(1) encoding), Next Greater Element, 2-stack queue, sort stack.
+     * =========================================================================
+     */
+    const STACK_QUESTION_BANK = [
+      {
+        "id": 101,
+        "title": "LIFO Principle & Core Stack Complexities",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement accurately describes a <strong>Stack</strong> ADT and its standard operations (<code>push</code>, <code>pop</code>, <code>peek</code>)?</p>",
+        "options": [
+          "FIFO (First-In, First-Out); <code>push</code> is <code>O(1)</code> and <code>pop</code> is <code>O(n)</code>",
+          "LIFO (Last-In, First-Out); <code>push</code>, <code>pop</code>, and <code>peek</code> all run in <code>O(1)</code> time",
+          "LIFO (Last-In, First-Out); <code>peek</code> removes the bottom element in <code>O(1)</code> time",
+          "Random-access structure; any middle element can be removed in <code>O(1)</code> time"
+        ],
+        "answer": 1,
+        "explanation": "A Stack follows <strong>LIFO</strong> (Last-In, First-Out): insertions (<code>push</code>), deletions (<code>pop</code>), and top inspection (<code>peek</code>) all happen at one end (the top) in <code>O(1)</code> time."
+      },
+      {
+        "id": 102,
+        "title": "Push & Pop Value Sequence Trace",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>The following sequence of operations is performed on an initially empty stack:</p>\n<pre>PUSH(10), PUSH(20), POP, PUSH(10), PUSH(20), POP, POP, POP, PUSH(20), POP</pre>\n<p>What is the exact sequence of values popped out?</p>",
+        "options": [
+          "<code>20, 10, 20, 10, 20</code>",
+          "<code>20, 20, 10, 10, 20</code>",
+          "<code>10, 20, 20, 10, 20</code>",
+          "<code>20, 20, 10, 20, 10</code>"
+        ],
+        "answer": 1,
+        "explanation": "Step-by-step stack (top on right): <code>[10,20]</code> → pop <b>20</b>; push 10,20 → <code>[10,10,20]</code> → pop <b>20</b>, pop <b>10</b>, pop <b>10</b> → <code>[]</code>; push 20 → pop <b>20</b>. Sequence: <code>20, 20, 10, 10, 20</code>."
+      },
+      {
+        "id": 103,
+        "title": "Letter-Push & Asterisk-Pop String Trace",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>Each letter pushes that character onto an initially empty stack, and each <code>*</code> performs a <code>pop</code> operation:</p>\n<pre>COD*E**QUO***TI***E*NT**</pre>\n<p>What sequence of letters is popped out?</p>",
+        "options": [
+          "<code>DEOOQUICTEETN</code>",
+          "<code>DEOOUQITCETN</code>",
+          "<code>DOEOUQITECNT</code>",
+          "<code>DEOOUQICETNT</code>"
+        ],
+        "answer": 1,
+        "explanation": "Trace pops at each <code>*</code>: <code>COD*</code>→<b>D</b>; <code>E**</code>→<b>EO</b> (left: <code>C</code>); <code>QUO***</code>→<b>OUQ</b> (left: <code>C</code>); <code>TI***</code>→<b>ITC</b> (empty); <code>E*</code>→<b>E</b>; <code>NT**</code>→<b>TN</b>. Combined: <code>DEOOUQITCETN</code>."
+      },
+      {
+        "id": 104,
+        "title": "Java ArrayDeque Stack Operations Output",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>What does the following Java code print?</p>\n<pre>Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;();\nst.push(5);\nst.push(12);\nst.push(8);\nSystem.out.print(st.peek() + \" \");\nst.pop();\nst.push(st.pop() + 3);\nSystem.out.println(st.pop() + \" \" + st.size());</pre>",
+        "options": [
+          "<code>8 15 1</code>",
+          "<code>5 15 1</code>",
+          "<code>8 11 2</code>",
+          "<code>12 8 1</code>"
+        ],
+        "answer": 0,
+        "explanation": "After pushing <code>5, 12, 8</code>, top is <code>8</code>, so <code>peek()</code> prints <code>8</code>. Next <code>st.pop()</code> discards <code>8</code>, then <code>st.pop() + 3</code> pops <code>12</code> and pushes <code>15</code>. Finally <code>st.pop()</code> prints <code>15</code> with <code>1</code> element (<code>5</code>) left."
+      },
+      {
+        "id": 105,
+        "title": "Impossible Stack Pop Permutation (1, 2, 3, 4)",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>The integers <code>1, 2, 3, 4</code> are pushed onto a stack in that exact order, and pops may occur at any valid point between pushes. Which permutation can <strong>never</strong> be produced as the pop sequence?</p>",
+        "options": [
+          "<code>1, 2, 3, 4</code>",
+          "<code>4, 3, 2, 1</code>",
+          "<code>4, 2, 3, 1</code>",
+          "<code>3, 2, 4, 1</code>"
+        ],
+        "answer": 2,
+        "explanation": "To pop <code>4</code> first, <code>1, 2, 3</code> must already be inside the stack with <code>3</code> above <code>2</code> and <code>2</code> above <code>1</code>. Therefore <code>3</code> must be popped before <code>2</code>, making <code>4, 2, 3, 1</code> impossible."
+      },
+      {
+        "id": 201,
+        "fromWord": true,
+        "title": "Stack LIFO Principle",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which principle is followed by a stack data structure?</p>",
+        "options": [
+          "First In, First Out",
+          "Last In, First Out",
+          "First In, Last Out only for arrays",
+          "Random access"
+        ],
+        "answer": 1,
+        "explanation": "A stack operates on the Last-In, First-Out (LIFO) principle regardless of whether it is backed by an array or a linked list: the most recently pushed item is popped first."
+      },
+      {
+        "id": 202,
+        "fromWord": true,
+        "title": "Inspecting Top with peek()",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which stack operation returns the top element without removing it?</p>",
+        "options": [
+          "<code>push()</code>",
+          "<code>pop()</code>",
+          "<code>peek()</code>",
+          "<code>removeAll()</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>peek()</code> inspects and returns the top element of the stack while leaving the stack unchanged, unlike <code>pop()</code> which removes it."
+      },
+      {
+        "id": 208,
+        "fromWord": true,
+        "title": "Top Element After Push/Pop Sequence",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>A stack initially contains no elements. The operations are:</p>\n<pre>push(10), push(20), pop(), push(30)</pre>\n<p>What is the top element?</p>",
+        "options": [
+          "<code>10</code>",
+          "<code>30</code>",
+          "<code>20</code>",
+          "Stack is empty"
+        ],
+        "answer": 1,
+        "explanation": "<code>push(10)</code> → <code>[10]</code>; <code>push(20)</code> → <code>[10, 20]</code>; <code>pop()</code> removes <code>20</code> → <code>[10]</code>; <code>push(30)</code> → <code>[10, 30]</code>. The top element is <code>30</code>."
+      },
+      {
+        "id": 240,
+        "fromWord": true,
+        "title": "Java Stack Push, Pop & Peek Output",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>What is the output of the following code?</p>\n<pre>Stack&lt;Integer&gt; st = new Stack&lt;&gt;();\n\nst.push(10);\nst.push(20);\nst.pop();\nst.push(30);\n\nSystem.out.println(st.peek());</pre>",
+        "options": [
+          "<code>10</code>",
+          "<code>30</code>",
+          "<code>20</code>",
+          "Compilation error"
+        ],
+        "answer": 1,
+        "explanation": "<code>push(10)</code>, <code>push(20)</code>, <code>pop()</code> leaves <code>[10]</code>, then <code>push(30)</code> puts <code>30</code> on top. <code>peek()</code> prints <code>30</code>."
+      },
+      {
+        "id": 241,
+        "fromWord": true,
+        "title": "Java Stack Peek & Size Output",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>Predict the output.</p>\n<pre>Stack&lt;Integer&gt; st = new Stack&lt;&gt;();\n\nst.push(7);\nst.push(9);\n\nSystem.out.println(st.peek() + \" \" + st.size());</pre>",
+        "options": [
+          "<code>7 2</code>",
+          "<code>9 1</code>",
+          "<code>7 1</code>",
+          "<code>9 2</code>"
+        ],
+        "answer": 3,
+        "explanation": "After pushing <code>7</code> and <code>9</code>, <code>peek()</code> returns <code>9</code> without removing it, and <code>size()</code> remains <code>2</code>. Output: <code>9 2</code>."
+      },
+      {
+        "id": 242,
+        "fromWord": true,
+        "title": "Java Stack Size After Operations",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>What will be printed?</p>\n<pre>Stack&lt;Integer&gt; s = new Stack&lt;&gt;();\n\ns.push(5);\ns.push(8);\ns.pop();\ns.push(1);\n\nSystem.out.println(s.size());</pre>",
+        "options": [
+          "<code>2</code>",
+          "<code>3</code>",
+          "<code>1</code>",
+          "<code>4</code>"
+        ],
+        "answer": 0,
+        "explanation": "Two pushes (+2), one pop (-1), and one push (+1) leave 2 elements (<code>[5, 1]</code>) in the stack."
+      },
+      {
+        "id": 243,
+        "fromWord": true,
+        "title": "Java ArrayDeque pop() and peek()",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 1,
+        "prompt": "<p>What is the output of the following code using <code>ArrayDeque</code> as a stack?</p>\n<pre>Deque&lt;Integer&gt; d = new ArrayDeque&lt;&gt;();\n\nd.push(4);\nd.push(7);\n\nSystem.out.println(d.pop() + \" \" + d.peek());</pre>",
+        "options": [
+          "<code>4 7</code>",
+          "<code>7 7</code>",
+          "<code>4 4</code>",
+          "<code>7 4</code>"
+        ],
+        "answer": 3,
+        "explanation": "<code>push(4)</code> → <code>[4]</code>; <code>push(7)</code> → <code>[7, 4]</code>. <code>pop()</code> removes and returns <code>7</code>, and <code>peek()</code> returns the new top <code>4</code>, printing <code>7 4</code>."
+      },
+      {
+        "id": 106,
+        "title": "Valid Interleaved Push/Pop Orders (a, b, c)",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Suppose <code>push(a)</code> occurs before <code>push(b)</code>, which occurs before <code>push(c)</code>, and pops are interleaved arbitrarily. Which pop order is <strong>impossible</strong>?</p>",
+        "options": [
+          "<code>a b c</code>",
+          "<code>c b a</code>",
+          "<code>b a c</code>",
+          "<code>c a b</code>"
+        ],
+        "answer": 3,
+        "explanation": "For <code>c</code> to be popped first, both <code>a</code> and <code>b</code> must already be in the stack with <code>b</code> on top of <code>a</code>. Thus <code>b</code> must exit before <code>a</code>, so <code>c a b</code> is invalid (note: 5 of the 6 permutations are valid, matching Catalan number C₃ = 5)."
+      },
+      {
+        "id": 107,
+        "title": "Stack-Based Number Conversion Output",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does calling <code>convert(13)</code> print in Java?</p>\n<pre>static void convert(int n) {\n    Deque&lt;Integer&gt; s = new ArrayDeque&lt;&gt;();\n    while (n &gt; 0) {\n        s.push(n % 2);\n        n /= 2;\n    }\n    while (!s.isEmpty()) {\n        System.out.print(s.pop());\n    }\n}</pre>",
+        "options": [
+          "<code>1011</code> (binary of 13 in reverse order)",
+          "<code>1101</code> (binary representation of 13)",
+          "<code>31</code> (digits of 13 in reverse)",
+          "Nothing — infinite loop"
+        ],
+        "answer": 1,
+        "explanation": "Repeatedly pushing <code>n % 2</code> places the LSB at the bottom and MSB on top: <code>13→1, 6→0, 3→1, 1→1</code>. Popping reverses the remainders, printing <code>1101</code> (13 in binary)."
+      },
+      {
+        "id": 108,
+        "title": "Java ArrayDeque vs java.util.Stack Behavior",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java API",
+        "difficulty": 2,
+        "prompt": "<p>In modern Java, <code>Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;();</code> is preferred over <code>java.util.Stack</code>. What happens if you call <code>st.peek()</code> and then <code>st.pop()</code> on an <strong>empty</strong> <code>ArrayDeque</code>?</p>",
+        "options": [
+          "Both throw <code>EmptyStackException</code>",
+          "<code>peek()</code> returns <code>null</code>, while <code>pop()</code> throws <code>NoSuchElementException</code>",
+          "<code>peek()</code> returns <code>-1</code>, while <code>pop()</code> returns <code>null</code>",
+          "Both return <code>null</code> without throwing an exception"
+        ],
+        "answer": 1,
+        "explanation": "Unlike legacy <code>java.util.Stack</code> (which extends synchronized <code>Vector</code> and throws <code>EmptyStackException</code> on both), <code>ArrayDeque.peek()</code> returns <code>null</code> when empty, whereas <code>ArrayDeque.pop()</code> throws <code>NoSuchElementException</code>."
+      },
+      {
+        "id": 244,
+        "fromWord": true,
+        "title": "Reversing Characters Using Java Stack",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Predict the output of this Java code.</p>\n<pre>Stack&lt;Character&gt; s = new Stack&lt;&gt;();\n\nfor (char c : \"ABC\".toCharArray()) {\n    s.push(c);\n}\n\nwhile (!s.empty()) {\n    System.out.print(s.pop());\n}</pre>",
+        "options": [
+          "<code>ABC</code>",
+          "<code>CBA</code>",
+          "<code>BAC</code>",
+          "<code>ACB</code>"
+        ],
+        "answer": 1,
+        "explanation": "Pushing <code>A</code>, <code>B</code>, <code>C</code> and popping until empty reverses the string order, printing <code>CBA</code>."
+      },
+      {
+        "id": 245,
+        "fromWord": true,
+        "title": "Java Stack.search() 1-Based Indexing",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output of the following code?</p>\n<pre>Stack&lt;Integer&gt; s = new Stack&lt;&gt;();\n\ns.push(10);\ns.push(20);\n\nSystem.out.println(s.search(20));</pre>",
+        "options": [
+          "<code>1</code>",
+          "<code>0</code>",
+          "<code>2</code>",
+          "<code>-1</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>java.util.Stack.search(obj)</code> returns the 1-based distance from the top of the stack. Since <code>20</code> is at the top, <code>search(20)</code> returns <code>1</code>."
+      },
+      {
+        "id": 247,
+        "fromWord": true,
+        "title": "EmptyStackException on Empty Stack.pop()",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>What happens when this Java code executes?</p>\n<pre>Stack&lt;Integer&gt; s = new Stack&lt;&gt;();\n\nSystem.out.println(s.pop());</pre>",
+        "options": [
+          "It prints <code>null</code>",
+          "It prints <code>0</code>",
+          "It throws <code>EmptyStackException</code>",
+          "It throws <code>ArrayIndexOutOfBoundsException</code>"
+        ],
+        "answer": 2,
+        "explanation": "Calling <code>pop()</code> on an empty <code>java.util.Stack</code> throws <code>java.util.EmptyStackException</code>."
+      },
+      {
+        "id": 248,
+        "fromWord": true,
+        "title": "Nested pop() + peek() Evaluation",
+        "level": "1. Stack Fundamentals & LIFO",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What is the output of the following Java code?</p>\n<pre>Stack&lt;Integer&gt; s = new Stack&lt;&gt;();\n\ns.push(2);\ns.push(4);\n\ns.push(s.pop() + s.peek());\n\nSystem.out.println(s.pop() + \" \" + s.size());</pre>",
+        "options": [
+          "<code>4 1</code>",
+          "<code>6 1</code>",
+          "<code>6 2</code>",
+          "<code>4 2</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>s.pop()</code> returns <code>4</code> (leaving <code>[2]</code>); <code>s.peek()</code> returns <code>2</code>. <code>4 + 2 = 6</code> is pushed → <code>[2, 6]</code>. Then <code>s.pop()</code> returns <code>6</code> and <code>s.size()</code> is <code>1</code>. Output: <code>6 1</code>."
+      },
+      {
+        "id": 109,
+        "title": "Array Stack Boundary Conditions (top = -1)",
+        "level": "2. Array Implementation",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>An array-backed stack uses <code>int[] arr = new int[SIZE];</code> with <code>int top = -1;</code>. Which pair of expressions correctly checks <code>isEmpty()</code> and <code>isFull()</code>?</p>",
+        "options": [
+          "<code>top == 0</code> and <code>top == SIZE</code>",
+          "<code>top == -1</code> and <code>top == SIZE - 1</code>",
+          "<code>top == -1</code> and <code>top == SIZE</code>",
+          "<code>top &lt;= 0</code> and <code>top == SIZE - 1</code>"
+        ],
+        "answer": 1,
+        "explanation": "Valid indices span <code>0</code> to <code>SIZE - 1</code>. When empty, <code>top == -1</code>; when the last slot <code>SIZE - 1</code> is occupied, <code>top == SIZE - 1</code> (full)."
+      },
+      {
+        "id": 110,
+        "title": "Stack Overflow vs Stack Underflow",
+        "level": "2. Array Implementation",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a fixed-capacity array implementation of a Stack, when do <strong>Stack Overflow</strong> and <strong>Stack Underflow</strong> occur?</p>",
+        "options": [
+          "Overflow on <code>pop()</code> when full; Underflow on <code>push()</code> when empty",
+          "Overflow on <code>push()</code> when <code>top == capacity - 1</code>; Underflow on <code>pop()</code>/<code>peek()</code> when <code>top == -1</code>",
+          "Overflow only in linked-list stacks; Underflow only in array stacks",
+          "Overflow when <code>top == 0</code>; Underflow when <code>top == capacity</code>"
+        ],
+        "answer": 1,
+        "explanation": "Attempting to <code>push</code> into a full fixed array (<code>top == capacity - 1</code>) causes <strong>Overflow</strong>; attempting to <code>pop</code> or <code>peek</code> from an empty stack (<code>top == -1</code>) causes <strong>Underflow</strong>."
+      },
+      {
+        "id": 111,
+        "title": "Correct Array-Based Push & Pop Methods",
+        "level": "2. Array Implementation",
+        "kind": "Code Correctness",
+        "difficulty": 1,
+        "prompt": "<p>Given <code>int[] arr = new int[SIZE]; int top = -1;</code>, which Java implementation of <code>push</code> and <code>pop</code> (returning <code>-1</code> on underflow) is completely bug-free?</p>",
+        "options": [
+          "<pre>boolean push(int x) {\n    if (top == SIZE - 1) return false;\n    arr[top++] = x;\n    return true;\n}\nint pop() {\n    if (top == -1) return -1;\n    return arr[--top];\n}</pre>",
+          "<pre>boolean push(int x) {\n    if (top == SIZE - 1) return false;\n    arr[++top] = x;\n    return true;\n}\nint pop() {\n    if (top == -1) return -1;\n    return arr[top--];\n}</pre>",
+          "<pre>boolean push(int x) {\n    if (top == SIZE) return false;\n    arr[++top] = x;\n    return true;\n}\nint pop() {\n    if (top == 0) return -1;\n    return arr[top--];\n}</pre>",
+          "<pre>boolean push(int x) {\n    arr[++top] = x;\n    return top &lt; SIZE;\n}\nint pop() {\n    return top == -1 ? -1 : arr[--top];\n}</pre>"
+        ],
+        "answer": 1,
+        "explanation": "With <code>top = -1</code>, <code>push</code> must guard <code>top == SIZE - 1</code> and pre-increment <code>arr[++top]</code>, while <code>pop</code> must guard <code>top == -1</code> and post-decrement <code>arr[top--]</code>. Option A writes to <code>arr[-1]</code> on the first push!"
+      },
+      {
+        "id": 203,
+        "fromWord": true,
+        "title": "Definition of Stack Underflow",
+        "level": "2. Array Implementation",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is stack underflow?</p>",
+        "options": [
+          "Attempting to remove an element from an empty stack",
+          "Attempting to insert an element into a full stack",
+          "Searching for an element that does not exist",
+          "Removing the bottom element from a non-empty stack"
+        ],
+        "answer": 0,
+        "explanation": "Stack underflow occurs when <code>pop()</code> or <code>peek()</code> is attempted on an empty stack (no elements available to remove or inspect)."
+      },
+      {
+        "id": 204,
+        "fromWord": true,
+        "title": "When Stack Overflow Occurs",
+        "level": "2. Array Implementation",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>When does stack overflow occur in a fixed-capacity array implementation?</p>",
+        "options": [
+          "When the stack becomes empty",
+          "When the first element is inserted",
+          "When an element is removed",
+          "When an insertion is attempted after the stack is full"
+        ],
+        "answer": 3,
+        "explanation": "In a fixed-size array stack, attempting to <code>push()</code> a new element when <code>top == capacity - 1</code> (already full) causes stack overflow."
+      },
+      {
+        "id": 205,
+        "fromWord": true,
+        "title": "Initial Value of top in Empty Array Stack",
+        "level": "2. Array Implementation",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a standard array-based stack implementation, what is the initial value of <code>top</code> when the stack is empty?</p>",
+        "options": [
+          "<code>-1</code>",
+          "<code>0</code>",
+          "<code>1</code>",
+          "<code>MAX_SIZE</code>"
+        ],
+        "answer": 0,
+        "explanation": "Because valid array indices start at <code>0</code>, initializing <code>top = -1</code> unambiguously represents an empty stack."
+      },
+      {
+        "id": 206,
+        "fromWord": true,
+        "title": "Value of top After One push()",
+        "level": "2. Array Implementation",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>If <code>top = -1</code> represents an empty stack, what will be the value of <code>top</code> after one successful <code>push()</code> operation?</p>",
+        "options": [
+          "<code>-1</code>",
+          "<code>1</code>",
+          "<code>0</code>",
+          "<code>2</code>"
+        ],
+        "answer": 2,
+        "explanation": "During <code>push()</code>, <code>top</code> is incremented from <code>-1</code> to <code>0</code>, and the first element is placed at index <code>0</code>."
+      },
+      {
+        "id": 112,
+        "title": "Array Stack Query Execution Trace",
+        "level": "2. Array Implementation",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>An array stack has fixed capacity <code>3</code> (<code>top = -1</code>). Query <code>1 x</code> pushes <code>x</code> (ignored if full), and query <code>2</code> pops and prints the value (or <code>-1</code> if empty). What does the query stream print?</p>\n<pre>1 10,  1 20,  1 30,  1 40,  2,  1 50,  2,  2,  2,  2</pre>",
+        "options": [
+          "<code>40 50 30 20 10</code>",
+          "<code>30 50 20 10 -1</code>",
+          "<code>30 40 20 10 -1</code>",
+          "<code>30 50 20 -1 -1</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>10, 20, 30</code> fill capacity 3, so <code>1 40</code> overflows and is ignored. First <code>2</code> pops <b>30</b>; <code>1 50</code> fills slot 2 again; next four <code>2</code> queries pop <b>50</b>, <b>20</b>, <b>10</b>, then print <b>-1</b> on empty."
+      },
+      {
+        "id": 113,
+        "title": "Post-Increment vs Pre-Decrement Index Bug",
+        "level": "2. Array Implementation",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does this Java snippet print due to an indexing mistake?</p>\n<pre>int[] st = new int[5];\nint top = 0;\nst[top++] = 10;\nst[top++] = 20;\nSystem.out.println(st[top--]);</pre>",
+        "options": [
+          "<code>20</code>",
+          "<code>10</code>",
+          "<code>0</code>",
+          "Throws <code>ArrayIndexOutOfBoundsException</code>"
+        ],
+        "answer": 2,
+        "explanation": "When <code>top</code> tracks the <em>next free slot</em> (<code>st[top++] = x</code>), after two pushes <code>st = {10, 20, 0, 0, 0}</code> and <code>top == 2</code>. Reading <code>st[top--]</code> reads uninitialized <code>st[2]</code> (<code>0</code>) instead of <code>st[--top]</code> (<code>20</code>)."
+      },
+      {
+        "id": 114,
+        "title": "String Reversal Using Array Stack (Off-by-One Bug)",
+        "level": "2. Array Implementation",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does the following Java code print?</p>\n<pre>String s = \"JAVA\";\nchar[] st = new char[s.length()];\nint top = -1;\nfor (int i = 0; i &lt; s.length(); i++) {\n    st[++top] = s.charAt(i);\n}\nStringBuilder sb = new StringBuilder();\nwhile (top &gt; 0) {\n    sb.append(st[top--]);\n}\nSystem.out.println(sb.toString());</pre>",
+        "options": [
+          "<code>AVAJ</code>",
+          "<code>AVA</code>",
+          "<code>JAV</code>",
+          "<code>VAJ</code>"
+        ],
+        "answer": 1,
+        "explanation": "The loop pushes <code>'J','A','V','A'</code> so <code>top = 3</code>. Because the pop condition is <code>top &gt; 0</code> instead of <code>top &gt;= 0</code>, it stops when <code>top == 0</code>, leaving <code>st[0]</code> (<code>'J'</code>) unpopped and printing <code>AVA</code>."
+      },
+      {
+        "id": 115,
+        "title": "Dynamic Array Resizing Amortized Complexity",
+        "level": "2. Array Implementation",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>A stack backed by a resizable array starts at capacity <code>1</code> and <strong>doubles</strong> its capacity (<code>1 → 2 → 4 → 8 → ...</code>) whenever full. For <code>n</code> consecutive <code>push</code> operations, what are the worst-case single push and amortized push time complexities?</p>",
+        "options": [
+          "Single worst-case: <code>O(1)</code>; Amortized: <code>O(1)</code>",
+          "Single worst-case: <code>O(n)</code>; Amortized: <code>O(1)</code>",
+          "Single worst-case: <code>O(n)</code>; Amortized: <code>O(log n)</code>",
+          "Single worst-case: <code>O(log n)</code>; Amortized: <code>O(1)</code>"
+        ],
+        "answer": 1,
+        "explanation": "A resize copies all existing elements in <code>O(n)</code> worst-case time, but total copies across <code>n</code> pushes sum to at most <code>1 + 2 + 4 + ... + n &lt; 2n</code>, yielding <code>O(1)</code> amortized time per push."
+      },
+      {
+        "id": 116,
+        "title": "Two Stacks in a Single Array Trace",
+        "level": "2. Array Implementation",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Stack 1 grows rightward from index <code>0</code> (<code>top1 = -1</code>) and Stack 2 grows leftward from <code>n - 1</code> (<code>top2 = n</code>) inside one array of size <code>n = 4</code>. What does this code print?</p>\n<pre>int[] a = new int[4];\nint top1 = -1;\nint top2 = 4;\nif (top1 + 1 &lt; top2) a[++top1] = 5;\nif (top1 + 1 &lt; top2) a[--top2] = 9;\nif (top1 + 1 &lt; top2) a[++top1] = 3;\nif (top1 + 1 &lt; top2) a[--top2] = 7;\nif (top1 + 1 &lt; top2) a[++top1] = 8;\nSystem.out.println(Arrays.toString(a) + \" \" + (top1 + 1 == top2));</pre>",
+        "options": [
+          "<code>[5, 8, 7, 9] true</code>",
+          "<code>[5, 3, 7, 9] true</code>",
+          "<code>[5, 3, 8, 9] false</code>",
+          "<code>[5, 3, 7, 9] false</code>"
+        ],
+        "answer": 1,
+        "explanation": "Operations place <code>a[0]=5</code> (<code>top1=0</code>), <code>a[3]=9</code> (<code>top2=3</code>), <code>a[1]=3</code> (<code>top1=1</code>), <code>a[2]=7</code> (<code>top2=2</code>). Now <code>top1 + 1 == top2</code> (<code>2 == 2</code>), so the array is full and <code>8</code> is rejected. Prints <code>[5, 3, 7, 9] true</code>."
+      },
+      {
+        "id": 117,
+        "title": "Linked-List Stack: Head vs Tail Operations",
+        "level": "3. Linked-List Implementation",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Evaluate both statements for a Stack implemented using a <strong>singly linked list</strong> (with a single <code>head</code> pointer):</p>\n<p><strong>(i)</strong> In <code>push</code>, if nodes are inserted at the beginning, then in <code>pop</code>, nodes must be removed from the end.<br>\n<strong>(ii)</strong> In <code>push</code>, if nodes are inserted at the end, then in <code>pop</code>, nodes must be removed from the beginning.</p>",
+        "options": [
+          "Only (i) is true",
+          "Only (ii) is true",
+          "Both (i) and (ii) are true",
+          "None of the above"
+        ],
+        "answer": 3,
+        "explanation": "Inserting at one end and removing from the opposite end implements a <strong>Queue (FIFO)</strong>, not a Stack (LIFO), and removing from the tail takes <code>O(n)</code>. A Stack must both insert (<code>push</code>) and remove (<code>pop</code>) at the <strong>head</strong> in <code>O(1)</code>."
+      },
+      {
+        "id": 118,
+        "title": "Correct Linked-List Push & Pop in Java",
+        "level": "3. Linked-List Implementation",
+        "kind": "Code Correctness",
+        "difficulty": 1,
+        "prompt": "<p>With <code>Node top = null;</code>, which pair of Java methods correctly implements <code>push</code> and <code>pop</code> on a singly linked-list stack?</p>",
+        "options": [
+          "<pre>void push(int x) {\n    Node n = new Node(x);\n    top = n;\n    n.next = top;\n}\nint pop() {\n    if (top == null) return -1;\n    int v = top.data;\n    top = top.next;\n    return v;\n}</pre>",
+          "<pre>void push(int x) {\n    Node n = new Node(x);\n    n.next = top;\n    top = n;\n}\nint pop() {\n    if (top == null) return -1;\n    int v = top.data;\n    top = top.next;\n    return v;\n}</pre>",
+          "<pre>void push(int x) {\n    Node n = new Node(x);\n    n.next = top;\n    top = n;\n}\nint pop() {\n    if (top == null) return -1;\n    top = top.next;\n    return top.data;\n}</pre>",
+          "<pre>void push(int x) {\n    Node n = new Node(x);\n    top.next = n;\n    top = n;\n}\nint pop() {\n    return top == null ? -1 : top.data;\n}</pre>"
+        ],
+        "answer": 1,
+        "explanation": "In <code>push</code>, link <code>n.next = top</code> <em>before</em> moving <code>top = n</code>. In <code>pop</code>, check <code>top == null</code>, save <code>top.data</code> <em>before</em> advancing <code>top = top.next</code>, and return the saved value."
+      },
+      {
+        "id": 207,
+        "fromWord": true,
+        "title": "Linked-List Stack Time Complexity at Head",
+        "level": "3. Linked-List Implementation",
+        "kind": "Complexity",
+        "difficulty": 1,
+        "prompt": "<p>What is the time complexity of both <code>push()</code> and <code>pop()</code> for a stack implemented using a linked list with its top at the head?</p>",
+        "options": [
+          "<code>O(n)</code>",
+          "<code>O(log n)</code>",
+          "<code>O(n^2)</code>",
+          "<code>O(1)</code>"
+        ],
+        "answer": 3,
+        "explanation": "Inserting and deleting at the head of a singly linked list only updates a constant number of pointers, taking <code>O(1)</code> time."
+      },
+      {
+        "id": 119,
+        "title": "Pointer Reassignment Order Bug (Self-Loop)",
+        "level": "3. Linked-List Implementation",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does this Java code print when <code>push</code> updates <code>top</code> before linking <code>n.next</code>?</p>\n<pre>Node top = new Node(10);\nNode n = new Node(20);\ntop = n;\nn.next = top;\nSystem.out.println(top.data + \" \" + top.next.data);</pre>",
+        "options": [
+          "<code>20 10</code>",
+          "<code>10 20</code>",
+          "<code>20 20</code>",
+          "Throws <code>NullPointerException</code>"
+        ],
+        "answer": 2,
+        "explanation": "Setting <code>top = n</code> first overwrites the reference to node <code>10</code>. Then <code>n.next = top</code> points <code>n.next</code> back to <code>n</code> itself (a cycle!), so both <code>top.data</code> and <code>top.next.data</code> print <code>20</code>."
+      },
+      {
+        "id": 120,
+        "title": "Linked-List Stack Operations & Chain State",
+        "level": "3. Linked-List Implementation",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Starting from an empty Linked-List Stack (<code>top = null</code>), we run:</p>\n<pre>push(10); push(20); pop(); push(30); push(40); pop();</pre>\n<p>What is the resulting chain starting from <code>top</code>?</p>",
+        "options": [
+          "<code>10 -&gt; 30 -&gt; null</code>",
+          "<code>30 -&gt; 10 -&gt; null</code>",
+          "<code>40 -&gt; 10 -&gt; null</code>",
+          "<code>30 -&gt; 20 -&gt; 10 -&gt; null</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>push(10)</code>→<code>10</code>; <code>push(20)</code>→<code>20-&gt;10</code>; <code>pop()</code>→<code>10</code>; <code>push(30)</code>→<code>30-&gt;10</code>; <code>push(40)</code>→<code>40-&gt;30-&gt;10</code>; <code>pop()</code>→<code>30-&gt;10-&gt;null</code>."
+      },
+      {
+        "id": 121,
+        "title": "Array Stack vs Linked-List Stack Trade-offs",
+        "level": "3. Linked-List Implementation",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which comparison between a fixed/dynamic <strong>Array Stack</strong> and a <strong>Linked-List Stack</strong> is most accurate?</p>",
+        "options": [
+          "Linked-List Stack uses less memory per element because it avoids array indexing.",
+          "Array Stack has better CPU cache locality and zero per-element pointer overhead, while Linked-List Stack guarantees worst-case <code>O(1)</code> <code>push</code> without fixed capacity limits.",
+          "Array Stack supports <code>O(1)</code> middle deletion, whereas Linked-List Stack does not.",
+          "Linked-List Stack has better cache locality because nodes are allocated consecutively."
+        ],
+        "answer": 1,
+        "explanation": "Arrays store elements contiguously (high cache locality, no <code>next</code> pointer overhead), whereas Linked-List Stacks avoid fixed capacity overflow and resize spikes at the cost of an extra <code>next</code> reference per node."
+      },
+      {
+        "id": 122,
+        "title": "Why Tail-Popping Fails O(1) in a Singly Linked List",
+        "level": "3. Linked-List Implementation",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Even if a singly linked list maintains both <code>head</code> and <code>tail</code> pointers, why is implementing <code>push</code> at <code>tail</code> and <code>pop</code> at <code>tail</code> inefficient?</p>",
+        "options": [
+          "Inserting at <code>tail</code> takes <code>O(n)</code> even with a <code>tail</code> pointer.",
+          "Deleting the <code>tail</code> node takes <code>O(n)</code> because moving <code>tail</code> backward requires finding the second-to-last node.",
+          "<code>head</code> becomes <code>null</code> after the second push.",
+          "It violates LIFO order."
+        ],
+        "answer": 1,
+        "explanation": "A singly linked node has no <code>prev</code> pointer. Removing <code>tail</code> requires traversing from <code>head</code> to find the node right before <code>tail</code>, making <code>pop()</code> <code>O(n)</code> instead of <code>O(1)</code>."
+      },
+      {
+        "id": 123,
+        "title": "Post-Order Recursive Print on Linked-List Stack",
+        "level": "3. Linked-List Implementation",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Values <code>1, 2, 3, 4</code> are pushed in order onto a Linked-List Stack (so <code>top</code> holds <code>4 -&gt; 3 -&gt; 2 -&gt; 1 -&gt; null</code>). What does <code>mystery(top)</code> print?</p>\n<pre>static void mystery(Node curr) {\n    if (curr == null) {\n        return;\n    }\n    mystery(curr.next);\n    System.out.print(curr.data + \" \");\n}</pre>",
+        "options": [
+          "<code>4 3 2 1</code>",
+          "<code>1 2 3 4</code>",
+          "<code>4 1 2 3</code>",
+          "<code>1 4 3 2</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>mystery(top)</code> recurses to <code>null</code> before printing on the unwind: it prints <code>1</code> first, then <code>2</code>, <code>3</code>, and <code>4</code> last—restoring the original insertion order <code>1 2 3 4</code>."
+      },
+      {
+        "id": 124,
+        "title": "Swapping Top Two Nodes in a Linked-List Stack",
+        "level": "3. Linked-List Implementation",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Currently <code>top</code> points to <code>30 -&gt; 20 -&gt; 10 -&gt; null</code>. After running the snippet below, what order is printed when popping all elements until empty?</p>\n<pre>Node first = top;\nNode second = top.next;\nfirst.next = second.next;\nsecond.next = first;\ntop = second;\nwhile (top != null) {\n    System.out.print(top.data + \" \");\n    top = top.next;\n}</pre>",
+        "options": [
+          "<code>30 20 10</code>",
+          "<code>20 30 10</code>",
+          "<code>20 10 30</code>",
+          "<code>10 20 30</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>first</code> is <code>30</code> and <code>second</code> is <code>20</code>. Setting <code>first.next = 10</code>, <code>second.next = 30</code>, and <code>top = second</code> rewires the chain to <code>20 -&gt; 30 -&gt; 10 -&gt; null</code>."
+      },
+      {
+        "id": 125,
+        "title": "Why Compilers Use Postfix & Prefix Notation",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is the main advantage of converting an <strong>Infix</strong> expression to <strong>Postfix (RPN)</strong> or <strong>Prefix</strong> before evaluation?</p>",
+        "options": [
+          "It reduces the number of operands in the expression by half.",
+          "It eliminates parentheses and encodes operator precedence directly in token order for single-pass <code>O(n)</code> stack evaluation.",
+          "It allows division by zero to be avoided automatically.",
+          "It enables evaluation without using any stack or recursion."
+        ],
+        "answer": 1,
+        "explanation": "Postfix and Prefix notations need no parentheses and have unambiguous precedence baked into token order, enabling a single left-to-right (Postfix) or right-to-left (Prefix) stack scan in <code>O(n)</code>."
+      },
+      {
+        "id": 209,
+        "fromWord": true,
+        "title": "Polish Notation Definition",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement correctly describes <strong>Polish notation</strong>?</p>",
+        "options": [
+          "The operator is written before its operands",
+          "The operator is written after its operands",
+          "The operator is always written between operands",
+          "Parentheses are required around every operation"
+        ],
+        "answer": 0,
+        "explanation": "Polish notation (prefix notation, e.g., <code>+ A B</code>) places each operator before its operands and requires no parentheses."
+      },
+      {
+        "id": 210,
+        "fromWord": true,
+        "title": "Reverse Polish Notation (RPN)",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p><strong>Reverse Polish notation</strong> is another name for:</p>",
+        "options": [
+          "Infix notation",
+          "Prefix notation",
+          "Fully parenthesised notation",
+          "Postfix notation"
+        ],
+        "answer": 3,
+        "explanation": "Reverse Polish Notation (RPN) places each operator after its operands (e.g., <code>A B +</code>), which is postfix notation."
+      },
+      {
+        "id": 211,
+        "fromWord": true,
+        "title": "Closing Parenthesis Rule in Infix-to-Postfix",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>During infix-to-postfix conversion using a stack, what should be done when a closing parenthesis <code>)</code> is encountered?</p>",
+        "options": [
+          "Push the closing parenthesis onto the stack",
+          "Immediately add the closing parenthesis to the postfix output",
+          "Pop operators until the matching <code>(</code> is found, and discard the parentheses",
+          "Remove all operators from the stack regardless of parentheses"
+        ],
+        "answer": 2,
+        "explanation": "On encountering <code>)</code>, all operators down to the matching <code>(</code> are popped and appended to the postfix output, and both <code>(</code> and <code>)</code> are discarded."
+      },
+      {
+        "id": 212,
+        "fromWord": true,
+        "title": "Infix to Postfix: A+B*C",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>What is the correct postfix expression for <code>A+B*C</code>?</p>",
+        "options": [
+          "<code>A B + C *</code>",
+          "<code>A B C + *</code>",
+          "<code>A B C * +</code>",
+          "<code>+ A * B C</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>*</code> has higher precedence than <code>+</code>, so <code>B * C</code> is grouped first (<code>B C *</code>), then added to <code>A</code>: <code>A B C * +</code>."
+      },
+      {
+        "id": 213,
+        "fromWord": true,
+        "title": "Infix to Postfix: (A+B)*C",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>Convert <code>(A+B)*C</code> into postfix notation.</p>",
+        "options": [
+          "<code>A B C * +</code>",
+          "<code>A B + C *</code>",
+          "<code>A B C + *</code>",
+          "<code>* + A B C</code>"
+        ],
+        "answer": 1,
+        "explanation": "Parentheses force <code>(A + B)</code> to evaluate first → <code>A B +</code>, then multiply by <code>C</code> → <code>A B + C *</code>."
+      },
+      {
+        "id": 126,
+        "title": "Infix to Postfix Conversion: (A-(B+C))*D",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the exact <strong>Postfix</strong> form of the infix expression <code>(A-(B+C))*D</code>?</p>",
+        "options": [
+          "<code>ABC-+D*</code>",
+          "<code>ABC+-D*</code>",
+          "<code>AB-C+D*</code>",
+          "<code>A-BC+*D</code>"
+        ],
+        "answer": 1,
+        "explanation": "Inner <code>(B+C)</code> becomes <code>BC+</code>; then <code>A-(BC+)</code> becomes <code>ABC+-</code>; finally multiplying by <code>D</code> gives <code>ABC+-D*</code>."
+      },
+      {
+        "id": 127,
+        "title": "Infix to Postfix with Exponent & Grouping",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Convert the infix expression <code>((x+y)^2)+((x-4)/3)</code> into <strong>Postfix</strong> notation (without spaces):</p>",
+        "options": [
+          "<code>xy+2^x4-3/+</code>",
+          "<code>xy2+^x43-/+</code>",
+          "<code>xy+2^x4-/3+</code>",
+          "<code>x+y2^x-43/+</code>"
+        ],
+        "answer": 0,
+        "explanation": "Left sub-expression: <code>(x+y)^2</code> → <code>xy+2^</code>. Right sub-expression: <code>(x-4)/3</code> → <code>x4-3/</code>. Combining with outer <code>+</code> produces <code>xy+2^x4-3/+</code>."
+      },
+      {
+        "id": 128,
+        "title": "Infix to Prefix Conversion Trace",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Convert the same infix expression <code>((x+y)^2)+((x-4)/3)</code> into <strong>Prefix</strong> notation (without spaces):</p>",
+        "options": [
+          "<code>+^+xy2/-x43</code>",
+          "<code>^+xy2+/-x43</code>",
+          "<code>++^xy2/-x43</code>",
+          "<code>+^+xy2-/x43</code>"
+        ],
+        "answer": 0,
+        "explanation": "Left term <code>((x+y)^2)</code> → <code>^+xy2</code>; right term <code>((x-4)/3)</code> → <code>/-x43</code>; joining with outer <code>+</code> yields <code>+^+xy2/-x43</code>."
+      },
+      {
+        "id": 129,
+        "title": "Postfix Expression Evaluation Trace",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Evaluate the following <strong>Postfix</strong> expression using a stack:</p>\n<pre>8 4 2 5 + - *</pre>",
+        "options": [
+          "<code>24</code>",
+          "<code>-24</code>",
+          "<code>-8</code>",
+          "<code>40</code>"
+        ],
+        "answer": 1,
+        "explanation": "Push <code>8, 4, 2, 5</code>. <code>+</code> evaluates <code>2 + 5 = 7</code> (stack: <code>[8, 4, 7]</code>). <code>-</code> evaluates <code>4 - 7 = -3</code> (stack: <code>[8, -3]</code>). <code>*</code> evaluates <code>8 * (-3) = -24</code>."
+      },
+      {
+        "id": 130,
+        "title": "Mid-Evaluation Stack Snapshot (Postfix)",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>The postfix expression below is evaluated left-to-right using a stack:</p>\n<pre>8 2 3 ^ / 2 3 * + 5 1 * -</pre>\n<p>What are the <strong>top two elements</strong> of the stack (<code>top, below-top</code>) immediately after the <strong>first <code>*</code></strong> is evaluated?</p>",
+        "options": [
+          "<code>6 1</code>",
+          "<code>5 7</code>",
+          "<code>3 2</code>",
+          "<code>1 5</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>8,2,3</code> → <code>^</code> pushes <code>2^3 = 8</code> (stack <code>[8, 8]</code>) → <code>/</code> pushes <code>8/8 = 1</code> (stack <code>[1]</code>) → push <code>2, 3</code> → first <code>*</code> pops <code>3, 2</code> and pushes <code>6</code>. Stack is <code>[1, 6]</code>, so top two are <code>6 1</code>."
+      },
+      {
+        "id": 131,
+        "title": "Prefix Expression Evaluation Trace",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Evaluate the following <strong>Prefix</strong> expression (scanning right-to-left):</p>\n<pre>+ - * 2 3 5 / ^ 2 3 4</pre>",
+        "options": [
+          "<code>1</code>",
+          "<code>3</code>",
+          "<code>9</code>",
+          "<code>-1</code>"
+        ],
+        "answer": 1,
+        "explanation": "Scanning right-to-left: push <code>4, 3, 2</code> → <code>^</code> gives <code>2^3 = 8</code> → <code>/</code> gives <code>8/4 = 2</code>; push <code>5, 3, 2</code> → <code>*</code> gives <code>2*3 = 6</code> → <code>-</code> gives <code>6-5 = 1</code>; finally <code>+</code> gives <code>1 + 2 = 3</code>."
+      },
+      {
+        "id": 214,
+        "fromWord": true,
+        "title": "Infix to Postfix: (A-B)/(C+D)",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the postfix expression for <code>(A-B)/(C+D)</code>?</p>",
+        "options": [
+          "<code>A B C D + - /</code>",
+          "<code>A B - C D / +</code>",
+          "<code>A B - C / D +</code>",
+          "<code>A B - C D + /</code>"
+        ],
+        "answer": 3,
+        "explanation": "<code>(A - B)</code> converts to <code>A B -</code>, <code>(C + D)</code> converts to <code>C D +</code>, and dividing them yields <code>A B - C D + /</code>."
+      },
+      {
+        "id": 215,
+        "fromWord": true,
+        "title": "Infix to Postfix: (A+B)*(C-D)",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the correct postfix notation for <code>(A+B)*(C-D)</code>?</p>",
+        "options": [
+          "<code>A B C D - + *</code>",
+          "<code>A B + C D * -</code>",
+          "<code>A B + C D - *</code>",
+          "<code>A B + C D - +</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>(A + B)</code> → <code>A B +</code> and <code>(C - D)</code> → <code>C D -</code>. Applying <code>*</code> gives <code>A B + C D - *</code>."
+      },
+      {
+        "id": 216,
+        "fromWord": true,
+        "title": "Infix to Postfix: A*(B+C*D)",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Convert <code>A*(B+C*D)</code> into postfix notation.</p>",
+        "options": [
+          "<code>A B C D * + *</code>",
+          "<code>A B + C D * *</code>",
+          "<code>A B C + D * *</code>",
+          "<code>A B * C D + *</code>"
+        ],
+        "answer": 0,
+        "explanation": "Inside parentheses, <code>C * D</code> → <code>C D *</code>, then <code>B + (C D *)</code> → <code>B C D * +</code>. Multiplying by <code>A</code> gives <code>A B C D * + *</code>."
+      },
+      {
+        "id": 217,
+        "fromWord": true,
+        "title": "Left-Associative Postfix: A/B*C",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Convert <code>A/B*C</code> into postfix notation.</p>",
+        "options": [
+          "<code>A B / C *</code>",
+          "<code>A B C * /</code>",
+          "<code>A B C / *</code>",
+          "<code>A / B C *</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>/</code> and <code>*</code> share the same precedence and are left-associative: <code>(A / B) * C</code> → <code>(A B /) * C</code> → <code>A B / C *</code>."
+      },
+      {
+        "id": 219,
+        "fromWord": true,
+        "title": "Infix to Prefix: A+B*C",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Convert <code>A+B*C</code> into prefix notation.</p>",
+        "options": [
+          "<code>* + A B C</code>",
+          "<code>+ A * B C</code>",
+          "<code>+ * A B C</code>",
+          "<code>A + B * C</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>*</code> has higher precedence: <code>B * C</code> → <code>* B C</code>, then <code>A + (* B C)</code> → <code>+ A * B C</code>."
+      },
+      {
+        "id": 220,
+        "fromWord": true,
+        "title": "Infix to Prefix: (A-B)/C",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the correct prefix expression for <code>(A-B)/C</code>?</p>",
+        "options": [
+          "<code>- / A B C</code>",
+          "<code>/ A - B C</code>",
+          "<code>- A / B C</code>",
+          "<code>/ - A B C</code>"
+        ],
+        "answer": 3,
+        "explanation": "<code>(A - B)</code> → <code>- A B</code>, then dividing by <code>C</code> yields <code>/ - A B C</code>."
+      },
+      {
+        "id": 221,
+        "fromWord": true,
+        "title": "Infix to Prefix: (A+B)*(C-D)",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Which is the correct prefix expression for <code>(A+B)*(C-D)</code>?</p>",
+        "options": [
+          "<code>+ A * B - C D</code>",
+          "<code>* A + B - C D</code>",
+          "<code>* + A B - C D</code>",
+          "<code>- * A B + C D</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>(A + B)</code> → <code>+ A B</code> and <code>(C - D)</code> → <code>- C D</code>. Combining with <code>*</code> produces <code>* + A B - C D</code>."
+      },
+      {
+        "id": 222,
+        "fromWord": true,
+        "title": "Infix to Prefix: A*(B+C)-D",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Convert <code>A*(B+C)-D</code> into prefix notation.</p>",
+        "options": [
+          "<code>- * A + B C D</code>",
+          "<code>* A - + B C D</code>",
+          "<code>- A * B + C D</code>",
+          "<code>+ * A B - C D</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>(B + C)</code> → <code>+ B C</code>; <code>A * (+ B C)</code> → <code>* A + B C</code>; subtracting <code>D</code> gives <code>- * A + B C D</code>."
+      },
+      {
+        "id": 223,
+        "fromWord": true,
+        "title": "Nested Prefix Conversion: A+(B-C)*D",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Convert <code>A+(B-C)*D</code> into prefix notation.</p>",
+        "options": [
+          "<code>+ A - B * C D</code>",
+          "<code>+ A * - B C D</code>",
+          "<code>* + A B - C D</code>",
+          "<code>- + A B * C D</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>(B - C)</code> → <code>- B C</code>; <code>(- B C) * D</code> → <code>* - B C D</code>; adding <code>A</code> gives <code>+ A * - B C D</code>."
+      },
+      {
+        "id": 225,
+        "fromWord": true,
+        "title": "Evaluate Postfix: 5 3 + 2 *",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Evaluate the postfix expression: <code>5 3 + 2 *</code></p>",
+        "options": [
+          "<code>14</code>",
+          "<code>16</code>",
+          "<code>13</code>",
+          "<code>20</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>5 3 +</code> evaluates to <code>8</code>; then <code>8 2 *</code> evaluates to <code>8 * 2 = 16</code>."
+      },
+      {
+        "id": 226,
+        "fromWord": true,
+        "title": "Evaluate Postfix Subtraction: 9 2 3 * -",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the result of the following postfix expression? <code>9 2 3 * -</code></p>",
+        "options": [
+          "<code>3</code>",
+          "<code>5</code>",
+          "<code>1</code>",
+          "<code>-3</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>2 3 *</code> evaluates to <code>6</code>; then <code>9 6 -</code> evaluates to <code>9 - 6 = 3</code>."
+      },
+      {
+        "id": 227,
+        "fromWord": true,
+        "title": "Evaluate Postfix Division: 8 2 / 3 4 * +",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the result of evaluating: <code>8 2 / 3 4 * +</code></p>",
+        "options": [
+          "<code>4</code>",
+          "<code>12</code>",
+          "<code>14</code>",
+          "<code>16</code>"
+        ],
+        "answer": 3,
+        "explanation": "<code>8 / 2 = 4</code>; <code>3 * 4 = 12</code>; <code>4 + 12 = 16</code>."
+      },
+      {
+        "id": 228,
+        "fromWord": true,
+        "title": "Evaluate Postfix Grouping: 18 6 / 2 3 + *",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Evaluate the postfix expression: <code>18 6 / 2 3 + *</code></p>",
+        "options": [
+          "<code>6</code>",
+          "<code>15</code>",
+          "<code>10</code>",
+          "<code>18</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>18 / 6 = 3</code>; <code>2 + 3 = 5</code>; <code>3 * 5 = 15</code>."
+      },
+      {
+        "id": 229,
+        "fromWord": true,
+        "title": "Evaluate Multi-Step Postfix: 5 1 2 + 4 * + 3 -",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Evaluate the postfix expression: <code>5 1 2 + 4 * + 3 -</code></p>",
+        "options": [
+          "<code>11</code>",
+          "<code>15</code>",
+          "<code>14</code>",
+          "<code>17</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>1 + 2 = 3</code>; <code>3 * 4 = 12</code>; <code>5 + 12 = 17</code>; <code>17 - 3 = 14</code>."
+      },
+      {
+        "id": 231,
+        "fromWord": true,
+        "title": "Evaluate Prefix: + 7 * 2 3",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Evaluate the prefix expression: <code>+ 7 * 2 3</code></p>",
+        "options": [
+          "<code>13</code>",
+          "<code>27</code>",
+          "<code>20</code>",
+          "<code>17</code>"
+        ],
+        "answer": 0,
+        "explanation": "Evaluating right-to-left: <code>* 2 3 = 6</code>, then <code>+ 7 6 = 7 + 6 = 13</code>."
+      },
+      {
+        "id": 232,
+        "fromWord": true,
+        "title": "Evaluate Prefix Division: / + 8 4 3",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Evaluate the following prefix expression: <code>/ + 8 4 3</code></p>",
+        "options": [
+          "<code>3</code>",
+          "<code>4</code>",
+          "<code>6</code>",
+          "<code>12</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>+ 8 4 = 12</code>; then <code>/ 12 3 = 12 / 3 = 4</code>."
+      },
+      {
+        "id": 233,
+        "fromWord": true,
+        "title": "Evaluate Prefix Mul/Div: - * 8 3 / 12 4",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the result of the prefix expression? <code>- * 8 3 / 12 4</code></p>",
+        "options": [
+          "<code>18</code>",
+          "<code>27</code>",
+          "<code>21</code>",
+          "<code>24</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>* 8 3 = 24</code> and <code>/ 12 4 = 3</code>; subtracting gives <code>24 - 3 = 21</code>."
+      },
+      {
+        "id": 234,
+        "fromWord": true,
+        "title": "Evaluate Multi-Step Prefix: + - 10 4 * 2 3",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>What is the result of: <code>+ - 10 4 * 2 3</code></p>",
+        "options": [
+          "<code>10</code>",
+          "<code>16</code>",
+          "<code>14</code>",
+          "<code>12</code>"
+        ],
+        "answer": 3,
+        "explanation": "<code>- 10 4 = 6</code> and <code>* 2 3 = 6</code>; adding gives <code>6 + 6 = 12</code>."
+      },
+      {
+        "id": 132,
+        "title": "Postfix Evaluation Operand-Order Bug",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>What does this buggy Java <code>evalPostfix</code> method return when called with <code>\"93-2/\"</code>?</p>\n<pre>static int evalPostfix(String exp) {\n    Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;();\n    for (char c : exp.toCharArray()) {\n        if (Character.isDigit(c)) {\n            st.push(c - '0');\n        } else {\n            int x = st.pop();\n            int y = st.pop();\n            if (c == '-') st.push(x - y);\n            else if (c == '/') st.push(x / y);\n        }\n    }\n    return st.pop();\n}</pre>",
+        "options": [
+          "<code>3</code>",
+          "<code>-3</code>",
+          "<code>0</code>",
+          "<code>-12</code>"
+        ],
+        "answer": 2,
+        "explanation": "The first popped operand <code>x</code> is the <em>right</em> operand, and <code>y</code> is the <em>left</em> operand, so correct code computes <code>y - x</code> and <code>y / x</code>. Here <code>'-'</code> computes <code>3 - 9 = -6</code>, and <code>'/'</code> computes <code>2 / -6 = 0</code> (integer division)."
+      },
+      {
+        "id": 133,
+        "title": "Multi-Operator Postfix Evaluation Trace",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Evaluate this longer <strong>Postfix</strong> expression step by step:</p>\n<pre>8 3 4 + - 3 8 2 / + * 2 ^ 3 +</pre>",
+        "options": [
+          "<code>52</code>",
+          "<code>49</code>",
+          "<code>19</code>",
+          "<code>-46</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>3 4 +</code> → <code>7</code>; <code>8 7 -</code> → <code>1</code>; <code>8 2 /</code> → <code>4</code>; <code>3 4 +</code> → <code>7</code>; <code>1 * 7</code> → <code>7</code>; <code>7 ^ 2</code> → <code>49</code>; <code>49 + 3</code> → <code>52</code>."
+      },
+      {
+        "id": 218,
+        "fromWord": true,
+        "title": "Right-Associative Exponent Postfix: A^B^C",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>What is the correct postfix expression for <code>A^B^C</code>, where <code>^</code> is right-associative exponentiation?</p>",
+        "options": [
+          "<code>A B ^ C ^</code>",
+          "<code>A B C ^ *</code>",
+          "<code>A B ^ C *</code>",
+          "<code>A B C ^ ^</code>"
+        ],
+        "answer": 3,
+        "explanation": "Because <code>^</code> is right-associative, <code>A ^ B ^ C</code> groups as <code>A ^ (B ^ C)</code> → <code>A ^ (B C ^)</code> → <code>A B C ^ ^</code>."
+      },
+      {
+        "id": 224,
+        "fromWord": true,
+        "title": "Left-Associative Subtraction Prefix: A-B-C",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>What is the correct prefix expression for <code>A-B-C</code>?</p>",
+        "options": [
+          "<code>- A - B C</code>",
+          "<code>- - A B C</code>",
+          "<code>- A B C</code>",
+          "<code>- B - A C</code>"
+        ],
+        "answer": 1,
+        "explanation": "Subtraction is left-associative, so <code>A - B - C</code> groups as <code>(A - B) - C</code> → <code>(- A B) - C</code> → <code>- - A B C</code>."
+      },
+      {
+        "id": 230,
+        "fromWord": true,
+        "title": "Postfix Operand Stack State Before Final -",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>Consider the postfix expression: <code>6 2 3 + * 4 -</code></p>\n<p>Immediately before processing the final subtraction operator, what are the contents of the operand stack, listed from bottom to top?</p>",
+        "options": [
+          "<code>[6, 5, 4]</code>",
+          "<code>[26, 4]</code>",
+          "<code>[30, 4]</code>",
+          "<code>[26]</code>"
+        ],
+        "answer": 2,
+        "explanation": "Push <code>6, 2, 3</code> → <code>[6, 2, 3]</code>; <code>+</code> produces <code>[6, 5]</code>; <code>*</code> produces <code>[30]</code>; pushing <code>4</code> yields <code>[30, 4]</code> right before <code>-</code>."
+      },
+      {
+        "id": 246,
+        "fromWord": true,
+        "title": "Java Caret (^) Operator Pitfall",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Java API",
+        "difficulty": 3,
+        "prompt": "<p>In expression conversion problems, <code>^</code> is often treated as exponentiation. What does the <code>^</code> operator actually mean in Java for integer operands?</p>",
+        "options": [
+          "Bitwise XOR",
+          "Exponentiation",
+          "Integer division",
+          "Modulus"
+        ],
+        "answer": 0,
+        "explanation": "In Java, <code>^</code> is the bitwise XOR operator (<code>Math.pow()</code> is used for exponentiation)."
+      },
+      {
+        "id": 249,
+        "fromWord": true,
+        "title": "Debugging Postfix Subtraction Order",
+        "level": "4. Expression Conversion & Eval",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>A student writes the following code while evaluating the subtraction operator in a postfix expression:</p>\n<pre>int a = s.pop();\nint b = s.pop();\n\ns.push(a - b);</pre>\n<p>Which change is required for correct postfix subtraction?</p>",
+        "options": [
+          "Replace <code>a - b</code> with <code>a / b</code>",
+          "Replace <code>a - b</code> with <code>a + b</code>",
+          "Replace <code>a - b</code> with <code>b - a</code>",
+          "Replace <code>a - b</code> with <code>a * b</code>"
+        ],
+        "answer": 2,
+        "explanation": "In postfix <code>X Y -</code>, <code>X</code> is pushed first and <code>Y</code> second. Thus <code>a = pop()</code> is <code>Y</code> (right operand) and <code>b = pop()</code> is <code>X</code> (left operand), so we must compute <code>b - a</code>."
+      },
+      {
+        "id": 134,
+        "title": "Balanced Parentheses Edge-Case Guards",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In the stack-based <strong>Balanced Parentheses</strong> algorithm, why must we check <code>st.isEmpty()</code> <em>both</em> when encountering a closing bracket and after finishing the loop?</p>",
+        "options": [
+          "Both checks only handle empty input strings.",
+          "The inside-loop check catches unmatched closing brackets (e.g. <code>\")(\"</code>); the post-loop check catches leftover opening brackets (e.g. <code>\"(()\"</code>).",
+          "Checking at the end is optional because <code>pop()</code> handles unclosed brackets.",
+          "The inside-loop check is only needed for curly braces <code>{}</code>."
+        ],
+        "answer": 1,
+        "explanation": "An unmatched closing bracket like <code>\"]\"</code> tries to pop from an empty stack inside the loop, whereas an extra opening bracket like <code>\"(()\"</code> finishes the loop cleanly and leaves elements on the stack."
+      },
+      {
+        "id": 235,
+        "fromWord": true,
+        "title": "Balanced Brackets Data Structure",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which data structure is most suitable for checking whether parentheses, square brackets and curly brackets in an expression are properly balanced?</p>",
+        "options": [
+          "Stack",
+          "Queue",
+          "Binary search tree",
+          "Hash table"
+        ],
+        "answer": 0,
+        "explanation": "Every closing bracket must match the most recently opened unmatched bracket (LIFO order), making a Stack ideal."
+      },
+      {
+        "id": 236,
+        "fromWord": true,
+        "title": "Data Structure for Iterative DFS",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which data structure is typically used to implement iterative Depth-First Search (DFS)?</p>",
+        "options": [
+          "Queue",
+          "Priority queue",
+          "Stack",
+          "Binary heap"
+        ],
+        "answer": 2,
+        "explanation": "Iterative DFS replaces recursion with an explicit Stack to backtrack along the most recently discovered branch."
+      },
+      {
+        "id": 237,
+        "fromWord": true,
+        "title": "JVM Recursive Call Memory Structure",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which memory structure stores information about active recursive function calls in Java?</p>",
+        "options": [
+          "Heap sort array",
+          "Call stack",
+          "Binary search tree",
+          "Circular queue"
+        ],
+        "answer": 1,
+        "explanation": "The JVM Call Stack stores activation frames (local variables and return addresses) for every active method/recursive call."
+      },
+      {
+        "id": 238,
+        "fromWord": true,
+        "title": "Text Editor Undo & Redo Design",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>A text editor needs to support both <strong>Undo</strong> and <strong>Redo</strong>. Which approach is commonly used?</p>",
+        "options": [
+          "A single priority queue",
+          "Only a binary search tree",
+          "A circular linked list without any history",
+          "Two stacks, one for undo history and one for redo history"
+        ],
+        "answer": 3,
+        "explanation": "Actions are pushed onto the undo stack; undoing pops from undo and pushes onto redo, while redoing reverses the transfer."
+      },
+      {
+        "id": 135,
+        "title": "Java Balanced Brackets Trace",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does <code>check(\"{[(])}\")</code> return in Java?</p>\n<pre>static boolean check(String s) {\n    Deque&lt;Character&gt; st = new ArrayDeque&lt;&gt;();\n    for (char c : s.toCharArray()) {\n        if (c == '(' || c == '[' || c == '{') {\n            st.push(c);\n        } else {\n            if (st.isEmpty()) return false;\n            char top = st.pop();\n            if ((c == ')' &amp;&amp; top != '(') ||\n                (c == ']' &amp;&amp; top != '[') ||\n                (c == '}' &amp;&amp; top != '{')) return false;\n        }\n    }\n    return st.isEmpty();\n}</pre>",
+        "options": [
+          "<code>true</code> because every bracket type has a matching count",
+          "<code>false</code> when reading <code>']'</code> because <code>top</code> is <code>'('</code>",
+          "<code>false</code> only at <code>return st.isEmpty();</code>",
+          "Throws <code>NoSuchElementException</code>"
+        ],
+        "answer": 1,
+        "explanation": "Pushes <code>'{'</code>, <code>'['</code>, <code>'('</code>. When <code>']'</code> arrives, <code>st.pop()</code> returns <code>'('</code> (not <code>'['</code>), so the crossing order fails immediately and returns <code>false</code>."
+      },
+      {
+        "id": 136,
+        "title": "Minimum Bracket Reversals to Balance",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>After canceling valid <code>[]</code> pairs with a stack, <code>c</code> unmatched <code>]</code> and <code>o</code> unmatched <code>[</code> remain. What are the minimum bracket reversals needed for <code>\"[[[[\"</code>, <code>\"][\"</code>, and <code>\"]]][[[ \"</code> (without spaces: <code>\"]]][[[</code> followed by nothing, i.e., <code>\"]]][[[</code> with 3 <code>]</code> and 3 <code>[</code>)?</p>",
+        "options": [
+          "<code>2, 2, 3</code>",
+          "<code>2, 2, 4</code>",
+          "<code>2, 1, 3</code>",
+          "<code>-1, 2, 4</code>"
+        ],
+        "answer": 1,
+        "explanation": "Formula for even length after cancellation is <code>(c + 1) / 2 + (o + 1) / 2</code> (odd total length returns <code>-1</code>). For <code>[[[[</code>: <code>0 + 4/2 = 2</code>. For <code>][</code>: <code>1 + 1 = 2</code>. For <code>]]][[[</code> (<code>c=3, o=3</code>): <code>(3+1)/2 + (3+1)/2 = 2 + 2 = 4</code>."
+      },
+      {
+        "id": 137,
+        "title": "Auxiliary Min Stack Duplicate-Min Trap",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>A Min Stack keeps a helper <code>minSt</code> alongside <code>st</code>. What happens if <code>push(x)</code> only pushes onto <code>minSt</code> when <code>x &lt; minSt.peek()</code> (strict <code>&lt;</code> instead of <code>&lt;=</code>) during <code>push(5), push(3), push(3), pop(), getMin()</code>?</p>",
+        "options": [
+          "<code>getMin()</code> still returns <code>3</code>",
+          "<code>pop()</code> pops <code>3</code> from <code>minSt</code> too, so <code>getMin()</code> wrongly returns <code>5</code> even though another <code>3</code> remains on <code>st</code>",
+          "<code>minSt</code> overflows",
+          "<code>getMin()</code> returns <code>-1</code>"
+        ],
+        "answer": 1,
+        "explanation": "With strict <code>&lt;</code>, the second <code>3</code> isn't pushed to <code>minSt</code>. When <code>pop()</code> sees <code>st.pop() == minSt.peek()</code> (<code>3 == 3</code>), it removes the only <code>3</code> from <code>minSt</code>, leaving <code>5</code> as the fake minimum! Always push on <code>x &lt;= minSt.peek()</code>."
+      },
+      {
+        "id": 138,
+        "title": "Next Greater Element (NGE) Monotonic Stack Trace",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>For the array <code>arr = {4, 5, 2, 10, 8}</code>, what is the <strong>Next Greater Element</strong> on the right side for each element (<code>-1</code> if none exists)?</p>",
+        "options": [
+          "<code>5, 10, 10, -1, -1</code>",
+          "<code>5, 10, 8, -1, -1</code>",
+          "<code>10, 10, 10, -1, -1</code>",
+          "<code>5, -1, 10, -1, -1</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>4 → 5</code>, <code>5 → 10</code>, <code>2 → 10</code> (first greater element to the right of <code>2</code> is <code>10</code>), <code>10 → -1</code>, and <code>8 → -1</code>."
+      },
+      {
+        "id": 239,
+        "fromWord": true,
+        "title": "Monotonic Stack for Next Greater Element",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which stack-based technique can efficiently solve the <strong>Next Greater Element</strong> problem?</p>",
+        "options": [
+          "Using a stack that always remains completely full",
+          "Using a queue to sort every element",
+          "Using a monotonic stack",
+          "Using a binary search tree for each comparison"
+        ],
+        "answer": 2,
+        "explanation": "A monotonic decreasing stack resolves the next greater element for all items in <code>O(n)</code> total time because each element is pushed and popped at most once."
+      },
+      {
+        "id": 139,
+        "title": "Why Monotonic Stack NGE Is O(n) Time",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>The monotonic-stack implementation of <strong>Next Greater Element</strong> has a <code>while (!st.isEmpty() &amp;&amp; arr[st.peek()] &lt; arr[i])</code> loop nested inside a <code>for (int i = 0; i &lt; n; i++)</code> loop. Why is its total time complexity <code>O(n)</code> rather than <code>O(n²)</code>?</p>",
+        "options": [
+          "Because the stack size never exceeds <code>log n</code>",
+          "Because each index is pushed onto the stack once and popped at most once, giving at most <code>2n</code> stack operations total",
+          "Because the inner <code>while</code> loop only runs for odd indices",
+          "Because Java optimizes nested <code>while</code> loops over <code>ArrayDeque</code>"
+        ],
+        "answer": 1,
+        "explanation": "By amortized analysis, every element enters the stack once (<code>n</code> pushes) and can be removed at most once (at most <code>n</code> pops). Total work across the entire run is <code>O(n)</code>."
+      },
+      {
+        "id": 140,
+        "title": "O(1) Extra-Space Min Stack Encoding Trace",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>A single-stack <code>MinStack</code> avoids an auxiliary stack by pushing encoded value <code>2 * val - min</code> (and updating <code>min = val</code>) whenever <code>val &lt; min</code>. On <code>pop()</code>, if <code>top &lt; min</code>, it restores <code>min = 2 * min - top</code>. After running:</p>\n<pre>push(5); push(3); push(7); push(2);</pre>\n<p>What are the raw top value stored in the stack, <code>getMin()</code> before popping, and <code>getMin()</code> after one <code>pop()</code>?</p>",
+        "options": [
+          "Raw top: <code>2</code>, Min before pop: <code>2</code>, Min after pop: <code>3</code>",
+          "Raw top: <code>1</code>, Min before pop: <code>2</code>, Min after pop: <code>3</code>",
+          "Raw top: <code>1</code>, Min before pop: <code>2</code>, Min after pop: <code>5</code>",
+          "Raw top: <code>-1</code>, Min before pop: <code>2</code>, Min after pop: <code>3</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>push(5)</code>→<code>[5]</code>, <code>min=5</code>. <code>push(3)</code>→pushes <code>2*3-5=1</code>, <code>min=3</code>. <code>push(7)</code>→<code>[5,1,7]</code>. <code>push(2)</code>→pushes <code>2*2-3=1</code>, <code>min=2</code>. Raw top is <code>1</code> and <code>getMin()=2</code>; popping sees <code>1 &lt; 2</code> and restores <code>min = 2*2 - 1 = 3</code>."
+      },
+      {
+        "id": 141,
+        "title": "Queue Using Two Stacks State & Complexity",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>A FIFO Queue uses two stacks: <code>enqueue(x)</code> runs <code>s1.push(x)</code>, and <code>dequeue()</code> transfers all of <code>s1</code> to <code>s2</code> only when <code>s2.isEmpty()</code>, then returns <code>s2.pop()</code>. After:</p>\n<pre>enqueue(1); enqueue(2); enqueue(3); dequeue(); enqueue(4); dequeue();</pre>\n<p>What are the top elements of <code>s1</code> and <code>s2</code>, and the amortized time per <code>dequeue()</code>?</p>",
+        "options": [
+          "<code>s1.peek() = 4</code>, <code>s2.peek() = 3</code>; amortized <code>O(1)</code>",
+          "<code>s1.peek() = 4</code>, <code>s2.peek() = 2</code>; amortized <code>O(1)</code>",
+          "<code>s1</code> empty, <code>s2.peek() = 4</code>; amortized <code>O(n)</code>",
+          "<code>s1.peek() = 3</code>, <code>s2.peek() = 4</code>; amortized <code>O(1)</code>"
+        ],
+        "answer": 0,
+        "explanation": "First <code>dequeue()</code> moves <code>3,2,1</code> into <code>s2</code> (<code>3</code> at bottom, <code>1</code> on top) and pops <code>1</code> (<code>s2</code> has <code>[3, 2]</code>). <code>enqueue(4)</code> pushes <code>4</code> to <code>s1</code>. Second <code>dequeue()</code> sees <code>s2</code> non-empty, pops <code>2</code>, leaving <code>s2.peek() = 3</code> and <code>s1.peek() = 4</code>. Each element moves at most once from <code>s1</code> to <code>s2</code>, so amortized <code>O(1)</code>."
+      },
+      {
+        "id": 142,
+        "title": "Sorting a Stack Using One Temporary Stack",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What does the following Java code print?</p>\n<pre>Deque&lt;Integer&gt; s = new ArrayDeque&lt;&gt;();\ns.push(3);\ns.push(1);\ns.push(4);\ns.push(2);\nDeque&lt;Integer&gt; tmp = new ArrayDeque&lt;&gt;();\nwhile (!s.isEmpty()) {\n    int cur = s.pop();\n    while (!tmp.isEmpty() &amp;&amp; tmp.peek() &gt; cur) {\n        s.push(tmp.pop());\n    }\n    tmp.push(cur);\n}\nSystem.out.println(tmp.pop() + \" \" + tmp.pop());</pre>",
+        "options": [
+          "<code>1 2</code>",
+          "<code>4 3</code>",
+          "<code>2 4</code>",
+          "<code>4 1</code>"
+        ],
+        "answer": 1,
+        "explanation": "Whenever <code>tmp.peek() &gt; cur</code>, larger elements are moved back to <code>s</code> until <code>cur</code> sits in sorted ascending order from bottom to top in <code>tmp</code>: bottom <code>[1, 2, 3, 4]</code> top. Popping twice from <code>tmp</code> prints <code>4 3</code>."
+      },
+      {
+        "id": 250,
+        "fromWord": true,
+        "title": "Debugging Missing isEmpty() in Balanced Parentheses",
+        "level": "5. Classic Patterns & Hard Traces",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>Examine the following method for checking balanced parentheses:</p>\n<pre>static boolean check(String expr) {\n    Stack&lt;Character&gt; s = new Stack&lt;&gt;();\n\n    for (char c : expr.toCharArray()) {\n        if (c == '(')\n            s.push(c);\n        else if (c == ')')\n            s.pop();\n    }\n\n    return s.isEmpty();\n}</pre>\n<p>What happens when <code>check(\")(\")</code> is called?</p>",
+        "options": [
+          "It returns <code>true</code>",
+          "It returns <code>false</code>",
+          "It throws <code>EmptyStackException</code>",
+          "It produces a compilation error"
+        ],
+        "answer": 2,
+        "explanation": "The first character <code>')'</code> triggers <code>s.pop()</code> without first checking if <code>s.isEmpty()</code>, causing <code>java.util.EmptyStackException</code>."
+      }
+    ];
+
+    /*
+     * =========================================================================
+     * TOPIC 11–12 QUESTION BANK (80 Easy → Intermediate → Hard Java MCQs)
+     * =========================================================================
+     * Combined from Testpad Topics 11 (Queue, 12 items) & 12 (Circular Queue, 3 items)
+     * plus all 50 MCQs from the Module 23 Word/PDF Guide (fromWord: true).
+     * =========================================================================
+     */
+    const QUEUE_QUESTION_BANK = [
+      {
+        "id": 301,
+        "fromWord": true,
+        "title": "Queue FIFO Principle",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which principle is followed by a normal queue?</p>",
+        "options": [
+          "Last In, First Out",
+          "First In, First Out",
+          "First In, Last Out",
+          "Elements are removed randomly"
+        ],
+        "answer": 1,
+        "explanation": "A standard queue operates on the First-In, First-Out (FIFO) principle: the earliest element inserted is the first one removed."
+      },
+      {
+        "id": 302,
+        "fromWord": true,
+        "title": "Queue Insertion End (Enqueue)",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a standard FIFO queue, where is a new element inserted?</p>",
+        "options": [
+          "At the front",
+          "At both ends",
+          "At the rear",
+          "At the middle"
+        ],
+        "answer": 2,
+        "explanation": "In a standard FIFO queue, <code>enqueue</code> (insertion) always takes place at the rear (back) of the queue."
+      },
+      {
+        "id": 303,
+        "fromWord": true,
+        "title": "Queue Deletion End (Dequeue)",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which end of a standard FIFO queue is used for deletion?</p>",
+        "options": [
+          "Front",
+          "Rear",
+          "Middle",
+          "Any position"
+        ],
+        "answer": 0,
+        "explanation": "In a standard FIFO queue, <code>dequeue</code> (deletion) always removes the element from the front (head) of the queue."
+      },
+      {
+        "id": 304,
+        "fromWord": true,
+        "title": "BFS Graph Traversal Structure",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which data structure is normally used for <strong>Breadth-First Search (BFS)</strong> in a graph?</p>",
+        "options": [
+          "Stack",
+          "Queue",
+          "Binary Search Tree",
+          "HashSet only"
+        ],
+        "answer": 1,
+        "explanation": "BFS processes vertices in order of increasing distance from the source, requiring a FIFO Queue."
+      },
+      {
+        "id": 305,
+        "fromWord": false,
+        "title": "Hill-Station Parking Lot Analogy",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>At a hill station, a narrow one-lane parking lot snakes up a hillside. Cars drive in and park directly behind the car in front of them. A car cannot leave until all cars <em>in front</em> of it have left. Which data structure models this parking lot?</p>",
+        "options": [
+          "An array",
+          "A stack",
+          "A queue",
+          "A linked list"
+        ],
+        "answer": 2,
+        "explanation": "The first car to drive in is at the front and must leave first before cars behind it can exit—this is exact FIFO (Queue) behavior."
+      },
+      {
+        "id": 306,
+        "fromWord": true,
+        "title": "First Element Removed from Queue",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>Which element will be removed first from a queue containing <code>10, 20, 30, 40</code>, where <code>10</code> was inserted first?</p>",
+        "options": [
+          "<code>40</code>",
+          "<code>30</code>",
+          "<code>20</code>",
+          "<code>10</code>"
+        ],
+        "answer": 3,
+        "explanation": "Because queues follow FIFO and <code>10</code> was inserted first, <code>10</code> sits at the front and will be removed first."
+      },
+      {
+        "id": 307,
+        "fromWord": false,
+        "title": "Letter-Insert & Asterisk-Delete Queue Trace",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>Each letter inserts that character into an initially empty FIFO queue, and each <code>*</code> deletes from the front:</p>\n<pre>COD*E**QUO***TI***E*NT**</pre>\n<p>What sequence of letters is deleted?</p>",
+        "options": [
+          "<code>DEOOUQITCETN</code>",
+          "<code>CODEQUOTIENT</code>",
+          "<code>TNEITOUQEDOC</code>",
+          "<code>CODEOUQTIENT</code>"
+        ],
+        "answer": 1,
+        "explanation": "Unlike a stack, a FIFO queue always removes the oldest inserted character. Since the queue never underflows and all 12 letters are deleted, they exit in exact insertion order: <code>CODEQUOTIENT</code>."
+      },
+      {
+        "id": 308,
+        "fromWord": true,
+        "title": "Front Element After Enqueue/Dequeue Trace",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>An initially empty queue performs these operations:</p>\n<pre>enqueue(10)\nenqueue(20)\nenqueue(30)\ndequeue()\nenqueue(40)\ndequeue()</pre>\n<p>Which element is now at the front?</p>",
+        "options": [
+          "<code>20</code>",
+          "<code>30</code>",
+          "<code>40</code>",
+          "<code>10</code>"
+        ],
+        "answer": 1,
+        "explanation": "After inserting 10, 20, 30 → <code>[10, 20, 30]</code>. First <code>dequeue()</code> removes 10 → <code>[20, 30]</code>. <code>enqueue(40)</code> → <code>[20, 30, 40]</code>. Second <code>dequeue()</code> removes 20 → <code>[30, 40]</code>, leaving <code>30</code> at the front."
+      },
+      {
+        "id": 309,
+        "fromWord": false,
+        "title": "Minimum Operations to Reverse a 4-Item Queue",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>The initial configuration of a queue is <code>a, b, c, d</code> with <code>a</code> at the front. Using auxiliary storage, to obtain the reversed configuration <code>d, c, b, a</code>, what is the minimum number of queue deletions and additions required?</p>",
+        "options": [
+          "2 deletions and 2 additions",
+          "2 deletions and 3 additions",
+          "3 deletions and 3 additions",
+          "3 deletions and 4 additions"
+        ],
+        "answer": 2,
+        "explanation": "Delete <code>a, b, c</code> (3 deletions) so <code>d</code> remains at the front, then enqueue <code>c, b, a</code> at the rear (3 additions) to get <code>d, c, b, a</code>."
+      },
+      {
+        "id": 310,
+        "fromWord": false,
+        "title": "Mixed Stack & Queue Transfer Trace",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>The integers <code>1, 2, 3, 4, 5, 6, 7</code> are pushed onto a stack in reverse order (starting from <code>7</code>). Next, the stack is popped <code>5</code> times and each popped value is inserted into a queue. Then <code>2</code> elements are deleted from the queue and pushed back onto the stack. Finally, one element is popped from the stack. What is that popped item?</p>",
+        "options": [
+          "<code>1</code>",
+          "<code>2</code>",
+          "<code>6</code>",
+          "<code>7</code>"
+        ],
+        "answer": 1,
+        "explanation": "Stack after reverse push (top→bottom): <code>[1, 2, 3, 4, 5, 6, 7]</code>. Popping 5 times puts <code>[1, 2, 3, 4, 5]</code> into the queue (1 at front), leaving <code>[6, 7]</code> on stack. Deleting 2 from queue gets <code>1</code> then <code>2</code>; pushing them back leaves <code>2</code> on top of the stack. Popping gives <code>2</code>."
+      },
+      {
+        "id": 311,
+        "fromWord": false,
+        "title": "Queue-Based Sequence Generator Trace",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does the following Java-style method print for <code>n &gt;= 2</code>?</p>\n<pre>static void generate(int n) {\n    Queue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();\n    q.offer(0);\n    q.offer(1);\n    for (int i = 0; i &lt; n; i++) {\n        int n1 = q.poll();\n        int n2 = q.poll();\n        q.offer(n2);\n        q.offer(n1 + n2);\n        System.out.print(n1 + \" \");\n    }\n}</pre>",
+        "options": [
+          "Prints numbers from <code>0</code> to <code>n - 1</code>",
+          "Prints numbers from <code>0</code> to <code>n - 1</code> in reverse order",
+          "Prints the first <code>n</code> Fibonacci numbers",
+          "Prints the first <code>n</code> Fibonacci numbers in reverse order"
+        ],
+        "answer": 2,
+        "explanation": "Initially <code>q = [0, 1]</code>. Each iteration prints <code>n1</code> and reinserts <code>(n2, n1 + n2)</code>, advancing the Fibonacci pair: <code>0, 1, 1, 2, 3, ...</code>."
+      },
+      {
+        "id": 312,
+        "fromWord": false,
+        "title": "Recursive Queue Manipulation Trace",
+        "level": "1. Queue Fundamentals & FIFO",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What does calling <code>mystery(q)</code> do to a non-empty Queue <code>q</code>?</p>\n<pre>static void mystery(Queue&lt;Integer&gt; q) {\n    if (!q.isEmpty()) {\n        int x = q.poll();\n        mystery(q);\n        q.offer(x);\n    }\n}</pre>",
+        "options": [
+          "Does not change the order of elements in the queue",
+          "Reverses the elements of the queue",
+          "Deletes all elements from the queue",
+          "Exchanges only the front and rear elements"
+        ],
+        "answer": 1,
+        "explanation": "Removing from the front before the recursive call and offering back on the unwind uses the JVM call stack to reinsert elements in reverse (LIFO) order—reversing the entire queue."
+      },
+      {
+        "id": 313,
+        "fromWord": false,
+        "title": "Linear Array Queue Empty & Single-Element Reset",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a linear array queue initialized with <code>front = -1</code> and <code>rear = -1</code>, what must happen when the <strong>first</strong> element is enqueued and when the <strong>last</strong> remaining element is dequeued?</p>",
+        "options": [
+          "Keep <code>front = -1</code> always; only change <code>rear</code>",
+          "Set <code>front = 0</code> on the first enqueue; reset <code>front = -1, rear = -1</code> when dequeuing the single remaining element (<code>front == rear</code>)",
+          "Set <code>rear = 0</code> on dequeue; reset <code>front = 0</code> on overflow",
+          "Decrement <code>front</code> on enqueue and increment <code>rear</code> on dequeue"
+        ],
+        "answer": 1,
+        "explanation": "When empty (<code>front == -1</code>), the first enqueue sets both <code>front = 0</code> and <code>rear = 0</code>. When the only element is dequeued (<code>front == rear</code>), resetting both to <code>-1</code> cleanly restores the empty state."
+      },
+      {
+        "id": 314,
+        "fromWord": false,
+        "title": "Linked-List Queue O(1) Pointers",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>In a singly linked-list implementation of a Queue, how are <code>front</code> and <code>rear</code> positioned so both <code>enqueue()</code> and <code>dequeue()</code> run in <code>O(1)</code> time?</p>",
+        "options": [
+          "<code>enqueue</code> at head (<code>front</code>) and <code>dequeue</code> at tail (<code>rear</code>)",
+          "<code>enqueue</code> at tail (<code>rear</code>) and <code>dequeue</code> at head (<code>front</code>)",
+          "Both <code>enqueue</code> and <code>dequeue</code> at tail (<code>rear</code>)",
+          "Both <code>enqueue</code> and <code>dequeue</code> at head (<code>front</code>)"
+        ],
+        "answer": 1,
+        "explanation": "In a singly linked list, deleting the head takes <code>O(1)</code> and inserting after the tail takes <code>O(1)</code>. Inserting at head and deleting at tail would require <code>O(n)</code> traversal to find the node before tail."
+      },
+      {
+        "id": 315,
+        "fromWord": false,
+        "title": "Array Queue Query Stream Trace",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Trace",
+        "difficulty": 1,
+        "prompt": "<p>Query <code>1 x</code> enqueues <code>x</code> into a queue, and query <code>2</code> dequeues and prints the removed element (or <code>-1</code> if empty). What does this query stream print?</p>\n<pre>1 3,  2,  1 4,  1 2,  2,  1 6,  2,  2,  2</pre>",
+        "options": [
+          "<code>3 2 6 4 -1</code>",
+          "<code>3 4 2 6 -1</code>",
+          "<code>4 2 6 3 -1</code>",
+          "<code>3 4 6 2 -1</code>"
+        ],
+        "answer": 1,
+        "explanation": "FIFO order: enqueue 3 → dequeue <b>3</b>; enqueue 4, enqueue 2 → dequeue <b>4</b>; enqueue 6 → dequeue <b>2</b>, dequeue <b>6</b>; queue is empty so final dequeue prints <b>-1</b>."
+      },
+      {
+        "id": 316,
+        "fromWord": false,
+        "title": "False Overflow in Linear Array Queue",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Suppose a linear array queue of capacity <code>5</code> had <code>5</code> insertions followed by <code>3</code> deletions, so <code>front = 3</code> and <code>rear = 4</code>. Why does an ordinary linear array queue report overflow even though indices <code>0, 1, 2</code> are free?</p>",
+        "options": [
+          "Because <code>front &gt; rear</code>",
+          "Because <code>rear == capacity - 1</code> and linear <code>rear++</code> cannot wrap around to index <code>0</code>",
+          "Because Java arrays shrink automatically after <code>dequeue()</code>",
+          "Because <code>front</code> is negative"
+        ],
+        "answer": 1,
+        "explanation": "This is the classic <strong>false overflow</strong> problem of linear array queues: once <code>rear</code> hits <code>capacity - 1</code>, there is no room after <code>rear</code> unless elements are shifted (<code>O(n)</code>) or a Circular Queue is used."
+      },
+      {
+        "id": 317,
+        "fromWord": false,
+        "title": "Linked-List Queue First-Node Insertion Bug",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Java Bug",
+        "difficulty": 2,
+        "prompt": "<p>What happens when <code>enqueue(10)</code> runs on an empty Linked-List Queue (<code>front == null</code>, <code>rear == null</code>) using this buggy method?</p>\n<pre>void enqueue(int x) {\n    Node n = new Node(x);\n    rear.next = n;\n    rear = n;\n}</pre>",
+        "options": [
+          "<code>front</code> automatically points to <code>n</code>",
+          "Throws <code>NullPointerException</code> on <code>rear.next</code> because <code>rear</code> is <code>null</code>",
+          "Creates a circular list",
+          "Silently ignores the insertion"
+        ],
+        "answer": 1,
+        "explanation": "When the queue is empty, <code>rear</code> is <code>null</code>, so <code>rear.next = n</code> throws a <code>NullPointerException</code>. You must guard <code>if (rear == null) { front = n; rear = n; return; }</code>."
+      },
+      {
+        "id": 318,
+        "fromWord": true,
+        "title": "Linear Array Queue IndexOutOfBounds Bug",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>A student implements a linear queue using an array. What happens when the insertion of <code>40</code> is attempted?</p>\n<pre>int[] a = {10, 20, 30};\nint front = 0;\nint rear = 2;\n// Delete two elements\nfront++;\nfront++;\n// Insert a new element\nrear++;\na[rear] = 40;</pre>",
+        "options": [
+          "Element <code>40</code> is inserted at index <code>0</code>",
+          "<code>ArrayIndexOutOfBoundsException</code> occurs",
+          "Element <code>40</code> replaces <code>30</code>",
+          "The queue automatically becomes circular"
+        ],
+        "answer": 1,
+        "explanation": "Array <code>a</code> has length 3 (valid indices <code>0..2</code>). Incrementing <code>rear</code> from <code>2</code> to <code>3</code> and writing <code>a[3] = 40</code> throws <code>ArrayIndexOutOfBoundsException</code>—demonstrating why linear queues cannot reuse freed front slots."
+      },
+      {
+        "id": 319,
+        "fromWord": false,
+        "title": "Dangling Rear Pointer Bug in Linked-List Dequeue",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>In a Linked-List Queue, <code>dequeue()</code> advances <code>front = front.next;</code> but forgets to check <code>if (front == null) rear = null;</code>. If we run <code>enqueue(10), dequeue(), enqueue(20)</code>, what goes wrong?</p>",
+        "options": [
+          "<code>enqueue(20)</code> overwrites <code>10</code> cleanly",
+          "<code>rear</code> still points to the old freed node <code>10</code>, so <code>rear.next = node20</code> leaves <code>front == null</code> while <code>rear</code> points to <code>20</code> (losing <code>20</code>!)",
+          "<code>dequeue()</code> throws <code>ArithmeticException</code>",
+          "The queue size becomes negative"
+        ],
+        "answer": 1,
+        "explanation": "After dequeuing the sole element <code>10</code>, <code>front</code> becomes <code>null</code>, but stale <code>rear</code> still points to node <code>10</code>. Then <code>enqueue(20)</code> thinks the queue is non-empty (<code>rear != null</code>) and attaches <code>20</code> to the old <code>10</code> node while <code>front</code> remains <code>null</code>!"
+      },
+      {
+        "id": 320,
+        "fromWord": false,
+        "title": "Linked-List Queue Trace with Stale Rear",
+        "level": "2. Array & Linked-List Queue",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Consider this Java Linked-List Queue where <code>dequeue()</code> omits resetting <code>rear = null</code> when empty:</p>\n<pre>enqueue(5);\ndequeue();\nenqueue(9);\nSystem.out.println(front == null ? -1 : front.data);</pre>\n<p>Assuming <code>enqueue</code> checks <code>if (rear == null) front = rear = n; else { rear.next = n; rear = n; }</code>, what is printed?</p>",
+        "options": [
+          "<code>9</code>",
+          "<code>5</code>",
+          "<code>-1</code>",
+          "<code>0</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>enqueue(5)</code> sets <code>front=5, rear=5</code>. <code>dequeue()</code> sets <code>front = null</code>, leaving <code>rear = 5</code>. <code>enqueue(9)</code> sees <code>rear != null</code>, links <code>5 -&gt; 9</code>, and leaves <code>front == null</code>—printing <code>-1</code>!"
+      },
+      {
+        "id": 321,
+        "fromWord": true,
+        "title": "Main Advantage of Circular Queue",
+        "level": "3. Circular Queue",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is the main advantage of a circular queue over a simple linear array queue?</p>",
+        "options": [
+          "It automatically sorts elements",
+          "It can reuse array positions freed by deletion",
+          "It removes elements according to priority",
+          "It eliminates the need for a front index"
+        ],
+        "answer": 1,
+        "explanation": "A linear array queue suffers from false overflow when <code>rear</code> reaches the end even if front slots are empty; a circular queue wraps around to reuse freed slots."
+      },
+      {
+        "id": 322,
+        "fromWord": true,
+        "title": "Circular Queue Rear Index Formula",
+        "level": "3. Circular Queue",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which formula correctly updates the <code>rear</code> index in a circular queue of capacity <code>n</code>?</p>",
+        "options": [
+          "<code>rear = rear + 1</code>",
+          "<code>rear = rear - 1</code>",
+          "<code>rear = (rear - 1) % n</code>",
+          "<code>rear = (rear + 1) % n</code>"
+        ],
+        "answer": 3,
+        "explanation": "Modulo arithmetic wraps <code>rear</code> from <code>n - 1</code> back to <code>0</code> using <code>rear = (rear + 1) % n</code>."
+      },
+      {
+        "id": 323,
+        "fromWord": true,
+        "title": "Circular Queue Full Condition with Count",
+        "level": "3. Circular Queue",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>A circular queue uses a <code>count</code> variable to track the number of elements. When is the queue full?</p>",
+        "options": [
+          "<code>count == 0</code>",
+          "<code>count == capacity</code>",
+          "<code>rear == capacity - 1</code>",
+          "<code>front == 0</code>"
+        ],
+        "answer": 1,
+        "explanation": "When maintaining an explicit element count, the array has no free slots left precisely when <code>count == capacity</code>."
+      },
+      {
+        "id": 324,
+        "fromWord": true,
+        "title": "First Insertion in Circular Queue (-1 Init)",
+        "level": "3. Circular Queue",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>An empty circular queue has <code>front = rear = -1</code>. After inserting its first element, what are the values of <code>front</code> and <code>rear</code> in the conventional implementation?</p>",
+        "options": [
+          "<code>front = 0, rear = 1</code>",
+          "<code>front = 1, rear = 0</code>",
+          "<code>front = 0, rear = 0</code>",
+          "<code>front = -1, rear = 0</code>"
+        ],
+        "answer": 2,
+        "explanation": "When inserting into an empty circular queue initialized at <code>-1</code>, both <code>front</code> and <code>rear</code> are set to <code>0</code> to point to the single element at index <code>0</code>."
+      },
+      {
+        "id": 325,
+        "fromWord": false,
+        "title": "Reserved-Slot Circular Queue Full & Empty Conditions",
+        "level": "3. Circular Queue",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What are the conditions to detect <strong>Full</strong> and <strong>Empty</strong> in a circular queue of size <code>n</code> using <code>FRONT</code> and <code>REAR</code> pointers (keeping one slot unused)?</p>",
+        "options": [
+          "Full: <code>(REAR + 1) % n == FRONT</code>; Empty: <code>(FRONT + 1) % n == REAR</code>",
+          "Full: <code>(REAR + 1) % n == FRONT</code>; Empty: <code>REAR == FRONT</code>",
+          "Full: <code>REAR == FRONT</code>; Empty: <code>(REAR + 1) % n == FRONT</code>",
+          "Full: <code>(FRONT + 1) % n == REAR</code>; Empty: <code>REAR == FRONT</code>"
+        ],
+        "answer": 1,
+        "explanation": "Keeping one slot empty distinguishes the two states: <code>REAR == FRONT</code> means Empty, and <code>(REAR + 1) % n == FRONT</code> means Full."
+      },
+      {
+        "id": 326,
+        "fromWord": true,
+        "title": "Circular Queue Rear Wrap-Around",
+        "level": "3. Circular Queue",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A circular queue uses an array of size <code>5</code>. If <code>rear = 4</code>, what will be the next <code>rear</code> index after a successful insertion, assuming space is available?</p>",
+        "options": [
+          "<code>0</code>",
+          "<code>5</code>",
+          "<code>3</code>",
+          "<code>1</code>"
+        ],
+        "answer": 0,
+        "explanation": "Using circular wrap-around <code>(rear + 1) % capacity</code>: <code>(4 + 1) % 5 = 0</code>."
+      },
+      {
+        "id": 327,
+        "fromWord": true,
+        "title": "Circular Queue Front Wrap-Around",
+        "level": "3. Circular Queue",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A circular queue has a capacity of <code>8</code>. If <code>front = 7</code>, what will be the new value of <code>front</code> after removing an element, assuming at least two elements were present?</p>",
+        "options": [
+          "<code>8</code>",
+          "<code>6</code>",
+          "<code>0</code>",
+          "<code>1</code>"
+        ],
+        "answer": 2,
+        "explanation": "Using circular wrap-around <code>(front + 1) % capacity</code>: <code>(7 + 1) % 8 = 0</code>."
+      },
+      {
+        "id": 328,
+        "fromWord": true,
+        "title": "Reserved-Slot Circular Queue Full Condition",
+        "level": "3. Circular Queue",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>In a circular queue implementation that deliberately leaves one array position unused and does not use a <code>count</code> variable, which condition indicates that the queue is full?</p>",
+        "options": [
+          "<code>front == rear</code>",
+          "<code>rear == capacity - 1</code>",
+          "<code>(rear + 1) % capacity == front</code>",
+          "<code>front == capacity - 1</code>"
+        ],
+        "answer": 2,
+        "explanation": "To distinguish full from empty (<code>front == rear</code>) without a <code>count</code> variable, one slot is kept empty, so the queue is full when advancing <code>rear</code> once more would reach <code>front</code>: <code>(rear + 1) % capacity == front</code>."
+      },
+      {
+        "id": 329,
+        "fromWord": true,
+        "title": "Computing Circular Rear from Front & Count",
+        "level": "3. Circular Queue",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A circular queue has an array of size <code>6</code>. It contains <code>4</code> elements, and <code>front = 4</code>. What is the <code>rear</code> index?</p>",
+        "options": [
+          "<code>0</code>",
+          "<code>2</code>",
+          "<code>5</code>",
+          "<code>1</code>"
+        ],
+        "answer": 3,
+        "explanation": "The 4 elements sit at indices <code>4, 5, 0, 1</code>. Using the formula <code>(front + count - 1) % size = (4 + 4 - 1) % 6 = 7 % 6 = 1</code>."
+      },
+      {
+        "id": 330,
+        "fromWord": false,
+        "title": "Circular Queue Front/Rear Trace (C, O, D)",
+        "level": "3. Circular Queue",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A circular queue of capacity <code>6</code> (indices <code>0..5</code>) initially holds <code>[_, _, C, O, D, _]</code> with <code>Front = 2</code> and <code>Rear = 4</code>. What are <code>(Front, Rear)</code> after <code>Insert E</code>, <code>Insert Q</code>, <code>Insert U</code>, and then <code>Delete</code>?</p>",
+        "options": [
+          "<code>Front = 3, Rear = 0</code>",
+          "<code>Front = 3, Rear = 1</code>",
+          "<code>Front = 2, Rear = 1</code>",
+          "<code>Front = 4, Rear = 1</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>Insert E</code> → <code>Rear = 5</code>; <code>Insert Q</code> → <code>Rear = (5+1)%6 = 0</code>; <code>Insert U</code> → <code>Rear = 1</code> (queue full); <code>Delete</code> advances <code>Front = (2+1)%6 = 3</code>. Final: <code>Front = 3, Rear = 1</code>."
+      },
+      {
+        "id": 331,
+        "fromWord": false,
+        "title": "Circular Queue Capacity-4 Query Trace",
+        "level": "3. Circular Queue",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A circular queue of fixed capacity <code>4</code> (<code>front = -1, rear = -1</code>) executes: <code>enqueue(3), dequeue(), enqueue(4), enqueue(2), enqueue(7), enqueue(9), dequeue(), dequeue()</code>. What is printed by the three <code>dequeue()</code> calls?</p>",
+        "options": [
+          "<code>3 4 2</code>",
+          "<code>3 7 9</code>",
+          "<code>3 4 7</code>",
+          "<code>-1 4 2</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>enqueue(3)</code>→<code>dequeue()</code> prints <b>3</b> (empty). Then <code>enqueue(4), enqueue(2), enqueue(7), enqueue(9)</code> fill all 4 slots. Next two <code>dequeue()</code> calls print <b>4</b> and <b>2</b>."
+      },
+      {
+        "id": 332,
+        "fromWord": true,
+        "title": "Circular Queue Wrap-Around Indices Simulation",
+        "level": "3. Circular Queue",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A circular queue has capacity <code>5</code> and is initially empty. The following operations are performed successfully:</p>\n<pre>enqueue(10), enqueue(20), enqueue(30), enqueue(40), dequeue(), dequeue(), enqueue(50), enqueue(60), enqueue(70)</pre>\n<p>What are the final <code>front</code> and <code>rear</code> indices?</p>",
+        "options": [
+          "<code>front = 0, rear = 4</code>",
+          "<code>front = 2, rear = 1</code>",
+          "<code>front = 1, rear = 2</code>",
+          "<code>front = 2, rear = 4</code>"
+        ],
+        "answer": 1,
+        "explanation": "4 enqueues set <code>front=0, rear=3</code>. Two dequeues advance <code>front</code> to <code>2</code>. Three more enqueues advance <code>rear</code> from <code>3 → 4 → 0 → 1</code>. Final indices: <code>front = 2, rear = 1</code>."
+      },
+      {
+        "id": 333,
+        "fromWord": true,
+        "title": "Circular Queue Logical Order After Wrap-Around",
+        "level": "3. Circular Queue",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A circular queue has capacity <code>5</code> and is initially empty. It performs:</p>\n<pre>enqueue(10), enqueue(20), enqueue(30), enqueue(40), dequeue(), dequeue(), enqueue(50), enqueue(60), enqueue(70)</pre>\n<p>What is the logical queue order (front to rear)?</p>",
+        "options": [
+          "<code>30, 40, 50, 60, 70</code>",
+          "<code>50, 60, 70, 30, 40</code>",
+          "<code>20, 30, 40, 50, 60</code>",
+          "<code>70, 60, 50, 40, 30</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>10</code> and <code>20</code> were dequeued, leaving <code>30</code> at front (idx 2), followed logically by <code>40</code> (idx 3), <code>50</code> (idx 4), <code>60</code> (idx 0), and <code>70</code> (idx 1)."
+      },
+      {
+        "id": 334,
+        "fromWord": true,
+        "title": "Circular Queue Java Wrap-Around Trace",
+        "level": "3. Circular Queue",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>Consider this code for a circular queue of capacity <code>4</code>. What is the output?</p>\n<pre>int[] a = new int[4];\nint front = 0;\nint rear = -1;\nint size = 0;\nrear = (rear + 1) % 4;\na[rear] = 10;\nsize++;\nrear = (rear + 1) % 4;\na[rear] = 20;\nsize++;\nrear = (rear + 1) % 4;\na[rear] = 30;\nsize++;\n// Dequeue one element\nfront = (front + 1) % 4;\nsize--;\n// Enqueue 40 and 50\nrear = (rear + 1) % 4;\na[rear] = 40;\nsize++;\nrear = (rear + 1) % 4;\na[rear] = 50;\nsize++;\nSystem.out.println(front + \" \" + rear + \" \" + a[front]);</pre>",
+        "options": [
+          "<code>1 3 20</code>",
+          "<code>0 0 10</code>",
+          "<code>1 0 20</code>",
+          "<code>2 0 30</code>"
+        ],
+        "answer": 2,
+        "explanation": "After inserting 10, 20, 30: <code>front=0, rear=2</code>. Dequeue moves <code>front=1</code> (<code>a[1]=20</code>). Enqueue 40 sets <code>rear=3</code>; enqueue 50 wraps <code>rear</code> to <code>(3+1)%4=0</code>. Prints <code>1 0 20</code>."
+      },
+      {
+        "id": 335,
+        "fromWord": true,
+        "title": "Circular Queue Missing Size Decrement Bug",
+        "level": "3. Circular Queue",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>Identify the main programming error in this circular queue implementation:</p>\n<pre>static int[] a = {10, 20, 30};\nstatic int front = 0;\nstatic int size = 3;\nstatic int dequeue() {\n    if (size == 0) {\n        throw new NoSuchElementException();\n    }\n    int value = a[front];\n    front = (front + 1) % a.length;\n    return value;\n}</pre>",
+        "options": [
+          "<code>size</code> is not decreased after deletion",
+          "<code>front</code> should always become zero",
+          "The array must be sorted before deletion",
+          "<code>dequeue()</code> should remove an element from the rear"
+        ],
+        "answer": 0,
+        "explanation": "<code>dequeue()</code> forgets <code>size--;</code> so <code>size</code> remains <code>3</code> forever and the empty check (<code>size == 0</code>) will never trigger."
+      },
+      {
+        "id": 336,
+        "fromWord": false,
+        "title": "Circular Queue Missing Single-Element Reset Bug",
+        "level": "3. Circular Queue",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>In a circular queue with <code>front = -1, rear = -1</code> (full check: <code>(rear + 1) % SIZE == front</code>), what happens if <code>dequeue()</code> does <code>front = (front + 1) % SIZE;</code> even when <code>front == rear</code> (only 1 element was in the queue)?</p>",
+        "options": [
+          "The queue becomes empty cleanly with <code>front == -1</code>",
+          "<code>front</code> moves one step ahead of <code>rear</code>, so the next <code>isEmpty()</code> check (<code>front == -1</code>) returns <code>false</code> even though the queue is empty!",
+          "<code>rear</code> wraps to <code>-1</code> automatically",
+          "<code>ArrayIndexOutOfBoundsException</code> is thrown immediately"
+        ],
+        "answer": 1,
+        "explanation": "Without resetting <code>if (front == rear) { front = -1; rear = -1; }</code>, advancing <code>front</code> past <code>rear</code> makes <code>(rear + 1) % SIZE == front</code> true—the queue mistakenly looks <strong>Full</strong> right after becoming empty!"
+      },
+      {
+        "id": 337,
+        "fromWord": true,
+        "title": "Main Feature of a Deque",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What is the main feature of a <strong>double-ended queue (Deque)</strong>?</p>",
+        "options": [
+          "Elements can only be inserted at the rear",
+          "Insertion and deletion are possible at both ends",
+          "Elements are always stored in sorted order",
+          "Elements can only be removed from the front"
+        ],
+        "answer": 1,
+        "explanation": "A Deque (double-ended queue) supports adding and removing elements at both the front and the rear in <code>O(1)</code> time."
+      },
+      {
+        "id": 338,
+        "fromWord": true,
+        "title": "Input-Restricted Deque",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement correctly describes an <strong>input-restricted deque</strong>?</p>",
+        "options": [
+          "Insertion is allowed at both ends, but deletion at one end",
+          "Insertion is allowed at one end, but deletion at both ends",
+          "Both insertion and deletion are allowed at only one end",
+          "Insertion and deletion are not permitted at either end"
+        ],
+        "answer": 1,
+        "explanation": "An input-restricted deque restricts insertions (input) to a single end while still permitting deletions from both ends."
+      },
+      {
+        "id": 339,
+        "fromWord": true,
+        "title": "Output-Restricted Deque",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>Which statement correctly describes an <strong>output-restricted deque</strong>?</p>",
+        "options": [
+          "Insertion is allowed at only one end and deletion at both ends",
+          "Insertion and deletion are allowed at only one end",
+          "Insertion is allowed at both ends, but deletion at only one end",
+          "Insertion and deletion are allowed at both ends without restriction"
+        ],
+        "answer": 2,
+        "explanation": "An output-restricted deque allows insertions at both ends, while restricting deletions (output) to only one end."
+      },
+      {
+        "id": 340,
+        "fromWord": true,
+        "title": "Simulating a FIFO Queue with a Deque",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which combination of deque operations provides normal <strong>FIFO queue</strong> behaviour?</p>",
+        "options": [
+          "Insert at front, remove at rear",
+          "Insert at rear, remove at front",
+          "Insert at front, remove at front",
+          "Insert at rear, remove at rear"
+        ],
+        "answer": 1,
+        "explanation": "Standard FIFO queue semantics add new elements at the rear (<code>offerLast</code>) and remove the oldest elements from the front (<code>pollFirst</code>)."
+      },
+      {
+        "id": 341,
+        "fromWord": true,
+        "title": "Simulating a LIFO Stack with a Deque",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Concept",
+        "difficulty": 2,
+        "prompt": "<p>Which combination of deque operations provides <strong>LIFO stack</strong> behaviour?</p>",
+        "options": [
+          "Insert at rear, remove at front",
+          "Insert at front, remove at rear",
+          "Insert at either end, remove randomly",
+          "Insert at front, remove at front"
+        ],
+        "answer": 3,
+        "explanation": "Inserting and removing from the same end (e.g., <code>push</code>/<code>addFirst</code> and <code>pop</code>/<code>removeFirst</code> at the front) yields Last-In, First-Out stack behavior."
+      },
+      {
+        "id": 342,
+        "fromWord": true,
+        "title": "Deque Element Removed Trace",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Consider the following operations on an initially empty deque:</p>\n<pre>addFirst(10), addLast(20), addFirst(5), removeLast()</pre>\n<p>Which element is removed?</p>",
+        "options": [
+          "<code>5</code>",
+          "<code>10</code>",
+          "<code>20</code>",
+          "No element is removed"
+        ],
+        "answer": 2,
+        "explanation": "After <code>addFirst(10)</code> → <code>[10]</code>, <code>addLast(20)</code> → <code>[10, 20]</code>, <code>addFirst(5)</code> → <code>[5, 10, 20]</code>. <code>removeLast()</code> removes the tail element <code>20</code>."
+      },
+      {
+        "id": 343,
+        "fromWord": true,
+        "title": "Deque Remaining Front Element Trace",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>An initially empty deque performs:</p>\n<pre>addFirst(10), addLast(20), addFirst(5), removeLast()</pre>\n<p>What is the front element of the deque afterward?</p>",
+        "options": [
+          "<code>5</code>",
+          "<code>10</code>",
+          "<code>20</code>",
+          "The deque is empty"
+        ],
+        "answer": 0,
+        "explanation": "After <code>removeLast()</code> removes <code>20</code>, the deque contains <code>[5, 10]</code>, so <code>5</code> is at the front."
+      },
+      {
+        "id": 344,
+        "fromWord": false,
+        "title": "Palindrome Check Using a Deque",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does <code>isPal(\"racecar\")</code> vs <code>isPal(\"abca\")</code> return when checking characters by comparing <code>dq.removeFirst()</code> and <code>dq.removeLast()</code> while <code>dq.size() &gt; 1</code>?</p>",
+        "options": [
+          "<code>false, false</code> (because odd-length strings fail at the middle character)",
+          "<code>true, false</code>",
+          "<code>true, true</code>",
+          "Throws <code>NoSuchElementException</code> on odd-length strings"
+        ],
+        "answer": 1,
+        "explanation": "Stopping at <code>dq.size() &gt; 1</code> leaves a single middle character unpopped (which trivially matches itself), so <code>\"racecar\"</code> returns <code>true</code> while <code>\"abca\"</code> fails comparing <code>'b' != 'c'</code> and returns <code>false</code>."
+      },
+      {
+        "id": 345,
+        "fromWord": false,
+        "title": "Sliding Window Maximum with Monotonic Deque",
+        "level": "4. Double-Ended Queues (Deque)",
+        "kind": "Complexity",
+        "difficulty": 3,
+        "prompt": "<p>To find the maximum in every contiguous window of size <code>k</code> over an array of length <code>n</code> using a monotonic decreasing <code>Deque&lt;Integer&gt;</code> storing <strong>indices</strong>, why must we store indices instead of values, and what is the time complexity?</p>",
+        "options": [
+          "Storing indices lets us detect when the front element falls outside the current window (<code>dq.peekFirst() &lt;= i - k</code>); total time is <code>O(n)</code>",
+          "Storing values takes <code>O(n log k)</code> while indices take <code>O(n * k)</code>",
+          "Storing indices prevents duplicate values from crashing the deque; total time is <code>O(n log n)</code>",
+          "Deque cannot compute sliding window maximum in less than <code>O(n * k)</code>"
+        ],
+        "answer": 0,
+        "explanation": "Indices allow <code>O(1)</code> expiry check of out-of-window elements at the front while evicting smaller elements from the back. Every index is offered and polled at most once, giving <code>O(n)</code> time."
+      },
+      {
+        "id": 346,
+        "fromWord": true,
+        "title": "Java Queue Interface Instantiation",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 1,
+        "prompt": "<p>Why is the following Java statement invalid?</p>\n<pre>Queue&lt;Integer&gt; q = new Queue&lt;&gt;();</pre>",
+        "options": [
+          "A queue cannot store integers",
+          "The queue requires a fixed size",
+          "<code>Queue</code> is an interface and cannot be instantiated directly",
+          "Queue operations are not supported in Java"
+        ],
+        "answer": 2,
+        "explanation": "<code>java.util.Queue</code> is an interface, so it cannot be instantiated with <code>new Queue&lt;&gt;()</code>. You must instantiate a concrete class such as <code>ArrayDeque</code> or <code>LinkedList</code>."
+      },
+      {
+        "id": 347,
+        "fromWord": true,
+        "title": "Java Queue peek() vs poll()",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 1,
+        "prompt": "<p>What is the main difference between <code>peek()</code> and <code>poll()</code> in a Java queue?</p>",
+        "options": [
+          "Both remove the first element",
+          "<code>peek()</code> removes the last element",
+          "<code>poll()</code> only checks the first element",
+          "<code>peek()</code> examines the head, while <code>poll()</code> removes it"
+        ],
+        "answer": 3,
+        "explanation": "Both return <code>null</code> if empty, but <code>peek()</code> inspects the head without removing it, whereas <code>poll()</code> retrieves and removes the head."
+      },
+      {
+        "id": 348,
+        "fromWord": true,
+        "title": "poll() on Empty ArrayDeque",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 1,
+        "prompt": "<p>What does <code>poll()</code> return when called on an empty Java <code>ArrayDeque</code> used as a queue?</p>",
+        "options": [
+          "<code>0</code>",
+          "<code>-1</code>",
+          "<code>null</code>",
+          "<code>false</code>"
+        ],
+        "answer": 2,
+        "explanation": "In Java's <code>Queue</code> contract, <code>poll()</code> returns <code>null</code> when the queue is empty instead of throwing an exception."
+      },
+      {
+        "id": 349,
+        "fromWord": true,
+        "title": "remove() on Empty ArrayDeque",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 1,
+        "prompt": "<p>What happens when <code>remove()</code> is called on an empty Java <code>Queue</code> implemented using <code>ArrayDeque</code>?</p>",
+        "options": [
+          "<code>NoSuchElementException</code> is thrown",
+          "<code>null</code> is returned",
+          "<code>false</code> is returned",
+          "Nothing happens"
+        ],
+        "answer": 0,
+        "explanation": "Unlike <code>poll()</code>, <code>remove()</code> is the throwing variant in Java's <code>Queue</code> interface and throws <code>NoSuchElementException</code> on an empty queue."
+      },
+      {
+        "id": 350,
+        "fromWord": true,
+        "title": "Default PriorityQueue Removal Order",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 1,
+        "prompt": "<p>In Java, which integer is removed first from a default <code>PriorityQueue&lt;Integer&gt;</code>?</p>",
+        "options": [
+          "The most recently inserted integer",
+          "The smallest integer",
+          "The largest integer",
+          "The first inserted integer, regardless of value"
+        ],
+        "answer": 1,
+        "explanation": "Java's <code>PriorityQueue</code> uses natural ordering (a min-heap) by default, so the smallest integer has the highest priority and is removed first."
+      },
+      {
+        "id": 351,
+        "fromWord": true,
+        "title": "Creating a Max-Heap PriorityQueue",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 1,
+        "prompt": "<p>Which Java statement creates a priority queue that removes the <strong>largest</strong> integer first?</p>",
+        "options": [
+          "<code>new PriorityQueue&lt;Integer&gt;()</code>",
+          "<code>new PriorityQueue&lt;Integer&gt;(10)</code>",
+          "<code>new PriorityQueue&lt;Integer&gt;(Comparator.naturalOrder())</code>",
+          "<code>new PriorityQueue&lt;Integer&gt;(Comparator.reverseOrder())</code>"
+        ],
+        "answer": 3,
+        "explanation": "Passing <code>Comparator.reverseOrder()</code> reverses natural ordering, configuring the <code>PriorityQueue</code> as a max-heap."
+      },
+      {
+        "id": 352,
+        "fromWord": true,
+        "title": "pollFirst() on Empty ArrayDeque",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 2,
+        "prompt": "<p>What does <code>pollFirst()</code> return when called on an empty <code>ArrayDeque</code>?</p>",
+        "options": [
+          "<code>null</code>",
+          "<code>0</code>",
+          "<code>false</code>",
+          "<code>NoSuchElementException</code>"
+        ],
+        "answer": 0,
+        "explanation": "<code>pollFirst()</code> returns <code>null</code> when the deque is empty (unlike <code>removeFirst()</code>, which throws <code>NoSuchElementException</code>)."
+      },
+      {
+        "id": 353,
+        "fromWord": true,
+        "title": "removeLast() on Empty ArrayDeque",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 2,
+        "prompt": "<p>What happens when <code>removeLast()</code> is called on an empty <code>ArrayDeque</code>?</p>",
+        "options": [
+          "It returns <code>-1</code>",
+          "It returns <code>null</code>",
+          "It returns <code>false</code>",
+          "It throws <code>NoSuchElementException</code>"
+        ],
+        "answer": 3,
+        "explanation": "<code>removeLast()</code> throws <code>NoSuchElementException</code> when called on an empty deque (<code>pollLast()</code> is the null-returning alternative)."
+      },
+      {
+        "id": 354,
+        "fromWord": true,
+        "title": "Java ArrayDeque Queue Peek & Size Output",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output of the following Java code?</p>\n<pre>Queue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();\nq.offer(4);\nq.offer(9);\nq.poll();\nq.offer(6);\nSystem.out.println(q.peek() + \" \" + q.size());</pre>",
+        "options": [
+          "<code>9 2</code>",
+          "<code>4 3</code>",
+          "<code>6 2</code>",
+          "<code>9 3</code>"
+        ],
+        "answer": 0,
+        "explanation": "Queue becomes <code>[4, 9]</code>; <code>poll()</code> removes <code>4</code> → <code>[9]</code>; <code>offer(6)</code> → <code>[9, 6]</code>. <code>peek()</code> returns <code>9</code> and <code>size()</code> is <code>2</code>."
+      },
+      {
+        "id": 355,
+        "fromWord": true,
+        "title": "Java LinkedList Queue Remove & Peek Output",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Predict the output:</p>\n<pre>Queue&lt;Integer&gt; q = new LinkedList&lt;&gt;();\nq.add(3);\nq.add(5);\nSystem.out.println(q.remove() + \" \" + q.peek());</pre>",
+        "options": [
+          "<code>5 3</code>",
+          "<code>3 3</code>",
+          "<code>3 5</code>",
+          "<code>5 5</code>"
+        ],
+        "answer": 2,
+        "explanation": "Queue is <code>[3, 5]</code>. <code>remove()</code> removes and returns <code>3</code>, leaving <code>[5]</code>. <code>peek()</code> then returns <code>5</code>, printing <code>3 5</code>."
+      },
+      {
+        "id": 356,
+        "fromWord": true,
+        "title": "Java Queue element() Non-Removal Trace",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output of this Java code?</p>\n<pre>Queue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();\nq.add(1);\nq.add(2);\nq.add(3);\nSystem.out.println(q.element() + \" \" + q.size());</pre>",
+        "options": [
+          "<code>3 2</code>",
+          "<code>1 2</code>",
+          "<code>1 3</code>",
+          "<code>3 3</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>element()</code> returns the head of the queue (<code>1</code>) without removing it, so <code>size()</code> remains <code>3</code>. Output: <code>1 3</code>."
+      },
+      {
+        "id": 357,
+        "fromWord": true,
+        "title": "Java ArrayDeque offerFirst/offerLast/pollLast",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output of the following Java code?</p>\n<pre>Deque&lt;Integer&gt; d = new ArrayDeque&lt;&gt;();\nd.offerFirst(4);\nd.offerLast(9);\nd.offerFirst(2);\nSystem.out.println(d.pollLast() + \" \" + d.peekFirst());</pre>",
+        "options": [
+          "<code>2 9</code>",
+          "<code>4 2</code>",
+          "<code>9 2</code>",
+          "<code>9 4</code>"
+        ],
+        "answer": 2,
+        "explanation": "After <code>offerFirst(4)</code> → <code>[4]</code>, <code>offerLast(9)</code> → <code>[4, 9]</code>, <code>offerFirst(2)</code> → <code>[2, 4, 9]</code>. <code>pollLast()</code> removes and returns <code>9</code>; <code>peekFirst()</code> returns <code>2</code>. Output: <code>9 2</code>."
+      },
+      {
+        "id": 358,
+        "fromWord": false,
+        "title": "ArrayDeque vs LinkedList as a Java Queue",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 2,
+        "prompt": "<p>When choosing between <code>new ArrayDeque&lt;&gt;()</code> and <code>new LinkedList&lt;&gt;()</code> as a standard Java FIFO <code>Queue</code>, which statement is true?</p>",
+        "options": [
+          "<code>ArrayDeque</code> is backed by a resizable circular array, avoids per-node memory allocation, and rejects <code>null</code> elements; <code>LinkedList</code> permits <code>null</code> elements",
+          "<code>LinkedList</code> has better CPU cache locality than <code>ArrayDeque</code>",
+          "<code>ArrayDeque</code> is thread-safe, whereas <code>LinkedList</code> is not",
+          "<code>LinkedList</code> implements <code>Queue</code>, whereas <code>ArrayDeque</code> does not"
+        ],
+        "answer": 0,
+        "explanation": "<code>ArrayDeque</code> uses a contiguous circular buffer (faster, better cache locality, less memory) and disallows <code>null</code>, whereas <code>LinkedList</code> allocates a node object per element and permits <code>null</code>."
+      },
+      {
+        "id": 359,
+        "fromWord": true,
+        "title": "PriorityQueue offer() Time Complexity",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the time complexity of inserting an element into Java's standard <code>PriorityQueue</code> using <code>offer()</code>?</p>",
+        "options": [
+          "<code>O(1)</code> in all cases",
+          "<code>O(log n)</code>",
+          "<code>O(n^2)</code>",
+          "<code>O(n log n)</code>"
+        ],
+        "answer": 1,
+        "explanation": "Because <code>PriorityQueue</code> is backed by a binary heap, <code>offer()</code> appends at the end and sifts up along a path of height <code>O(log n)</code>."
+      },
+      {
+        "id": 360,
+        "fromWord": true,
+        "title": "PriorityQueue peek() Time Complexity",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Complexity",
+        "difficulty": 2,
+        "prompt": "<p>What is the time complexity of <code>peek()</code> in Java's standard <code>PriorityQueue</code>?</p>",
+        "options": [
+          "<code>O(n)</code>",
+          "<code>O(log n)</code>",
+          "<code>O(1)</code>",
+          "<code>O(n^2)</code>"
+        ],
+        "answer": 2,
+        "explanation": "The highest-priority element is always stored at the root (index <code>0</code>) of the heap array, so <code>peek()</code> reads it in <code>O(1)</code> time."
+      },
+      {
+        "id": 361,
+        "fromWord": true,
+        "title": "Default PriorityQueue First Poll",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output of the following Java code?</p>\n<pre>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();\npq.offer(30);\npq.offer(10);\npq.offer(20);\nSystem.out.println(pq.poll());</pre>",
+        "options": [
+          "<code>10</code>",
+          "<code>30</code>",
+          "<code>20</code>",
+          "Compilation error"
+        ],
+        "answer": 0,
+        "explanation": "The default min-heap <code>PriorityQueue</code> removes and returns the minimum element, which is <code>10</code>."
+      },
+      {
+        "id": 362,
+        "fromWord": true,
+        "title": "Reverse PriorityQueue Poll Output",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Predict the output:</p>\n<pre>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;(Comparator.reverseOrder());\npq.add(7);\npq.add(12);\npq.add(3);\nSystem.out.println(pq.poll());</pre>",
+        "options": [
+          "<code>3</code>",
+          "<code>7</code>",
+          "<code>12</code>",
+          "<code>22</code>"
+        ],
+        "answer": 2,
+        "explanation": "With <code>Comparator.reverseOrder()</code>, the <code>PriorityQueue</code> acts as a max-heap, so <code>poll()</code> returns the largest value, <code>12</code>."
+      },
+      {
+        "id": 363,
+        "fromWord": true,
+        "title": "PriorityQueue Duplicate Elements",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output?</p>\n<pre>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();\npq.offer(7);\npq.offer(7);\npq.offer(3);\nSystem.out.println(pq.poll());</pre>",
+        "options": [
+          "<code>7</code>",
+          "<code>14</code>",
+          "<code>3</code>",
+          "<code>null</code>"
+        ],
+        "answer": 2,
+        "explanation": "<code>PriorityQueue</code> allows duplicate values and removes the smallest element first, so <code>poll()</code> returns <code>3</code>."
+      },
+      {
+        "id": 364,
+        "fromWord": true,
+        "title": "Reverse PriorityQueue Sequential Polls",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What is the output of the following Java program fragment?</p>\n<pre>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;(Comparator.reverseOrder());\npq.add(2);\npq.add(9);\npq.add(5);\nSystem.out.print(pq.poll() + \" \");\nSystem.out.print(pq.poll() + \" \");\nSystem.out.print(pq.poll());</pre>",
+        "options": [
+          "<code>2 5 9</code>",
+          "<code>9 2 5</code>",
+          "<code>5 9 2</code>",
+          "<code>9 5 2</code>"
+        ],
+        "answer": 3,
+        "explanation": "The max-heap <code>PriorityQueue</code> polls elements in descending order: first <code>9</code>, then <code>5</code>, then <code>2</code>, printing <code>9 5 2</code>."
+      },
+      {
+        "id": 365,
+        "fromWord": true,
+        "title": "PriorityQueue Mixed Offer/Poll/Peek/Size",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>Predict the output:</p>\n<pre>PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();\npq.offer(5);\npq.offer(1);\npq.offer(9);\npq.poll();\npq.offer(2);\nSystem.out.println(pq.peek() + \" \" + pq.size());</pre>",
+        "options": [
+          "<code>1 3</code>",
+          "<code>5 3</code>",
+          "<code>2 4</code>",
+          "<code>2 3</code>"
+        ],
+        "answer": 3,
+        "explanation": "After inserting <code>5, 1, 9</code>, <code>poll()</code> removes <code>1</code> (leaving <code>[5, 9]</code>). Inserting <code>2</code> gives <code>{2, 5, 9}</code>. <code>peek()</code> is <code>2</code> and <code>size()</code> is <code>3</code>."
+      },
+      {
+        "id": 366,
+        "fromWord": true,
+        "title": "PriorityQueue with String Length Comparator",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What will be printed by the following Java code?</p>\n<pre>PriorityQueue&lt;String&gt; pq = new PriorityQueue&lt;&gt;(Comparator.comparingInt(String::length));\npq.add(\"pear\");\npq.add(\"a\");\npq.add(\"cat\");\nSystem.out.println(pq.poll() + \" \" + pq.poll());</pre>",
+        "options": [
+          "<code>pear cat</code>",
+          "<code>a cat</code>",
+          "<code>cat a</code>",
+          "<code>a pear</code>"
+        ],
+        "answer": 1,
+        "explanation": "The custom comparator orders strings by ascending length: <code>\"a\"</code> (1), <code>\"cat\"</code> (3), <code>\"pear\"</code> (4). The first two <code>poll()</code> calls print <code>a cat</code>."
+      },
+      {
+        "id": 367,
+        "fromWord": true,
+        "title": "ArrayDeque Mixed push() and addLast()",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What will be printed?</p>\n<pre>Deque&lt;Integer&gt; d = new ArrayDeque&lt;&gt;();\nd.push(4);\nd.push(8);\nd.addLast(1);\nSystem.out.println(d.pop() + \" \" + d.removeLast());</pre>",
+        "options": [
+          "<code>4 1</code>",
+          "<code>8 1</code>",
+          "<code>1 8</code>",
+          "<code>8 4</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>push()</code> inserts at the front: <code>push(4)</code> → <code>[4]</code>, <code>push(8)</code> → <code>[8, 4]</code>, <code>addLast(1)</code> → <code>[8, 4, 1]</code>. <code>pop()</code> removes front <code>8</code> and <code>removeLast()</code> removes <code>1</code>, printing <code>8 1</code>."
+      },
+      {
+        "id": 368,
+        "fromWord": true,
+        "title": "PriorityQueue Equal-Priority Tie-Breaking",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 3,
+        "prompt": "<p>A Java priority queue contains two different objects having <strong>equal priority</strong>. Which statement is correct?</p>",
+        "options": [
+          "Their relative removal order is not guaranteed by <code>PriorityQueue</code>",
+          "The object inserted first must always be removed first",
+          "The object inserted last must always be removed first",
+          "Both objects are removed in a single <code>poll()</code> call"
+        ],
+        "answer": 0,
+        "explanation": "Java's binary-heap <code>PriorityQueue</code> breaks ties arbitrarily; it does not preserve FIFO insertion order for equal-priority elements."
+      },
+      {
+        "id": 369,
+        "fromWord": true,
+        "title": "PriorityQueue Iterator Traversal Order",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java API",
+        "difficulty": 3,
+        "prompt": "<p>Which statement about iterating over a Java <code>PriorityQueue</code> (e.g., via <code>for-each</code> or <code>iterator()</code>) is correct?</p>",
+        "options": [
+          "The iterator always returns elements in ascending order",
+          "The iterator always returns elements in descending order",
+          "The iterator returns elements in insertion order",
+          "The iterator does not guarantee priority-sorted order"
+        ],
+        "answer": 3,
+        "explanation": "<code>PriorityQueue.iterator()</code> traverses the underlying heap array directly, which is heap-ordered rather than fully sorted."
+      },
+      {
+        "id": 370,
+        "fromWord": true,
+        "title": "ArrayDeque Null Element Restriction",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>What happens when the following Java code is executed?</p>\n<pre>Queue&lt;String&gt; q = new ArrayDeque&lt;&gt;();\nq.offer(null);\nSystem.out.println(q.size());</pre>",
+        "options": [
+          "<code>NullPointerException</code> is thrown",
+          "<code>1</code> is printed",
+          "<code>0</code> is printed",
+          "<code>false</code> is printed"
+        ],
+        "answer": 0,
+        "explanation": "<code>ArrayDeque</code> prohibits <code>null</code> elements (since <code>null</code> is used internally as a sentinel by <code>poll()</code>/<code>peek()</code>). Calling <code>offer(null)</code> throws <code>NullPointerException</code>."
+      },
+      {
+        "id": 371,
+        "fromWord": false,
+        "title": "PriorityQueue Comparator Subtraction Overflow Trap",
+        "level": "5. Java Queue & PriorityQueue",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>A developer creates a min-heap via <code>new PriorityQueue&lt;&gt;((a, b) -&gt; a - b)</code> and inserts <code>Integer.MIN_VALUE</code> and <code>10</code>. Why is <code>(a, b) -&gt; a - b</code> dangerous compared to <code>Integer.compare(a, b)</code>?</p>",
+        "options": [
+          "<code>a - b</code> cannot compile in Java 17",
+          "<code>Integer.MIN_VALUE - 10</code> overflows to a positive int, reversing the comparison and corrupting the heap order",
+          "Lambda comparators are always <code>O(n)</code> per comparison",
+          "<code>PriorityQueue</code> rejects negative return values from comparators"
+        ],
+        "answer": 1,
+        "explanation": "Signed 32-bit subtraction <code>Integer.MIN_VALUE - 10</code> wraps around to a huge positive integer, falsely telling the heap that <code>MIN_VALUE &gt; 10</code>. Always use <code>Integer.compare(a, b)</code>."
+      },
+      {
+        "id": 372,
+        "fromWord": false,
+        "title": "Reversing a Queue Using a Stack",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Concept",
+        "difficulty": 1,
+        "prompt": "<p>What does the following procedure do to a Queue <code>Q</code>?</p>\n<pre>delete items from Q one by one and push onto Stack S\npop items from Stack S one by one and insert back into Q</pre>",
+        "options": [
+          "Does not change the order of elements in <code>Q</code>",
+          "Reverses the elements of <code>Q</code>",
+          "Deletes all elements from <code>Q</code>",
+          "Copies all elements into <code>S</code> in original FIFO order"
+        ],
+        "answer": 1,
+        "explanation": "Queue (FIFO) → Stack (LIFO) → Queue reverses the element sequence in <code>O(n)</code> time and <code>O(n)</code> auxiliary space."
+      },
+      {
+        "id": 373,
+        "fromWord": false,
+        "title": "Reversing First K Elements of a Queue",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>Given queue <code>[10, 20, 30, 40, 50]</code> (front = <code>10</code>), we reverse the first <code>k = 3</code> elements using a stack, then rotate the remaining <code>n - k = 2</code> elements to the back. What is the resulting queue?</p>",
+        "options": [
+          "<code>[30, 20, 10, 50, 40]</code>",
+          "<code>[30, 20, 10, 40, 50]</code>",
+          "<code>[40, 50, 30, 20, 10]</code>",
+          "<code>[50, 40, 30, 20, 10]</code>"
+        ],
+        "answer": 1,
+        "explanation": "Push first 3 to stack → pop back into queue gives <code>[40, 50, 30, 20, 10]</code>. Dequeuing and re-enqueuing the first <code>n - k = 2</code> items (<code>40, 50</code>) yields <code>[30, 20, 10, 40, 50]</code>."
+      },
+      {
+        "id": 374,
+        "fromWord": false,
+        "title": "Implementing Queue Using Two Stacks (Query Trace)",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A FIFO Queue is built using two stacks <code>s1</code> (enqueue) and <code>s2</code> (dequeue). For queries <code>1 x</code> (enqueue <code>x</code>) and <code>2</code> (dequeue, <code>-1</code> if empty), what does this stream output?</p>\n<pre>1 3,  2,  1 4,  1 2,  2,  1 6,  2,  2</pre>",
+        "options": [
+          "<code>3 2 6 4</code>",
+          "<code>3 4 2 6</code>",
+          "<code>6 2 4 3</code>",
+          "<code>3 4 6 2</code>"
+        ],
+        "answer": 1,
+        "explanation": "Despite using two internal stacks, the external behavior must be FIFO: <code>3</code> enters/exits first, then <code>4</code>, then <code>2</code>, then <code>6</code> → <code>3 4 2 6</code>."
+      },
+      {
+        "id": 375,
+        "fromWord": false,
+        "title": "Implementing Stack Using Two Queues (Query Trace)",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Trace",
+        "difficulty": 2,
+        "prompt": "<p>A LIFO Stack is built using two queues <code>q1</code> and <code>q2</code>. For queries <code>1 x</code> (push <code>x</code>) and <code>2</code> (pop, <code>-1</code> if empty), what does the same query stream output?</p>\n<pre>1 3,  2,  1 4,  1 2,  2,  1 6,  2,  2</pre>",
+        "options": [
+          "<code>3 4 2 6</code>",
+          "<code>3 2 6 4</code>",
+          "<code>4 2 6 3</code>",
+          "<code>3 6 2 4</code>"
+        ],
+        "answer": 1,
+        "explanation": "External behavior is LIFO: push 3 → pop <b>3</b>; push 4, push 2 → pop <b>2</b>; push 6 → pop <b>6</b>, then pop remaining <b>4</b>. Output: <code>3 2 6 4</code>."
+      },
+      {
+        "id": 376,
+        "fromWord": false,
+        "title": "Generating Binary Numbers 1..N with a Queue",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Java Output",
+        "difficulty": 2,
+        "prompt": "<p>What does the following queue-based generator print for <code>n = 5</code>?</p>\n<pre>Queue&lt;String&gt; q = new ArrayDeque&lt;&gt;();\nq.offer(\"1\");\nfor (int i = 0; i &lt; 5; i++) {\n    String cur = q.poll();\n    System.out.print(cur + \" \");\n    q.offer(cur + \"0\");\n    q.offer(cur + \"1\");\n}</pre>",
+        "options": [
+          "<code>1 01 11 001 101</code>",
+          "<code>1 10 11 100 101</code>",
+          "<code>1 11 10 101 100</code>",
+          "<code>0 1 10 11 100</code>"
+        ],
+        "answer": 1,
+        "explanation": "Popping <code>\"1\"</code> enqueues <code>\"10\", \"11\"</code>; popping <code>\"10\"</code> enqueues <code>\"100\", \"101\"</code>; popping <code>\"11\"</code> enqueues <code>\"110\", \"111\"</code>. First 5 outputs: <code>1 10 11 100 101</code>."
+      },
+      {
+        "id": 377,
+        "fromWord": false,
+        "title": "Stack Using a Single Queue (Rotation Trace)",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Java Output",
+        "difficulty": 3,
+        "prompt": "<p>What does this single-queue Stack simulation print?</p>\n<pre>Queue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();\nint[] vals = {10, 20, 30};\nfor (int x : vals) {\n    q.offer(x);\n    for (int i = 0; i &lt; q.size() - 1; i++) {\n        q.offer(q.poll());\n    }\n}\nSystem.out.println(q.poll() + \" \" + q.peek());</pre>",
+        "options": [
+          "<code>10 20</code>",
+          "<code>30 20</code>",
+          "<code>30 10</code>",
+          "<code>20 30</code>"
+        ],
+        "answer": 1,
+        "explanation": "After each <code>offer(x)</code>, rotating <code>size - 1</code> earlier items to the back places the newest item at the front: <code>[10]</code> → <code>[20, 10]</code> → <code>[30, 20, 10]</code>. Prints <code>30 20</code>."
+      },
+      {
+        "id": 378,
+        "fromWord": false,
+        "title": "Interleaving First Half of Queue with Second Half",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>To interleave the first half and second half of an even-length queue <code>[1, 2, 3, 4, 5, 6]</code> using one stack, why must the first half be pushed onto the stack, popped back into the queue, rotated, and pushed onto the stack <em>again</em> before interleaving?</p>",
+        "options": [
+          "Because a single push/pop reverses the first half (<code>3, 2, 1</code>), so pushing it a second time restores <code>1, 2, 3</code> at the top of the stack to pair <code>1</code> with <code>4</code>, <code>2</code> with <code>5</code>, and <code>3</code> with <code>6</code>",
+          "Because stacks cannot hold more than <code>n / 2</code> elements once",
+          "To sort the second half before interleaving",
+          "Because <code>q.poll()</code> removes from the rear on the second pass"
+        ],
+        "answer": 0,
+        "explanation": "Reversing twice restores original order: first pass leaves <code>[4, 5, 6, 3, 2, 1]</code>, rotating <code>4,5,6</code> gives <code>[3, 2, 1, 4, 5, 6]</code>, and pushing <code>3, 2, 1</code> onto the stack puts <code>1</code> on top—ready to interleave <code>1, 4, 2, 5, 3, 6</code>!"
+      },
+      {
+        "id": 379,
+        "fromWord": false,
+        "title": "First Non-Repeating Character in a Stream",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Trace",
+        "difficulty": 3,
+        "prompt": "<p>For the stream <code>\"aabcbc\"</code>, we maintain <code>freq[26]</code> and a FIFO <code>Queue&lt;Character&gt;</code>, appending each char, incrementing its frequency, and polling while <code>!q.isEmpty() &amp;&amp; freq[q.peek() - 'a'] &gt; 1</code>. What is printed at each step (<code>'#'</code> if queue becomes empty)?</p>",
+        "options": [
+          "<code>a # b b c #</code>",
+          "<code>a a b b c #</code>",
+          "<code>a # b b # #</code>",
+          "<code>a b c a b c</code>"
+        ],
+        "answer": 0,
+        "explanation": "Step-by-step: <code>a</code>→<b>a</b>; <code>a</code> (freq[a]=2, popped)→<b>#</b>; <code>b</code>→<b>b</b>; <code>c</code> (front is still <code>b</code> with freq 1)→<b>b</b>; <code>b</code> (freq[b]=2, popped; front <code>c</code> has freq 1)→<b>c</b>; <code>c</code> (freq[c]=2, popped)→<b>#</b>."
+      },
+      {
+        "id": 380,
+        "fromWord": false,
+        "title": "BFS Level-Order Snapshot Bug",
+        "level": "6. Transformations & Hard Patterns",
+        "kind": "Java Bug",
+        "difficulty": 3,
+        "prompt": "<p>In level-order BFS using a Queue, a developer writes <code>for (int i = 0; i &lt; q.size(); i++)</code> instead of caching <code>int sz = q.size();</code> before the loop. What happens as child nodes are offered inside the loop?</p>",
+        "options": [
+          "Nothing changes; Java evaluates <code>q.size()</code> only once at loop entry",
+          "<code>q.size()</code> grows on every iteration as children are added, merging all levels together instead of stopping at each level boundary",
+          "The loop terminates after 1 iteration",
+          "<code>q.poll()</code> throws <code>ConcurrentModificationException</code>"
+        ],
+        "answer": 1,
+        "explanation": "<code>for</code> loop conditions re-evaluate <code>q.size()</code> on every step! Because children are added inside the loop, <code>q.size()</code> keeps changing and destroys the level boundary."
       }
     ];
 
@@ -2801,6 +5759,35 @@
       { lvl: "Section 6 · Q52–Q60", name: "Merge & Quick Sort",         range: "O(n log n) divide & conquer; Merge is stable O(n) space, Quick is in-place", startIdx: 51 }
     ];
 
+    const STACK_SECTIONS = [
+      { lvl: "Section 1 · Q1–Q19", name: "Stack Fundamentals & LIFO", range: "LIFO O(1) ops, push/pop & * traces, permutations, Java Stack & ArrayDeque", startIdx: 0 },
+      { lvl: "Section 2 · Q20–Q31", name: "Array Implementation", range: "top=-1 bounds, overflow/underflow, pre/post-inc bugs, resize & 2-stacks", startIdx: 19 },
+      { lvl: "Section 3 · Q32–Q40", name: "Linked-List Implementation", range: "Head vs tail O(1)/O(n), Node push/pop, pointer cycle bugs & trade-offs", startIdx: 31 },
+      { lvl: "Section 4 · Q41–Q77", name: "Expression Conversion & Eval", range: "Polish/RPN, Infix→Postfix/Prefix, RPN/Prefix traces, ^ & subtraction traps", startIdx: 40 },
+      { lvl: "Section 5 · Q78–Q92", name: "Classic Patterns & Hard Traces", range: "Balanced brackets, DFS, Call Stack, Undo/Redo, O(1) Min Stack, NGE & queue", startIdx: 77 }
+    ];
+
+    const QUEUE_SECTIONS = [
+      { lvl: "Section 1 · Q1–Q12", name: "Queue Fundamentals & FIFO", range: "FIFO ends, BFS role, parking/letter traces, stack-queue & Fibonacci traces", startIdx: 0 },
+      { lvl: "Section 2 · Q13–Q20", name: "Array & Linked-List Queue", range: "Linear array false overflow, query traces & dangling rear pointer bugs", startIdx: 12 },
+      { lvl: "Section 3 · Q21–Q36", name: "Circular Queue", range: "Modulo wrap-around, reserved-slot vs count full checks & missing size-- bug", startIdx: 20 },
+      { lvl: "Section 4 · Q37–Q45", name: "Double-Ended Queues", range: "Input/output-restricted deques, stack/queue simulation & monotonic deque", startIdx: 36 },
+      { lvl: "Section 5 · Q46–Q71", name: "Java Queue & PriorityQueue", range: "Queue/Deque contracts, null traps, min/max PriorityQueue & Comparators", startIdx: 45 },
+      { lvl: "Section 6 · Q72–Q80", name: "Transformations & Patterns", range: "Queue↔Stack conversions, reverse K, interleave, stream & BFS level trap", startIdx: 71 }
+    ];
+
+    const TOPIC_BANKS = {
+      QUESTION_BANK,
+      STACK_QUESTION_BANK,
+      QUEUE_QUESTION_BANK
+    };
+
+    const TOPIC_SECTIONS_MAP = {
+      TOPIC_SECTIONS,
+      STACK_SECTIONS,
+      QUEUE_SECTIONS
+    };
+
     function renderTopicsList() {
       const container = document.getElementById("topicList");
       container.innerHTML = "";
@@ -2808,8 +5795,9 @@
         const saved = loadProgress(t.id);
         const answeredCount = saved && saved.answers ? Object.keys(saved.answers).length : 0;
         const hasProgress = saved && (answeredCount > 0 || (saved.visited && saved.visited.length > 1));
+        const sections = TOPIC_SECTIONS_MAP[t.sectionsKey] || TOPIC_SECTIONS;
 
-        const sectionsHtml = TOPIC_SECTIONS.map((s) => `
+        const sectionsHtml = sections.map((s) => `
           <button type="button" class="level-step" style="text-align:left;" onclick="openTopic('${t.id}', false, ${s.startIdx})" title="Jump to ${s.name}">
             <div class="lvl">${s.lvl}</div>
             <div class="name">${s.name}</div>
@@ -2851,7 +5839,7 @@
 
     function openTopic(topicId, reset = false, jumpIdx = null) {
       currentTopic = TOPICS.find((t) => t.id === topicId);
-      questions = QUESTION_BANK;
+      questions = TOPIC_BANKS[currentTopic.bankKey] || QUESTION_BANK;
 
       if (reset) {
         clearProgress(topicId);
@@ -2922,7 +5910,7 @@
     }
 
     function highlightJava(code) {
-      const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|\b(int|long|boolean|char|double|void|static|public|private|for|while|if|else|return|break|continue|new|null|true|false)\b|\b(System|Arrays|Math|Integer|String|Comparator)\b|\b(\d+)\b|\b([a-zA-Z_]\w*)(?=\s*\()|([+\-*/%=<>!&|^~?:]+)/g;
+      const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|\b(int|long|boolean|char|double|void|static|public|private|class|throw|switch|case|default|for|while|if|else|return|break|continue|new|null|true|false)\b|\b(System|Arrays|Math|Integer|String|StringBuilder|Character|Comparator|Queue|Deque|ArrayDeque|LinkedList|PriorityQueue|Stack|Node|NoSuchElementException|EmptyStackException)\b|\b(\d+)\b|\b([a-zA-Z_]\w*)(?=\s*\()|([+\-*/%=<>!&|^~?:]+)/g;
       let out = "";
       let lastIdx = 0;
       let m;
@@ -3059,10 +6047,11 @@
       promptEl.innerHTML = q.prompt;
       highlightCodeBlocks(promptEl);
 
-      // 2-level difficulty bar (Easy / Intermediate)
-      const diffLabels = ["", "Easy", "Intermediate"];
+      // Difficulty bar (2-level Easy/Intermediate for Topic 04, 3-level Easy/Intermediate/Hard for Topic 10)
+      const maxDiff = (currentTopic && currentTopic.maxDifficulty) || 2;
+      const diffLabels = ["", "Easy", "Intermediate", "Hard"];
       let diffHtml = "";
-      for (let i = 1; i <= 2; i++) {
+      for (let i = 1; i <= maxDiff; i++) {
         diffHtml += `<span class="diff-seg ${i <= q.difficulty ? "active" : ""}"></span>`;
       }
       diffHtml += `<span class="diff-text">${diffLabels[q.difficulty] || "Intermediate"}</span>`;
@@ -3149,7 +6138,7 @@
       const container = document.getElementById("paletteGroupsContainer");
       container.innerHTML = "";
 
-      let cCorrect = 0, cWrong = 0, cSkipped = 0, cUnvisited = 0;
+      let cCorrect = 0, cWrong = 0, cSkipped = 0, cUnvisited = 0, cWordFile = 0;
 
       // Group questions by level cleanly
       const groups = [];
@@ -3190,11 +6179,12 @@
             cUnvisited++;
           }
 
+          if (q.fromWord) cWordFile++;
           const tile = document.createElement("button");
           tile.type = "button";
-          tile.className = `q-tile ${cls} ${marked.has(q.id) ? "marked-dot" : ""} ${idx === currentIdx ? "current" : ""}`;
+          tile.className = `q-tile ${cls} ${q.fromWord ? "from-word" : ""} ${marked.has(q.id) ? "marked-dot" : ""} ${idx === currentIdx ? "current" : ""}`;
           tile.textContent = idx + 1;
-          tile.title = `Q${idx + 1}: ${q.level} (${q.kind})`;
+          tile.title = `Q${idx + 1}: ${q.level} (${q.kind})${q.fromWord ? " · Word File" : ""}`;
           tile.addEventListener("click", () => {
             currentIdx = idx;
             if (window.innerWidth <= 960) {
@@ -3219,6 +6209,11 @@
       document.getElementById("cntWrong").textContent = cWrong;
       document.getElementById("cntSkipped").textContent = cSkipped;
       document.getElementById("cntUnvisited").textContent = cUnvisited;
+      const wordLegend = document.getElementById("wordFileLegend");
+      if (wordLegend) {
+        wordLegend.style.display = cWordFile > 0 ? "flex" : "none";
+        document.getElementById("cntWordFile").textContent = cWordFile;
+      }
     }
 
     // ================= CONTROLS =================
@@ -3359,6 +6354,8 @@
           else w++;
         }
       });
+      document.getElementById("modalSummarySubtitle").textContent =
+        `Here is your progress across the ${questions.length} Java questions. You can finish now to inspect level-wise analytics and solutions.`;
       document.getElementById("modalCorrect").textContent = c;
       document.getElementById("modalIncorrect").textContent = w;
       document.getElementById("modalUnattempted").textContent = questions.length - (c + w);
@@ -3426,7 +6423,9 @@
       });
 
       document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
-      document.querySelector('.filter-pill[data-filter="all"]').classList.add("active");
+      const allPill = document.querySelector('.filter-pill[data-filter="all"]');
+      allPill.classList.add("active");
+      allPill.textContent = `All (${questions.length})`;
       renderReviewList("all");
     }
 
